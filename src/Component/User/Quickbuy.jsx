@@ -154,13 +154,16 @@ export default function Quickbuy() {
             }
         })
         const chooseAddress = address ? address : guestAddress
+        const token = localStorage.getItem("usertoken");
+        if (!token) throw new Error("Please sign in again to continue.");
+        const authConfig = { headers: { Authorization: `Bearer ${token}` } };
         const checkoutProductList = { product, totalproductPrice: mrp - discount, totalDiscount: discount, offerDiscount: offer, diliveryCharge: diliveryCharge, currency: 'INR', paymentType }
 
         try {
             if (!address) {
-                await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id })
+                await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id }, authConfig)
             }
-            const responseOrder = await axios.post(`${Url}/api/order`, { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } })
+            const responseOrder = await axios.post(`${Url}/api/order`, { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } }, authConfig)
             if (responseOrder?.status == 201) {
                 toast.success("Order placed successfully", { autoClose: 1500, })
                 UpdateUser()
