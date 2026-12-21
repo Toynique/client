@@ -41,23 +41,37 @@ export default function Cart() {
 
 
   const removeCart = async (cartId) => {
-    if (userdata) {
-      const userdataobj = await JSON.parse(userdata)
-      const userId = userdataobj._id
+    try {
+      if (!userdata || !auth) {
+        navigate('/login', { replace: true })
+        return
+      }
+      const userdataobj = JSON.parse(userdata)
+      if (!userdataobj?._id) throw new Error('Customer session is incomplete')
       await removeCartProduct(cartId)
-      dispatch(cartdata(userId))
+      dispatch(cartdata(userdataobj._id))
+    } catch (error) {
+      toast.error(error?.response?.data?.message || 'Could not remove this item. Please try again.', {autoClose: 2000})
     }
   }
 
   const quantitychange = async (cartId, quantity) => {
-    if (userdata && quantity > 0) {
-      const userdataobj = await JSON.parse(userdata)
-      const userId = userdataobj._id
+    if (quantity < 1 || quantity > 50) return
+    try {
+      if (!userdata || !auth) {
+        navigate('/login', { replace: true })
+        return
+      }
+      const userdataobj = JSON.parse(userdata)
+      if (!userdataobj?._id) throw new Error('Customer session is incomplete')
       await productQuantityCart(cartId, quantity)
-      dispatch(cartdata(userId))
+      dispatch(cartdata(userdataobj._id))
+    } catch (error) {
+      toast.error(error?.response?.data?.message || 'Could not update quantity. Please try again.', {autoClose: 2000})
     }
   }
-  let totalMrp = 0;
+
+  const safeCartData = Array.isArray(cartAllData) ? cartAllData : []\n  const safeProducts = Array.isArray(productAllData) ? productAllData : []\n  let totalMrp = 0;
   let totalDiscount = 0;
   let totalSalePrice = 0;
   let totalCheckOut = 0;
@@ -138,7 +152,7 @@ export default function Cart() {
       {checkoutProductList ?
         <CheckOutPopUp show={showCheckOutPopup} handleClose={handleCloseCheckOutPopup} showAddAddress={handleShowAddressModel} cartData={checkoutProductList} checkoutHandle={checkoutHandle} /> : null}
       <AddAddressModel show={showAddressModel} handleClose={handleCloseAddressModel} />
-      {cartAllData.length > 0 ?
+      {safeCartData.length > 0 ?
         <section className="h-100 h-custom" style={{ backgroundColor: "#eee" }}>
           <MDBContainer className="py-5 h-100">
             <MDBRow className="justify-content-center align-items-center h-100">
@@ -187,11 +201,11 @@ export default function Cart() {
                                       </div>
                                       <div className="d-flex flex-row align-items-center justify-content-center">
                                         <div className="d-flex align-items-center me-3">
-                                          <button className="btn  btn-sm btn-primary btn-outline-primary me-2" onClick={() => quantitychange(cv._id, (+(cv.quantity) - 1))}>
+                                          <button className="btn  btn-sm btn-primary btn-outline-primary me-2" disabled={Number(cv.quantity) <= 1} onClick={() => quantitychange(cv._id, Number(cv.quantity) - 1)}>
                                             <i className="fa-solid fa-minus "></i>
                                           </button>
                                           <h5 className="px-2">{cv.quantity}</h5>
-                                          <button className="btn  btn-sm btn-primary btn-outline-primary ms-2" onClick={() => quantitychange(cv._id, (+(cv.quantity) + 1))}>
+                                          <button className="btn  btn-sm btn-primary btn-outline-primary ms-2" disabled={Number(cv.quantity) >= 50} onClick={() => quantitychange(cv._id, Number(cv.quantity) + 1)}>
                                             <i className="fa-solid fa-plus "></i>
                                           </button>
                                         </div>
@@ -223,7 +237,7 @@ export default function Cart() {
                           <MDBCardBody>
                             <div className="d-flex justify-content-between align-items-center mb-4">
                               <MDBTypography tag="h5" className="mb-0 textPrimary">
-                                Checkout ({cartAllData.length} Items)
+                                Checkout ({safeCartData.length} Items)
                               </MDBTypography>
                             </div>
 
