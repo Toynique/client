@@ -124,14 +124,23 @@ export default function Cart() {
     }
     if (checkoutProductList) {
       try { 
-        const res = await axios.post(`${Url}/api/order`, { ...checkoutProductList, address, paymentType })
+        const token = localStorage.getItem("usertoken")
+        if (!token) {
+          navigate('/login', { replace: true })
+          return false
+        }
+        const res = await axios.post(`${Url}/api/order`, { ...checkoutProductList, address, paymentType }, { headers: { Authorization: `Bearer ${token}` } })
         console.log("res", res); 
         if (res.status === 201 && paymentType === 'cod') {
           navigate(`/order-confirmed/${res.data.orderID}`)
+          return true
           // navigate(`/order-confirmed/${res.data._id}`)
         }
         if (res.data.success === true) {
-          window.location.href = res.data.data.instrumentResponse.redirectInfo.url
+          const paymentUrl = res.data?.data?.instrumentResponse?.redirectInfo?.url
+          if (!paymentUrl) throw new Error('Payment link was not returned by the payment provider')
+          window.location.href = paymentUrl
+          return true
         }
       } catch (error) {
         console.log(error);
