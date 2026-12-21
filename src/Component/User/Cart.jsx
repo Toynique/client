@@ -2,7 +2,7 @@ import { MDBBtn, MDBCard, MDBCardBody, MDBCardImage, MDBCol, MDBContainer, MDBIc
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { ToastContainer } from 'react-toastify';
+import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Navbar from "../Header/Navbar";
 import Footer from "../Footer/Footer";
@@ -79,8 +79,8 @@ export default function Cart() {
   let gst = 0;
   let diliveryCharge = 0;
 
-  cartAllData.map(cartItem => {
-    const productInCart = productAllData.find(p => p._id === cartItem.productId);
+  safeCartData.map(cartItem => {
+    const productInCart = safeProducts.find(p => p._id === cartItem.productId);
     if (productInCart) {
       totalMrp += (productInCart.mrp) * (cartItem.quantity);
       totalDiscount += (productInCart.mrp - productInCart.salePrice) * (cartItem.quantity);
@@ -93,8 +93,8 @@ export default function Cart() {
   const checkoutModel = async () => {
     const userId = await JSON.parse(userdata)._id
     let productArr = []
-    cartAllData.forEach(cartValue => {
-      const filterValue = productAllData.find(d => d._id === cartValue.productId)
+    safeCartData.forEach(cartValue => {
+      const filterValue = safeProducts.find(d => d._id === cartValue.productId)
       if (filterValue) {
         productArr.push({ productName: filterValue.productName, productId: cartValue.productId, productQuantity: cartValue.quantity, price: filterValue.salePrice - Math.ceil(filterValue.salePrice * (filterValue.discount || 0) / 100) })
       }
@@ -178,8 +178,8 @@ export default function Cart() {
 
                         <MDBCard className="mb-3">
                           <MDBCardBody>
-                            {cartAllData && cartAllData.map((cv, i) => {
-                              const product = productAllData.find(data => data._id == cv.productId)
+                            {safeCartData.map((cv, i) => {
+                              const product = safeProducts.find(data => data._id === cv.productId)
                               return (
                                 <div key={i}>
                                   {product && product !== undefined ?
