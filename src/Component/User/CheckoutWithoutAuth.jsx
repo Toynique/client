@@ -279,11 +279,14 @@ export default function CheckoutWithoutAuth() {
         const checkoutProductList = { product, totalproductPrice: mrp - discount, totalDiscount: discount, offerDiscount: offer, diliveryCharge: diliveryCharge, currency: 'INR', paymentType }
 
         try {
+            await loginFunc()
+            if (!localStorage.getItem("usertoken")) {
+                throw new Error("Please verify your mobile number again before placing the order.")
+            }
             if (!address) {
                 await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id })
             }
             const responseOrder = await axios.post(`${Url}/api/order`, { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } })
-            await loginFunc()
             if (responseOrder?.status == 201) {
                 toast.success("Order placed successfully", { autoClose: 1500, })
                 navigate(`/order-confirmed/${responseOrder.data.orderID}`)
