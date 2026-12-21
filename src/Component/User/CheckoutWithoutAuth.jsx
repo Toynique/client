@@ -83,18 +83,25 @@ export default function CheckoutWithoutAuth() {
 
     const loginFunc = async () => {
         const loginStr = localStorage.getItem("userLoginData");
-        const resp = await JSON.parse(loginStr)
-        const token = resp.token
-        let userdata = resp.userData
-        if (userdata && token) {
-            userdata = JSON.stringify(userdata);
-            localStorage.setItem("usertoken", token);
-            localStorage.setItem("userdata", userdata);
-            localStorage.removeItem("userLoginData")
-            localStorage.removeItem("guestUser")
-            localStorage.removeItem("cartProducts")
-
+        if (loginStr) {
+            const resp = JSON.parse(loginStr);
+            const token = resp?.token;
+            const userdata = resp?.userData;
+            if (userdata && token) {
+                localStorage.setItem("usertoken", token);
+                localStorage.setItem("userdata", JSON.stringify(userdata));
+                localStorage.removeItem("userLoginData");
+                localStorage.removeItem("guestUser");
+                localStorage.removeItem("cartProducts");
+            }
         }
+        return localStorage.getItem("usertoken");
+    }
+
+    const customerAuthConfig = () => {
+        const token = localStorage.getItem("usertoken");
+        if (!token) throw new Error("Please verify your details again before continuing.");
+        return { headers: { Authorization: `Bearer ${token}` } };
     }
 
     const authCheckFunc = async () => {
@@ -104,7 +111,7 @@ export default function CheckoutWithoutAuth() {
             setUser(guestUserData)
             setOTPSuccess(true)
             setSHowOTP(false)
-            const findAddress = await axios.get(`${Url}/api/address/user?userId=${guestUserData._id}`)
+            const findAddress = await axios.get(`${Url}/api/address/user?userId=${guestUserData._id}`, customerAuthConfig())
 
             if (findAddress.status === 200 && findAddress.data.length > 0) {
                 setUserAllAddresses(findAddress.data)
@@ -241,7 +248,8 @@ export default function CheckoutWithoutAuth() {
                 setOTPSuccess(true)
                 setSHowOTP(false)
                 setUser(response.data.responsedata)
-                const findAddress = await axios.get(`${Url}/api/address/user?userId=${response.data.responsedata._id}`)
+                await loginFunc();
+                const findAddress = await axios.get(`${Url}/api/address/user?userId=${response.data.responsedata._id}`, customerAuthConfig())
                 if (findAddress.status === 200 && findAddress.data.length > 0) {
                     setUserAllAddresses(findAddress.data)
                     const adrs = await findAddress.data.find(d => d._id === response.data.responsedata.address);
@@ -284,9 +292,9 @@ export default function CheckoutWithoutAuth() {
                 throw new Error("Please verify your mobile number again before placing the order.")
             }
             if (!address) {
-                await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id })
+                await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id }, customerAuthConfig())
             }
-            const responseOrder = await axios.post(`${Url}/api/order`, { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } })
+            const responseOrder = await axios.post(`${Url}/api/order`, { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } }, customerAuthConfig())
             if (responseOrder?.status === 201 && responseOrder.data?.orderID) {
                 toast.success("Order placed successfully", { autoClose: 1500 })
                 navigate(`/order-confirmed/${responseOrder.data.orderID}`)
