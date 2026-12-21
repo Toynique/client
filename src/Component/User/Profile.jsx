@@ -186,7 +186,7 @@ const Profile = () => {
         return
       }
       try {
-        const response = await axios.post(`${Url}/api/rating/create`, { ...ratingFormValue, "userId": user._id, "userName": user.name })
+        const response = await axios.post(`${Url}/api/rating/create`, { ...ratingFormValue, "userId": user._id, "userName": user.name }, customerAuthConfig())
 
         if (response) {
           toast.success("successfully", { autoClose: 1500, });
@@ -279,7 +279,7 @@ const Profile = () => {
         setPasswordErr('Your Password and Confirm Password are not matched')
         return
       }
-      const response = await axios.put(`${Url}/user/createPassword/${user._id}`, passwordFormValue)
+      const response = await axios.put(`${Url}/user/createPassword/${user._id}`, passwordFormValue, customerAuthConfig())
       setCreatePasswordModel(false)
       if (response.status === 200) {
         let userdata = response.data
@@ -300,7 +300,7 @@ const Profile = () => {
         setPasswordErr('Your Password and Confirm Password are not matched')
         return
       }
-      const response = await axios.put(`${Url}/user/resetPassword/${user._id}`, passwordFormValue)
+      const response = await axios.put(`${Url}/user/resetPassword/${user._id}`, passwordFormValue, customerAuthConfig())
       setResetPasswordModel(false)
       if (response.status === 200) {
         toast.success("Password changed successfully", { autoClose: 1500, });
