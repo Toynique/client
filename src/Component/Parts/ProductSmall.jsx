@@ -57,6 +57,7 @@ const ProductSmall = (props) => {
         }
     }
     const addWishlistFunc = async(productId)=>{ 
+      try {
         const userdata = localStorage.getItem('userdata')  
         const usertoken = localStorage.getItem('usertoken')  
         if(userdata && usertoken){ 
@@ -73,6 +74,7 @@ const ProductSmall = (props) => {
         }
     }
     const addtocart = async(product)=>{ 
+      try {
         const productId = product._id 
         const userdata = localStorage.getItem('userdata') 
         const usertoken = localStorage.getItem('usertoken')
