@@ -54,19 +54,19 @@ const ProductsCategory = () => {
         const {subcategory } = queryParams; 
         if(subcategory){ 
             const response = await productAllData.filter(value=>{
-                let categoryVal = category.replace(/-/g, ' ')
-                let subcategoryVal = subcategory.replace(/-/g, ' ')
+                const categoryVal = category.replace(/-/g, ' ').toLowerCase()
+                const subcategoryVal = subcategory.replace(/-/g, ' ').toLowerCase()
                 setSubCategoryValue(subcategoryVal)
-                return value.category === categoryVal && value.subcategory === subcategoryVal
+                return String(value.category || '').toLowerCase() === categoryVal && String(value.subcategory || '').toLowerCase() === subcategoryVal
             })
             setProduct(response)
             setAllProduct(response)
         }
         else{
             const response = await productAllData.filter( value=>{ 
-                let categoryVal = category.replace(/-/g, ' ')
+                const categoryVal = category.replace(/-/g, ' ').toLowerCase()
                 setSubCategoryValue('')
-                return value.category === categoryVal 
+                return String(value.category || '').toLowerCase() === categoryVal 
             })  
             setProduct(response)
             setAllProduct(response)
@@ -81,8 +81,8 @@ const ProductsCategory = () => {
     <Navbar/> 
     <ToastContainer /> 
     {categoryAllData && categoryAllData.filter((item)=>{
-        let categorySlug = category.toLowerCase().replace('-', ' '); 
-        return item.category == categorySlug
+        const categorySlug = category.replace(/-/g, ' ').toLowerCase()
+        return String(item.category || '').toLowerCase() === categorySlug
     }).map((cv, i)=>{ 
         return( 
           cv.imageUrl ?
