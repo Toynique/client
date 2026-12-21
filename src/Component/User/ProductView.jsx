@@ -284,10 +284,12 @@ const ProductView = () => {
                             Buy Now <i className="fa-solid fa-bag-shopping"></i>
                           </Link>}
                       </div> : <button
-                        className="btn btn-blue my-2  me-3 fw-bold"
-                        onClick={() => addtocart(product)}
+                        className="btn btn-outline-secondary my-2 me-3 fw-bold"
+                        type="button"
+                        disabled
+                        aria-label="This product is currently out of stock"
                       >
-                        Notify Me
+                        Out of stock
                       </button>}
                     {product &&
                       product.totalProduct > 0 &&
