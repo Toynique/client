@@ -110,26 +110,31 @@ const ProductView = () => {
   }
 
   const productShowFunc = async () => {
-    setRatingData();
-    if (productAllData.length > 0) {
-      const data = await productAllData.find((data) => data._id === productId);
-      setProduct(data);
-      const ratingFind = await ratingAllData.find(
-        (val) => val.productId === data._id
-      );
-      setRatingData(ratingFind);
-      const responseRating = await axios.get(
-        `${Url}/api/rating/productrating?productId=${data._id}`
-      );
-      if (responseRating) {
-        const { data } = responseRating;
-        setRating(data);
-      }
+    setRatingData(undefined);
+    setRating([]);
+    const products = Array.isArray(productAllData) ? productAllData : [];
+    if (products.length === 0) return;
+
+    const data = products.find(item => item._id === productId);
+    setProduct(data);
+    if (!data) return;
+
+    const ratingFind = (Array.isArray(ratingAllData) ? ratingAllData : []).find(
+      item => item.productId === data._id
+    );
+    setRatingData(ratingFind);
+
+    try {
+      const responseRating = await axios.get(`${Url}/api/rating/productrating?productId=${data._id}`);
+      setRating(Array.isArray(responseRating.data) ? responseRating.data : []);
+    } catch (error) {
+      // Product details remain usable when the optional reviews service is unavailable.
+      setRating([]);
     }
   };
   useEffect(() => {
     productShowFunc();
-  }, [productAllData, changeLocation]);
+  }, [productAllData, ratingAllData, productId]);
 
   return (
     <>
@@ -361,6 +366,12 @@ const ProductView = () => {
             </div>
           </section>
         </>
+      ) : productAllData.length > 0 ? (
+        <div className="vh-100 d-flex flex-column align-items-center justify-content-center text-center px-3">
+          <h2 className="toy-section-heading">We couldn't find that toy</h2>
+          <p className="text-muted">It may have moved or is no longer available.</p>
+          <Link to="/products" className="toy-home-primary">Explore all toys</Link>
+        </div>
       ) : (
         <div className="vh-100 d-flex align-items-center justify-content-center">
           <BeatLoader />
