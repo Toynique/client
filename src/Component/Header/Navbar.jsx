@@ -116,14 +116,8 @@ const Navbar = () => {
   }
 
   useEffect(() => {
-    let checkAuth = localStorage.getItem('usertoken')
-    if (checkAuth) {
-      setIsLogin(true)
-    }
-    else {
-      setIsLogin(false)
-    }
-  })
+    setIsLogin(Boolean(localStorage.getItem('usertoken')))
+  }, [])
   useEffect(() => {
     localCartFunc()
   }, [])
