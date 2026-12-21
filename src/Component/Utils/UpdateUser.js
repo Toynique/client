@@ -19,8 +19,8 @@ const UpdateUser = async () => {
             } 
         } catch (error) {
             console.log(error);
-            console.log(error.response.status);
-            if(error.response.status == 401){
+            console.log(error?.response?.status);
+            if(error?.response?.status == 401){
                 console.log("this is error user profile data"); 
             }
 
