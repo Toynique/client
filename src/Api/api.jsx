@@ -111,68 +111,44 @@ export const resendVerifyMail = async(id) => {
 
 
 
-export const removeCartProduct = async (cartId)=>{
-    try {
-        await axios.delete(`${Url}/cart/remove/${cartId}`)  
-        toast.info("Product Removed" , {autoClose: 1500,});
-        return true
-    } catch (error) {
-        console.log("error: ", error);
+const customerAuthConfig = () => {
+    const token = localStorage.getItem("usertoken")
+    if (!token) {
+        const error = new Error("Please sign in to continue.")
+        error.status = 401
+        throw error
     }
+    return { headers: { Authorization: `Bearer ${token}` } }
 }
 
-export const addCartApi = async (userId, productId)=>{
-     
-    try { 
-        const data = await axios.post(`${Url}/cart/add`, {productId, userId}) 
-        toast.success("added to Cart",  {autoClose: 1500,})
-        return data
-        
-    } catch (error) { 
-        if(error.response.status === 401){
-        toast.info(`${error.response.data.message}` , {autoClose: 1500,});
-        return error
-        }
-        return error;
-    }
-    
-    
-}
-export const productQuantityCart = async(cartId, quantity)=>{
-    try {
-        const data = await axios.put(`${Url}/cart/quantity/${cartId}`, {quantity}) 
-        return data
-    } catch (error) {
-        return error;
-    }
+export const removeCartProduct = async (cartId) => {
+    const response = await axios.delete(`${Url}/cart/remove/${cartId}`, customerAuthConfig())
+    toast.info("Product Removed", {autoClose: 1500})
+    return response
 }
 
-
-
-export const addWishlistApi = async (userId, productId)=>{
-    try {
-        const data = await axios.post(`${Url}/wishlist/add`, {productId, userId}) 
-        toast.success("Added to Wishlist",  {autoClose: 1500,})
-        return data
-    } catch (error) { 
-        if(error.response.status === 401){
-        toast.info(`${error.response.data.message}` , {autoClose: 1500,});
-        }
-        return error;
-    }
-}
-export const removeWishlist = async (wishlistId)=>{  
-     
-        try {
-            const data = await axios.delete(`${Url}/wishlist/remove/${wishlistId}`)
-            toast.info("Product Removed" , {autoClose: 1500,});  
-            return data 
-        } catch (error) {
-            console.log("error: ", error);
-            return error
-        }  
+export const addCartApi = async (userId, productId) => {
+    const response = await axios.post(`${Url}/cart/add`, {productId, userId}, customerAuthConfig())
+    toast.success("added to Cart", {autoClose: 1500})
+    return response
 }
 
+export const productQuantityCart = async (cartId, quantity) => {
+    const response = await axios.put(`${Url}/cart/quantity/${cartId}`, {quantity}, customerAuthConfig())
+    return response
+}
+
+export const addWishlistApi = async (userId, productId) => {
+    const response = await axios.post(`${Url}/wishlist/add`, {productId, userId}, customerAuthConfig())
+    toast.success("Added to Wishlist", {autoClose: 1500})
+    return response
+}
+
+export const removeWishlist = async (wishlistId) => {
+    const response = await axios.delete(`${Url}/wishlist/remove/${wishlistId}`, customerAuthConfig())
+    toast.info("Product Removed", {autoClose: 1500})
+    return response
+}
 
 export const checkoutApi = async (obj)=>{
     console.log("api hit");
