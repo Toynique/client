@@ -287,16 +287,19 @@ export default function CheckoutWithoutAuth() {
                 await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id })
             }
             const responseOrder = await axios.post(`${Url}/api/order`, { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } })
-            if (responseOrder?.status == 201) {
-                toast.success("Order placed successfully", { autoClose: 1500, })
+            if (responseOrder?.status === 201 && responseOrder.data?.orderID) {
+                toast.success("Order placed successfully", { autoClose: 1500 })
                 navigate(`/order-confirmed/${responseOrder.data.orderID}`)
+                return
             }
-            if (responseOrder.data.success === true) {
-                window.location.href = responseOrder.data.data.instrumentResponse.redirectInfo.url
+            if (responseOrder.data?.success === true) {
+                const redirectUrl = responseOrder.data.data?.instrumentResponse?.redirectInfo?.url
+                if (redirectUrl) {
+                    window.location.href = redirectUrl
+                    return
+                }
             }
-            else {
-                toast.warning("something went wrong", { autoClose: 1500, })
-            }
+            toast.error("We couldn't confirm your order. Please try again or contact support.", { autoClose: 2500 })
         } catch (error) {
             toast.error("error", { autoClose: 1500, })
             console.log("error", error);
