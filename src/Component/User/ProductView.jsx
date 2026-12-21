@@ -20,12 +20,10 @@ import { BeatLoader } from "react-spinners";
 import ProductSmall from "../Parts/ProductSmall";
 import axios from "axios";
 import { Url } from "../../url/url";
-import cartIcon from '/assets/icon/cart_icon.svg'
 
 const ProductView = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const changeLocation = window.location.href;
   const productAllData = useSelector((store) => store.product.data);
   const ratingAllData = useSelector((store) => store.rating.data);
   const { productId } = useParams();
@@ -58,18 +56,24 @@ const ProductView = () => {
   }
 
   const addtocart = async (productDetails) => {
-    if (productDetails.totalProduct > 0) {
-      const userdata = localStorage.getItem("userdata");
-      if (userdata) {
-        const userdataobj = JSON.parse(userdata);
-        const userId = userdataobj._id;
-        await addCartApi(userId, productId).then(() => {
-          dispatch(cartdata(userId));
-        });
-      }
+    if (!(Number(productDetails?.totalProduct) > 0)) {
+      toast.warning("Product Out Of Stock", { autoClose: 1500 })
+      return
     }
-    else {
-      toast.warning("Product Out Of Stock", { autoClose: 1500, })
+    try {
+      const userdata = localStorage.getItem("userdata")
+      const usertoken = localStorage.getItem("usertoken")
+      if (!userdata || !usertoken) {
+        toast.info("Please sign in to add this item to your account cart.")
+        return
+      }
+      const userdataobj = JSON.parse(userdata)
+      if (!userdataobj?._id) throw new Error("Customer session is incomplete")
+      await addCartApi(userdataobj._id, productId)
+      dispatch(cartdata(userdataobj._id))
+      toast.success("Product added to cart", { autoClose: 1500 })
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not add this product to cart. Please try again.", { autoClose: 2000 })
     }
   };
 
@@ -86,6 +90,10 @@ const ProductView = () => {
 
   const addMyCart = async (product) => {
     if (product) {
+      if (!(Number(product.totalProduct) > 0)) {
+        toast.warning("Product Out Of Stock", { autoClose: 1500 })
+        return
+      }
       const products = localStorage.getItem('cartProducts')
       if (products) {
         const allProducts = await JSON.parse(products)
@@ -311,7 +319,7 @@ const ProductView = () => {
                       return (
                         <div
                           className="col-lg-3 col-md-4 col-sm-6 col-12 mb-2"
-                          key={ratingValue._Id}
+                          key={ratingValue._id || `${ratingValue.userName}-${ratingValue.comment}`}
                         >
                           <div className="border shadow p-3">
                             <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
@@ -343,7 +351,7 @@ const ProductView = () => {
                 <div className=" flex-grow-1 border borderPrimarySecond"></div>
               </div>
               <div className="row">
-                {productAllData
+                {(Array.isArray(productAllData) ? productAllData : [])
                   .filter((data) => data.character === product.character)
                   .slice(0, 8)
                   .map((cv, index) => {
@@ -366,7 +374,7 @@ const ProductView = () => {
             </div>
           </section>
         </>
-      ) : productAllData.length > 0 ? (
+       ) : Array.isArray(productAllData) && productAllData.length > 0 ? (
         <div className="vh-100 d-flex flex-column align-items-center justify-content-center text-center px-3">
           <h2 className="toy-section-heading">We couldn't find that toy</h2>
           <p className="text-muted">It may have moved or is no longer available.</p>
