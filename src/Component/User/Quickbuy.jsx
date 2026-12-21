@@ -116,13 +116,13 @@ export default function Quickbuy() {
                 totalMrp = totalMrp + (product.mrp * product.quantity)
                 totalsalePrice = totalsalePrice + (product.salePrice * product.quantity)
                 totaldiscount = totaldiscount + ((product.mrp - product.salePrice) * product.quantity)
-                totaloffer = totaloffer + (((product.salePrice * product.discount) / 100) * product.quantity)
+                totaloffer = totaloffer + (Math.ceil(product.salePrice * (product.discount || 0) / 100) * product.quantity)
             })
             setMrp(Number(totalMrp).toFixed(2))
             setSalePrice(Number(totalsalePrice).toFixed(2))
             setDiscount(Math.floor(totaldiscount).toFixed(2))
-            setOffer(Math.floor(totaloffer).toFixed(2))
-            setTotalCheckout(Number(Math.floor(totalsalePrice) - Math.floor(totaloffer) + diliveryCharge).toFixed(2))
+            setOffer(Number(totaloffer).toFixed(2))
+            setTotalCheckout(Number(totalsalePrice - totaloffer + diliveryCharge).toFixed(2))
         }
     }
 
@@ -149,7 +149,7 @@ export default function Quickbuy() {
             return {
                 productId: productValue._id,
                 productQuantity: productValue.quantity,
-                price: Math.ceil(productValue.salePrice - ((productValue.salePrice * productValue.discount) / 100)),
+                price: productValue.salePrice - Math.ceil(productValue.salePrice * (productValue.discount || 0) / 100),
                 productName: productValue.productName
             }
         })
