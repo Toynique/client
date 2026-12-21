@@ -106,35 +106,37 @@ const ProductSmall = (props) => {
     }
 
     const addMyCart = async(product)=>{ 
-      const userdata = localStorage.getItem('userdata') 
-        const usertoken = localStorage.getItem('usertoken')
-      if(product){
-      if(!userdata && !usertoken){
-        const products= localStorage.getItem('cartProducts')
-        if(products ){
-          const allProducts = await JSON.parse(products) 
-          const isAlready = await allProducts.find(d=>d._id === product._id) 
-          if(!isAlready){ 
-            allProducts.push({...product, quantity : 1})
-            localStorage.setItem('cartProducts',JSON.stringify(allProducts) ) 
-            toast.success("Product Added to cart",  {autoClose: 1500,})
-          }
-          else{
-            console.log("already axist");
-            toast.warning("Product already in cart",  {autoClose: 1500,})
-          }
+      try {
+        if (!product) return
+        if (!(Number(product.totalProduct) > 0)) {
+          toast.warning("Product Out Of Stock", {autoClose: 1500})
+          return
         }
-        else{
-          let productArr = [{...product, quantity: 1}]
-          productArr = await JSON.stringify(productArr) 
-          localStorage.setItem('cartProducts',productArr ) 
-          toast.success("Product Added to cart",  {autoClose: 1500,})
-        } 
+
+        const userdata = localStorage.getItem('userdata')
+        const usertoken = localStorage.getItem('usertoken')
+        if (userdata && usertoken) {
+          await addtocart(product)
+          return
+        }
+
+        const storedProducts = localStorage.getItem('cartProducts')
+        const allProducts = storedProducts ? JSON.parse(storedProducts) : []
+        if (!Array.isArray(allProducts)) {
+          throw new Error('Saved cart data is invalid')
+        }
+        const existingProduct = allProducts.find(item => item._id === product._id)
+        if (existingProduct) {
+          toast.warning("Product already in cart", {autoClose: 1500})
+          return
+        }
+
+        allProducts.push({...product, quantity: 1})
+        localStorage.setItem('cartProducts', JSON.stringify(allProducts))
+        toast.success("Product Added to cart", {autoClose: 1500})
+      } catch (error) {
+        toast.error('Could not add this product to cart. Please try again.', {autoClose: 2000})
       }
-      else{
-        addtocart(product)
-      }
-    } 
     }
     
     const ratingData = Array.isArray(ratingAllData) ? ratingAllData.find(data=>data.productId === productData._id) : null
@@ -222,7 +224,7 @@ const ProductSmall = (props) => {
           
         </Modal.Body> */}
         <Modal.Footer>
-          <Button className="btn btn-blue btn-outline-blue  px-2 me-3 py-1 text-capitalize" >
+          <Button className="btn btn-blue btn-outline-blue  px-2 me-3 py-1 text-capitalize" onClick={handleClose}>
           <i className="fa-solid fa-left-long"></i> back to Products 
           </Button> 
           <Button className="btn btn-blue btn-outline-blue  px-2 me-3 py-1 text-capitalize" onClick={logInFunc} >
