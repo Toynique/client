@@ -26,6 +26,11 @@ const Profile = () => {
   const dispatch = useDispatch();
   const auth = localStorage.getItem("usertoken");
   const userdata = localStorage.getItem("userdata");
+  const customerAuthConfig = () => {
+    const token = localStorage.getItem("usertoken");
+    if (!token) throw new Error("Please sign in again to continue.");
+    return { headers: { Authorization: `Bearer ${token}` } };
+  };
 
   const addressList = useSelector(store => store.address.data)
 
@@ -205,7 +210,7 @@ const Profile = () => {
     if (userdata) {
       const userId = await JSON.parse(userdata)._id;
       setUserId(userId);
-      const { data } = await axios.get(`${Url}/api/order/user?userId=${userId}`);
+      const { data } = await axios.get(`${Url}/api/order/user?userId=${userId}`, customerAuthConfig());
 
       if (data) {
         setOrderList(data);
@@ -218,7 +223,8 @@ const Profile = () => {
     const userId = await JSON.parse(userdata)._id;
     if (userId) {
       const { data } = await axios.get(
-        `${Url}/api/address/user?userId=${userId}`
+        `${Url}/api/address/user?userId=${userId}`,
+        customerAuthConfig()
       );
     }
   };
@@ -234,7 +240,7 @@ const Profile = () => {
       const { data } = await axios.post(`${Url}/user/updateAddress`, {
         addressId,
         userId,
-      });
+      }, customerAuthConfig());
       localStorage.setItem("userdata", JSON.stringify(data));
     } catch (error) {
       console.log(error);
@@ -255,7 +261,7 @@ const Profile = () => {
       if (result.isConfirmed) {
         try {
           // await axios.delete(`${Url}/api/address/${addressId}`)
-          await axios.delete(`${Url}/api/address/${addressId}/${userId}`)
+          await axios.delete(`${Url}/api/address/${addressId}/${userId}`, customerAuthConfig())
           UpdateUser()
           dispatch(addressdata(userId))
 
@@ -334,7 +340,7 @@ const Profile = () => {
     e.preventDefault()
     setCancelLoading(true)
     try {
-      const response = await axios.put(`${Url}/api/order/cancel`, { orderId: cancelOrderId, status: 'cancelled', reason: reasonCancel })
+      const response = await axios.put(`${Url}/api/order/cancel`, { orderId: cancelOrderId, status: 'cancelled', reason: reasonCancel }, customerAuthConfig())
 
       Swal.fire({
         position: 'top-end',
@@ -348,7 +354,7 @@ const Profile = () => {
 
     } catch (error) {
       console.log("cancel response error", error);
-      if (error?.response.status === 401) {
+      if (error?.response?.status === 401) {
         Swal.fire({
           position: 'top-end',
           icon: 'warning',
