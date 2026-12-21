@@ -62,12 +62,14 @@ const ProductSmall = (props) => {
         if(userdata && usertoken){ 
             const userdataobj = JSON.parse(userdata) 
             const userId = userdataobj._id   
-            await addWishlistApi(userId, productId).then(()=>{ 
-                dispatch(wishlistdata(userId))
-            })
+            await addWishlistApi(userId, productId)
+            dispatch(wishlistdata(userId))
         }
         else{
             handleShow()
+        }
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Could not update wishlist. Please try again.', {autoClose: 2000})
         }
     }
     const addtocart = async(product)=>{ 
@@ -79,15 +81,17 @@ const ProductSmall = (props) => {
         if(userdata && usertoken){  
             const userdataobj = JSON.parse(userdata) 
             const userId = userdataobj._id   
-            await addCartApi(userId, productId).then(()=>{ 
-                dispatch(cartdata(userId))
-            })
+            await addCartApi(userId, productId)
+            dispatch(cartdata(userId))
         }
         else{
             handleShow()
         }}
         else{
           toast.warning("Product Out Of Stock",  {autoClose: 1500,})
+        }
+        } catch (error) {
+          toast.error(error?.response?.data?.message || 'Could not add this product to cart. Please try again.', {autoClose: 2000})
         }
     } 
     const handleShow = () =>{ 
@@ -131,7 +135,7 @@ const ProductSmall = (props) => {
     } 
     }
     
-    const ratingData = ratingAllData.find(data=>data.productId === productData._id)
+    const ratingData = Array.isArray(ratingAllData) ? ratingAllData.find(data=>data.productId === productData._id) : null
 
    
   return (
@@ -140,9 +144,9 @@ const ProductSmall = (props) => {
             <Link to={`/productview/${productData.slug}/${productData._id}`} onMouseEnter={productMouseEnter} onMouseLeave={productMouseExist} > 
                 <Slider {...settings} className='w-100' >
                 {!showSlider ? 
-                <img src={`${productData.thumbnailImage}`} alt={productData.altTag || "product"} className='border img-fluid h-100 w-100' /> :
+                <img src={`${productData.thumbnailImage}`} alt={productData.altTag || productData.productName || "Toynique product"} className='border img-fluid h-100 w-100' /> :
                   productData.images?.map((productImage, i)=>(
-                    <img src={`${productImage}`} alt={productData.altTag || "product"} className='border img-fluid h-100 w-100'/>
+                    <img key={`${productData._id}-image-${i}`} src={productImage} alt={productData.altTag || productData.productName || "Toynique product"} className='border img-fluid h-100 w-100'/>
                   )) 
                   }
                 </Slider>  
