@@ -71,7 +71,9 @@ export default function Cart() {
     }
   }
 
-  const safeCartData = Array.isArray(cartAllData) ? cartAllData : []\n  const safeProducts = Array.isArray(productAllData) ? productAllData : []\n  let totalMrp = 0;
+  const safeCartData = Array.isArray(cartAllData) ? cartAllData : [];
+  const safeProducts = Array.isArray(productAllData) ? productAllData : [];
+  let totalMrp = 0;
   let totalDiscount = 0;
   let totalSalePrice = 0;
   let totalCheckOut = 0;
