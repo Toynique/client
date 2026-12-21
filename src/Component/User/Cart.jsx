@@ -79,10 +79,13 @@ export default function Cart() {
   const checkoutModel = async () => {
     const userId = await JSON.parse(userdata)._id
     let productArr = []
-    await cartAllData.map(cartValue => {
+    cartAllData.forEach(cartValue => {
       const filterValue = productAllData.find(d => d._id === cartValue.productId)
-      productArr.push({ productName: filterValue.productName, productId: cartValue.productId, productQuantity: cartValue.quantity, price: filterValue.salePrice - Math.ceil(filterValue.salePrice * filterValue.discount / 100) })
+      if (filterValue) {
+        productArr.push({ productName: filterValue.productName, productId: cartValue.productId, productQuantity: cartValue.quantity, price: filterValue.salePrice - Math.ceil(filterValue.salePrice * (filterValue.discount || 0) / 100) })
+      }
     })
+    if (productArr.length === 0) return
     const productObj = {
       product: productArr, paymentStatus: "pending", totalproductPrice: totalSalePrice,
       totalDiscount,
@@ -123,9 +126,9 @@ export default function Cart() {
 
   useEffect(() => {
     if (!auth) {
-      navigate("/login");
+      navigate("/login", { replace: true })
     }
-  });
+  }, [auth, navigate]);
 
 
   return (
