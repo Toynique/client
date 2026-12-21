@@ -14,7 +14,7 @@ const CheckOutPopUp = ({ show, handleClose, showAddAddress, cartData, checkoutHa
   const addressAllData = useSelector(store => store.address.data)
   const productAllData = useSelector(store => store.product.data)
   const updateAddressFunc = async () => {
-    const findAdd = await addressAllData.find(data => data._id === user.address)
+    const findAdd = (addressAllData || []).find(data => data._id === user.address)
     setAddress(findAdd)
   }
 
@@ -89,7 +89,7 @@ const CheckOutPopUp = ({ show, handleClose, showAddAddress, cartData, checkoutHa
             <div className=" position-relative">
               <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary pointer " onClick={() => setAddressDisplay(false)}>X </span>
               <div className='border p-2 rounded shadow-sm overflow-auto my-3 h-120kk' style={{maxHeight : "200px"}}>
-                {addressAllData.length > 0 && addressAllData.map((addressValue) => {
+                {(addressAllData || []).length > 0 && addressAllData.map((addressValue) => {
                   return (
                     <div className="d-flex align-items-center gap-3 py-1 border-bottom border-bottom-not-last border-1" key={addressValue._id}>
                       <input type="radio" name="addressSelect" className='form-check-input' checked={address ? address._id === addressValue._id : false} onChange={e => changeAddressFunc(addressValue)} />
@@ -111,17 +111,16 @@ const CheckOutPopUp = ({ show, handleClose, showAddAddress, cartData, checkoutHa
                 <table className="table table-borderles table-sm">
                   <tbody>
                     {cartData.product.map((productValue) => {
-                      const product = productAllData.find(data => data._id === productValue.productId) 
+                      const product = productAllData.find(data => data._id === productValue.productId)
                       return (
                         <tr key={productValue.productId}>
-                          <td><img src={`${product.thumbnailImage}`} style={{ width: "50px" }} alt="image" /></td>
-                          <td >
-                            <p className='text-ellipsis w-180 '>{product.productName}</p>
+                          <td><img src={product?.thumbnailImage || '/assets/icon/favicon.png'} style={{ width: "50px" }} alt={product?.altTag || productValue.productName || 'Toynique product'} /></td>
+                          <td>
+                            <p className='text-ellipsis w-180 mb-0'>{product?.productName || productValue.productName || 'Product unavailable'}</p>
                           </td>
                           <td>{productValue.price} x </td>
                           <td>{productValue.productQuantity} = </td>
                           <td>{productValue.price * productValue.productQuantity}</td>
-
                         </tr>
                       )
                     })}
