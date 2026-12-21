@@ -14,7 +14,11 @@ const CheckOutPopUp = ({ show, handleClose, showAddAddress, cartData, checkoutHa
   const addressAllData = useSelector(store => store.address.data)
   const productAllData = useSelector(store => store.product.data)
   const updateAddressFunc = async () => {
-    const findAdd = (addressAllData || []).find(data => data._id === user.address)
+    if (!user?._id) {
+      setAddress(undefined)
+      return
+    }
+    const findAdd = (Array.isArray(addressAllData) ? addressAllData : []).find(data => data._id === user.address)
     setAddress(findAdd)
   }
 
@@ -46,8 +50,11 @@ const CheckOutPopUp = ({ show, handleClose, showAddAddress, cartData, checkoutHa
       return
     }
 
-    await checkoutHandle(address, paymentType)
-    setLoading(false)
+    try {
+      await checkoutHandle(address, paymentType)
+    } finally {
+      setLoading(false)
+    }
 
   }
 
@@ -131,22 +138,22 @@ const CheckOutPopUp = ({ show, handleClose, showAddAddress, cartData, checkoutHa
           <div className='border-bottom mb-2'>
             <div className="d-flex mb-1 px-2 align-items-center justify-content-between">
               <p className='cl-blue'>Total Selling Amount</p>
-              <p><span className='text-muted'> &#x20B9; </span>{cartData.totalproductPrice}</p>
+              <p><span className='text-muted'> &#x20B9; </span>{cartData?.totalproductPrice ?? 0}</p>
             </div>
-            {cartData.offerDiscount ?
+            {cartData?.offerDiscount ?
               <div className="d-flex mb-1 px-2 align-items-center justify-content-between">
                 <p className='cl-blue'>Offer Discount (&#x20B9;)</p>
-                <p><span className='text-muted'>- &#x20B9; </span>{cartData.offerDiscount}</p>
+                <p><span className='text-muted'>- &#x20B9; </span>{cartData?.offerDiscount ?? 0}</p>
               </div> : null}
             <div className="d-flex mb-1 px-2 align-items-center justify-content-between">
               <p className='cl-blue'>Delivery Charges</p>
-              <p><span className='text-muted'> </span>{cartData.diliveryCharge ? cartData.diliveryCharge : "Free"}</p>
+              <p><span className='text-muted'> </span>{cartData?.diliveryCharge ? cartData.diliveryCharge : "Free"}</p>
             </div>
           </div>
           <div>
             <div className="d-flex px-2 align-items-center justify-content-between">
               <p className='textPrimary fw-bold'>Total Amount (Incl. all taxes)</p>
-              <p><span className='text-muted'> &#x20B9; </span> {cartData.totalCheckOut}</p>
+              <p><span className='text-muted'> &#x20B9; </span> {cartData?.totalCheckOut ?? 0}</p>
             </div>
           </div>
 
@@ -164,7 +171,7 @@ const CheckOutPopUp = ({ show, handleClose, showAddAddress, cartData, checkoutHa
         </Modal.Body>
         <Modal.Footer>
 
-          <Button className="btn btn-primary btn-outline-primary  px-2 me-3 py-1 d-flex align-items-center gap-1" onClick={() => orderPlaceFunc(address, paymentType)}>
+          <Button className="btn btn-primary btn-outline-primary  px-2 me-3 py-1 d-flex align-items-center gap-1" onClick={() => orderPlaceFunc(address, paymentType)} disabled={loading || !cartData || !Array.isArray(cartData.product) || cartData.product.length === 0}>
             Place Order 
             <ClipLoader color="#007bff" size={16} loading={loading} />
           </Button>
