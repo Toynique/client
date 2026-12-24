@@ -10,29 +10,26 @@ import { Url } from "../url/url" ;
 
 
 
-export const addUserApi = async (data)=>{
-    const navigate = useNavigate() 
-    const {name, email, phone, password} = data
-    try { 
-        if(name && email && phone && password){
-        await axios.post(`${Url}/user/add`, data).then((e)=>{
-            Swal.fire({
-                position: 'top-end',
-                icon: 'success',
-                title: 'Signup Success',
-                showConfirmButton: false,
-                timer: 1500
-              }) 
-              navigate("/") 
-        })
-        } 
-        else{
-            Swal.fire('All fields are required')
+export const addUserApi = async (data, navigate) => {
+    const { name, email, phone, password } = data;
+    try {
+        if (!(name && email && phone && password)) {
+            Swal.fire('All fields are required');
+            return false;
         }
-    }
-    catch (error) {
-        console.log(error);
-        console.log("User not create");
+        await axios.post(`${Url}/user/add`, data);
+        await Swal.fire({
+            position: 'top-end',
+            icon: 'success',
+            title: 'Signup Success',
+            showConfirmButton: false,
+            timer: 1500
+        });
+        if (typeof navigate === 'function') navigate('/');
+        return true;
+    } catch (error) {
+        console.error('User not created:', error);
+        return false;
     }
 }
 
