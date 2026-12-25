@@ -46,27 +46,25 @@ export const userVerifyCheck = async(id)=>{
         
     }
 }
-export const userAccountVerify = async(id)=>{
+export const userAccountVerify = async(id, token)=>{
     try {
-        const response = await axios.post(`${Url}/user/verify-account/${id}`, {"isVerify" : 1})
-        // console.log("verify account user", response);
+        const response = await axios.post(`${Url}/user/verify-account/${id}`, { token })
         Swal.fire({
             position: 'top-end',
             icon: 'success',
             title: 'Account Verified Success',
             showConfirmButton: false,
             timer: 1500
-        }) 
-        // return response.data
-        return true
+        })
+        return response.status === 200
     } catch (error) {
         Swal.fire({
             position: 'top-end',
             icon: 'error',
-            title: 'something went wrong',
+            title: 'Email verification failed',
             showConfirmButton: false,
             timer: 1500
-        })  
+        })
         return false
     }
 }
