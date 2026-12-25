@@ -143,8 +143,11 @@ export default function Cart() {
           return true
         }
       } catch (error) {
-        console.log(error);
-        return 
+        toast.error(
+          error?.response?.data?.message || error?.message || 'Unable to start checkout. Please try again.',
+          { autoClose: 2500 }
+        );
+        return false;
       }
     }
   }
