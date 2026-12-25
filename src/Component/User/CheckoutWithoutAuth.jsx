@@ -309,9 +309,11 @@ export default function CheckoutWithoutAuth() {
             }
             toast.error("We couldn't confirm your order. Please try again or contact support.", { autoClose: 2500 })
         } catch (error) {
-            toast.error("error", { autoClose: 1500, })
-            console.log("error", error);
-
+            toast.error(
+                error?.response?.data?.message || error?.message || "We couldn't start checkout. Please try again.",
+                { autoClose: 2500 }
+            );
+            console.error("Checkout failed:", error);
         }
         finally{
             UpdateUser()
