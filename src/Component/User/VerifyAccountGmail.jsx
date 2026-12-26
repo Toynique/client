@@ -14,7 +14,7 @@ const VerifyAccountGmail = () => {
     useEffect(() => { 
         const checkfunc = async () => {
             try {
-                const response = await axios.post(`${Url}/user/verify-account/${id}`, {"isVerify" : 1}) 
+                const response = await axios.get(`${Url}/user/verify-account/${id}`) 
                 if (response.status == 200) {
                     setMessage("✅ Your email has been verified successfully. Redirecting to login...");
                     setTimeout(() => navigate("/login"), 2000);  
