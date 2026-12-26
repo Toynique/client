@@ -275,16 +275,16 @@ const Profile = () => {
         return
       }
       const response = await axios.put(`${Url}/user/createPassword/${user._id}`, passwordFormValue)
-      setCreatePasswordModel(false)
       if (response.status === 200) {
-        let userdata = response.data
-        dispatch(adduser(userdata))
-        userdata = JSON.stringify(userdata);
-        localStorage.setItem("userdata", userdata);
+        setCreatePasswordModel(false)
+        localStorage.removeItem("usertoken")
+        localStorage.removeItem("userdata")
+        dispatch(removeuser())
+        toast.success("Password created. Please sign in again.", { autoClose: 1800 })
+        navigate("/login")
       }
     } catch (error) {
-      console.log(error);
-
+      setPasswordErr(error?.response?.data?.message || "Unable to create password.")
     }
   }
   const resetPasswordFunc = async (e) => {
@@ -296,19 +296,22 @@ const Profile = () => {
         return
       }
       const response = await axios.put(`${Url}/user/resetPassword/${user._id}`, passwordFormValue)
-      setResetPasswordModel(false)
       if (response.status === 200) {
-        toast.success("Password changed successfully", { autoClose: 1500, });
         setResetPasswordModel(false)
+        localStorage.removeItem("usertoken")
+        localStorage.removeItem("userdata")
+        dispatch(removeuser())
+        toast.success("Password changed. Please sign in again.", { autoClose: 1800 })
+        navigate("/login")
       }
-
     } catch (error) {
       if (error?.response?.status === 401) {
         setPasswordErr("Your Old Password is incorrect")
-        toast.warn("Your Old Password is incorrect", { autoClose: 1500, });
+        toast.warn("Your Old Password is incorrect", { autoClose: 1500 })
         return
       }
-      toast.error("Something went wrong", { autoClose: 1500, });
+      setPasswordErr(error?.response?.data?.message || "Unable to reset password.")
+      toast.error("Something went wrong", { autoClose: 1500 })
     }
   }
 
