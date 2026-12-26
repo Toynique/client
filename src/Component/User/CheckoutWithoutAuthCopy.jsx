@@ -232,13 +232,14 @@ export default function CheckoutWithoutAuth() {
             console.log("response status", response.status);
             if (response.status === 200) {
                 console.log("otp success", response);
-                const responseString = JSON.stringify(response.data);
-                localStorage.setItem("guestUser", responseString);
+                const customerData = response.data.responsedata;
+                localStorage.setItem("usertoken", response.data.token);
+                localStorage.setItem("guestUser", JSON.stringify(customerData));
                 toast.success("Mobile number verified", { autoClose: 1500, })
                 setGuestAddress({ ...guestAddress, receiver: userValue?.name, country: userValue?.country, primaryNumber: userValue?.phone })
                 setOTPSuccess(true)
                 setSHowOTP(false)
-                setUser(response.data)
+                setUser(customerData)
             }
             else if (response.status === 204) {
                 console.log("otp not match");
