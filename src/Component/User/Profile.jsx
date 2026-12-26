@@ -195,7 +195,6 @@ const Profile = () => {
           dispatch(ratingdata())
         }
       } catch (error) {
-        console.log(error);
       }
     }
   }
@@ -243,7 +242,6 @@ const Profile = () => {
       }, customerAuthConfig());
       localStorage.setItem("userdata", JSON.stringify(data));
     } catch (error) {
-      console.log(error);
     }
   };
 
@@ -266,7 +264,6 @@ const Profile = () => {
           dispatch(addressdata(userId))
 
         } catch (error) {
-          console.log(error);
         }
       }
     });
@@ -353,7 +350,7 @@ const Profile = () => {
       setCancelOrderModal(false)
 
     } catch (error) {
-      console.log("cancel response error", error);
+      console.error('Order cancellation request failed:', { status: error?.response?.status || 'unknown' });
       if (error?.response?.status === 401) {
         Swal.fire({
           position: 'top-end',
