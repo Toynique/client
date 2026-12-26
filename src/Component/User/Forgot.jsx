@@ -18,7 +18,6 @@ const defaultTheme = createTheme();
 export default function Forgot() {
   const handleSubmit = (event) => {
     event.preventDefault();
-    const data = new FormData(event.currentTarget);
     // Do not log password-reset form fields or credentials.
   };
 
