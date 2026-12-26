@@ -219,7 +219,7 @@ export default function CheckoutWithoutAuth() {
         } catch (error) {
             setSHowOTP(false)
             setLoadingVerify(false)
-            console.log(error);
+            console.error('Guest registration failed:', { status: error?.response?.status || error?.status || 'unknown' });
         }
     }
     const checkOTPFunc = async (e) => {
@@ -228,10 +228,7 @@ export default function CheckoutWithoutAuth() {
         setOTPSuccess(false)
         try {
             const response = await axios.post(`${Url}/user/verifyOTP` , { ...userValue, otp } )  
-            console.log("response checkotp", response);
-            console.log("response status", response.status);
             if (response.status === 200) {
-                console.log("otp success", response);
                 const responseString = JSON.stringify(response.data.responsedata);
                 localStorage.setItem("guestUser", responseString);
                 localStorage.setItem("userLoginData", JSON.stringify({ token: response.data.token, userData: response.data.responsedata }));
