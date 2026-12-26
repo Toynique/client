@@ -28,7 +28,7 @@ export const addUserApi = async (data, navigate) => {
         if (typeof navigate === 'function') navigate('/');
         return true;
     } catch (error) {
-        console.error('User not created:', error);
+        console.error('User signup failed:', { status: error?.response?.status || error?.status || 'unknown' });
         return false;
     }
 }
@@ -148,7 +148,7 @@ export const removeWishlist = async (wishlistId) => {
 }
 
 export const checkoutApi = async (obj)=>{
-    console.log("api hit");
+    
     const formData = new FormData();
     formData.append("product name", "mobile");
     try {
@@ -157,7 +157,7 @@ export const checkoutApi = async (obj)=>{
         toast.success("Added to Wishlist",  {autoClose: 1500,})
         return true
     } catch (error) {  
-        console.log("api payment error", error);
+        console.error('Payment request failed:', { status: error?.response?.status || error?.status || 'unknown' });
         return error;
 
         
