@@ -177,7 +177,7 @@ export default function Quickbuy() {
             }
         } catch (error) {
             toast.error("error", { autoClose: 1500, })
-            console.log("error", error);
+            console.error('Quick-buy request failed:', { status: error?.response?.status || 'unknown' });
             UpdateUser()
             setLoading(false) 
         }
