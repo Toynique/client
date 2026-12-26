@@ -11,7 +11,9 @@ const ConfirmOrder = () => {
 
     const orderFunc = async () => {
         if (orderId) { 
-            const data = await axios.get(`${Url}/api/order/${orderId}`) 
+            const token = localStorage.getItem("usertoken");
+            if (!token) throw new Error("Please sign in to view this order.");
+            const data = await axios.get(`${Url}/api/order/${orderId}`, { headers: { Authorization: `Bearer ${token}` } }) 
             setOrder(data.data);
         }
     }

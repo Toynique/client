@@ -25,31 +25,47 @@ export default function WishList() {
     const auth = localStorage.getItem('usertoken')
     
     const removewish = async(wishlistId)=>{
-        const userdata = localStorage.getItem('userdata')
-        if(userdata){
-            const userdataobj = JSON.parse(userdata) 
-            const userId = userdataobj._id    
+        try {
+            const userdata = localStorage.getItem('userdata')
+            const usertoken = localStorage.getItem('usertoken')
+            if (!userdata || !usertoken) {
+                navigate('/login')
+                return
+            }
+            const userdataobj = JSON.parse(userdata)
+            if (!userdataobj?._id) throw new Error('Customer session is incomplete')
             await removeWishlist(wishlistId)
-            dispatch(wishlistdata(userId))
+            dispatch(wishlistdata(userdataobj._id))
+            toast.success('Removed from wishlist', {autoClose: 1500})
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Could not update your wishlist. Please try again.', {autoClose: 2000})
         }
-        
     }
 
     const addtocart = async(product, wishlistId)=>{
-        if(product.totalProduct > 0){
-        const userdata = localStorage.getItem('userdata')  
-        if(userdata){  
-            const userdataobj = JSON.parse(userdata) 
-            const userId = userdataobj._id   
-            await addCartApi(userId, product._id).then(()=>removeWishlist(wishlistId)).then(()=>{ 
-                dispatch(wishlistdata(userId))
-                dispatch(cartdata(userId)) 
-            })
-        } }
-        else{
-            toast.warning("Product Out Of Stock",  {autoClose: 1500,})
-          }
+        if (!(Number(product?.totalProduct) > 0)) {
+            toast.warning("Product Out Of Stock", {autoClose: 1500})
+            return
+        }
+        try {
+            const userdata = localStorage.getItem('userdata')
+            const usertoken = localStorage.getItem('usertoken')
+            if (!userdata || !usertoken) {
+                navigate('/login')
+                return
+            }
+            const userdataobj = JSON.parse(userdata)
+            if (!userdataobj?._id) throw new Error('Customer session is incomplete')
+            await addCartApi(userdataobj._id, product._id)
+            await removeWishlist(wishlistId)
+            dispatch(wishlistdata(userdataobj._id))
+            dispatch(cartdata(userdataobj._id))
+            toast.success('Moved to cart', {autoClose: 1500})
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Could not move this item to cart. It is still in your wishlist.', {autoClose: 2500})
+        }
     }
+
     const stringToSlug = (str) => {
         return str
           .toLowerCase()  
@@ -69,20 +85,20 @@ export default function WishList() {
     <>
     <ToastContainer />
     <Navbar/>
-    {wishlistalldata.length > 0 ?
+    {Array.isArray(wishlistalldata) && wishlistalldata.length > 0 ?
     <section className='py-5'>
         <div className="container">
             <h2 className='text-muted text-center mb-4' >Wishlist</h2>
             <div className="row">  
                 { wishlistalldata.map((cv, i)=>{
-                    const product = productalldata.find(data => data._id === cv.productId) 
+                    const product = (Array.isArray(productalldata) ? productalldata : []).find(data => data._id === cv.productId) 
                     return( 
-                    <div className="col-lg-3 col-xl-3  col-md-6 col-6 mb-3" key={i}>
+                    <div className="col-lg-3 col-xl-3  col-md-6 col-6 mb-3" key={cv._id || i}>
                         {(product || product != undefined) ? 
                         <div className=" p-2 "> 
                         <div className='text-center d-block product-img-box'>
                             <Link to={`/productview/${product.slug}/${product._id}`}>
-                                <img src={`${product.thumbnailImage}`} alt={product.altTag || "image"} className='img-fluid h-100 w-100'/>
+                                <img src={`${product.thumbnailImage}`} alt={product.altTag || product.productName || "Toynique product"} className='img-fluid h-100 w-100'/>
                             </Link>
                             <div className="saveicon"> 
                             <button className=' btn border-0 p-1 lh-1 text-muted carticon fw-bold removecartbtn'  onClick={()=>removewish(cv._id)}><i className="fa-solid fa-circle-xmark bg-secoundary fa-xl"/></button>

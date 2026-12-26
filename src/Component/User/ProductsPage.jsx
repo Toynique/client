@@ -1,125 +1,109 @@
-import React, { useEffect, useState } from 'react' 
-import Cta from '../Parts/Cta'; 
-import Footer from '../Footer/Footer';
-import Navbar from '../Header/Navbar';
-import { useSelector } from 'react-redux';  
-import { ToastContainer } from 'react-toastify'; 
-import queryString from 'query-string';
-import ProductSmall from '../Parts/ProductSmall'; 
+import React, { useEffect, useMemo, useState } from 'react'
+import Cta from '../Parts/Cta'
+import Footer from '../Footer/Footer'
+import Navbar from '../Header/Navbar'
+import { useSelector } from 'react-redux'
+import { ToastContainer } from 'react-toastify'
+import { useLocation, Link } from 'react-router-dom'
+import ProductSmall from '../Parts/ProductSmall'
+
+const categoryImg = {
+  'sunshine buddies': '/assets/img/sunshine-CATAGORY.webp',
+  'study buddies': '/assets/img/STUDY-CATAGORY.webp',
+  'play buddies': '/assets/img/PLAY-CATAGORY.webp',
+  'dream buddies': '/assets/img/dream-CATAGORY.webp'
+}
 
 const ProductsPage = () => {
-    const characterAllData = useSelector(store => store.character.data)
-    const productAllData = useSelector(store => store.product.data)
-    const [product, setProduct] = useState([]) 
-    const [allProduct, setAllProduct] = useState([])
-    const [newPro, setNewPro] = useState(false)
-   
-    const categoryImg = {
-        "sunshine buddies" : "/assets/img/sunshine-CATAGORY.webp",
-        "study buddies" : "/assets/img/STUDY-CATAGORY.webp",
-        "play buddies" : "/assets/img/PLAY-CATAGORY.webp",
-        "dream buddies" : "/assets/img/dream-CATAGORY.webp",
-    }  
+  const location = useLocation()
+  const characterAllData = useSelector(store => store.character.data)
+  const productAllData = useSelector(store => store.product.data)
+  const [sortBy, setSortBy] = useState('')
 
-    const sortByFunc = (keyValue) => {
-      let sortedProducts = [];
-      switch (keyValue) {
-        case 'bestDeal':
-          sortedProducts = allProduct.filter(data => data.salePrice < data.mrp || data.discount > 0);
-          break;
-        case 'newArrival':
-          sortedProducts = [...productAllData];
-          break;
-        case 'inStock':
-          sortedProducts = allProduct.filter(data => data.totalProduct > 0);
-          break;
-        case 'lowToHigh':
-          sortedProducts = [...allProduct].sort((a, b) => {
-            const discountedPriceA = a.salePrice - Math.floor(a.salePrice * a.discount / 100);
-            const discountedPriceB = b.salePrice - Math.floor(b.salePrice * b.discount / 100);
-            return discountedPriceA - discountedPriceB;
-          });
-          break;
-        case 'highToLow':
-          sortedProducts = [...allProduct].sort((a, b) => {
-            const discountedPriceA = a.salePrice - Math.floor(a.salePrice * a.discount / 100);
-            const discountedPriceB = b.salePrice - Math.floor(b.salePrice * b.discount / 100);
-            return discountedPriceB - discountedPriceA;
-          });
-          break;
-        default:
-          sortedProducts = [...productAllData];
-      }
-      setProduct(sortedProducts);
+  const queryKey = new URLSearchParams(location.search).get('key')
+  const baseProducts = useMemo(() => {
+    const products = Array.isArray(productAllData) ? productAllData : []
+    if (queryKey === 'bestdeals') {
+      return products.filter(item => Number(item.salePrice) < Number(item.mrp) || Number(item.discount) > 0)
     }
+    if (queryKey === 'newarrivals') return products.slice(0, 20)
+    return products
+  }, [productAllData, queryKey])
 
-    const productFilterFunc = async()=>{ 
-        setNewPro(false)
-        const queryParams = queryString.parse(window.location.search);
-        const {key } = queryParams; 
-        if(key === 'newarrivals'){ 
-            setNewPro(true)
-            setProduct(productAllData.slice(0, 20))
-            setAllProduct(productAllData)
-        }
-        else if(key === 'bestdeals'){
-            const response = await productAllData.filter(value=>(Number(value.salePrice) < Number(value.mrp)) || Number(value.discount) > 0)  
-            setProduct(response)
-            setAllProduct(response)
-        }
-        else{
-            setProduct(productAllData)
-            setAllProduct(productAllData)
-        }
+  const visibleProducts = useMemo(() => {
+    const products = [...baseProducts]
+    const price = item => Number(item.salePrice || 0) - Math.floor(Number(item.salePrice || 0) * Number(item.discount || 0) / 100)
+    switch (sortBy) {
+      case 'bestDeal':
+        return products.filter(item => Number(item.salePrice) < Number(item.mrp) || Number(item.discount) > 0)
+      case 'newArrival':
+        return products
+      case 'inStock':
+        return products.filter(item => Number(item.totalProduct) > 0)
+      case 'lowToHigh':
+        return products.sort((a, b) => price(a) - price(b))
+      case 'highToLow':
+        return products.sort((a, b) => price(b) - price(a))
+      default:
+        return products
     }
-    useEffect(()=>{
-        productFilterFunc() 
-    },[productAllData])
+  }, [baseProducts, sortBy])
+
+  const characterBanners = (characterAllData || []).filter(item => categoryImg[String(item.character || '').toLowerCase()])
+
+  useEffect(() => {
+    setSortBy('')
+  }, [queryKey])
 
   return (
     <>
-    <Navbar/> 
-    <ToastContainer /> 
-    {characterAllData && characterAllData.filter((item)=>{
-        let characterSlug = ('sunshine-buddies').toLowerCase().replace('-', ' '); 
-        return item.character == characterSlug
-    }).map((cv, i)=>{
-        return( 
-            <section>
-                <img src={categoryImg[cv.character]} alt={cv.character} className='img-fluid' />  
-            </section>
-        )
-    })}
+      <Navbar />
+      <ToastContainer />
+      {characterBanners.map(item => (
+        <section key={item._id || item.character}>
+          <img src={categoryImg[String(item.character).toLowerCase()]} alt={item.character} className='img-fluid w-100' />
+        </section>
+      ))}
 
-    <section className='py-5'>
-      <div className="container"> 
-      {product.length > 0 &&
-        <div className="text-end border-bottom mb-3 pb-2 d-flex gap-2 align-items-center justify-content-end">
-            <span>Sort by : </span>
-            <select name="" id="" onChange={(e)=>sortByFunc(e.target.value)} className=' border px-2 rounded sort-select'>
-                <option value="">All</option>
-                <option value="bestDeal">Best Deal</option>
-                <option value="newArrival">New Arrivals</option>
-                <option value="inStock">In Stock</option>
-                <option value="lowToHigh">Low To High</option>
-                <option value="highToLow">High To Low</option> 
-            </select>
-        </div>} 
-        {product.length > 0 &&
-        <div className="row">
-        {productAllData && product.map((cv, index)=>{ 
-            return (  
-            <div key={index} className='col-lg-3 col-sm-4 col-6 p-2'> 
-                <ProductSmall productData={cv} newActive={newPro}/>
-            </div> 
-            )
-          })} 
-        </div>}
-      </div>
+      <main className='toy-featured-section py-5'>
+        <div className='container'>
+          <div className='d-flex align-items-center justify-content-between flex-wrap gap-3 mb-4'>
+            <div>
+              <span className='toy-eyebrow'>Find something wonderful</span>
+              <h1 className='toy-section-heading mb-0'>{queryKey === 'bestdeals' ? 'Best deals' : queryKey === 'newarrivals' ? 'New arrivals' : 'Shop all toys'}</h1>
+            </div>
+            <div className='d-flex align-items-center gap-2'>
+              <label htmlFor='toy-product-sort' className='small mb-0'>Sort by</label>
+              <select id='toy-product-sort' value={sortBy} onChange={event => setSortBy(event.target.value)} className='border rounded px-2 py-2 sort-select'>
+                <option value=''>Recommended</option>
+                <option value='bestDeal'>Best deals</option>
+                <option value='newArrival'>New arrivals</option>
+                <option value='inStock'>In stock</option>
+                <option value='lowToHigh'>Price: low to high</option>
+                <option value='highToLow'>Price: high to low</option>
+              </select>
+            </div>
+          </div>
 
-    </section> 
-    <Cta/> 
-    <Footer/>  
+          {visibleProducts.length > 0 ? (
+            <div className='row g-2 g-md-3'>
+              {visibleProducts.map(item => (
+                <div key={item._id} className='col-6 col-sm-4 col-lg-3'>
+                  <ProductSmall productData={item} newActive={queryKey === 'newarrivals'} />
+                </div>
+              ))}
+            </div>
+          ) : (
+            <div className='text-center py-5'>
+              <h2 className='toy-section-heading'>No toys found just yet</h2>
+              <p className='text-muted'>Please explore our full collection for more cuddly companions.</p>
+              <Link to='/products' className='toy-home-primary'>Explore all toys</Link>
+            </div>
+          )}
+        </div>
+      </main>
+      <Cta />
+      <Footer />
     </>
   )
 }

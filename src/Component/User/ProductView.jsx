@@ -20,12 +20,10 @@ import { BeatLoader } from "react-spinners";
 import ProductSmall from "../Parts/ProductSmall";
 import axios from "axios";
 import { Url } from "../../url/url";
-import cartIcon from '/assets/icon/cart_icon.svg'
 
 const ProductView = () => {
   const dispatch = useDispatch();
   const navigate = useNavigate();
-  const changeLocation = window.location.href;
   const productAllData = useSelector((store) => store.product.data);
   const ratingAllData = useSelector((store) => store.rating.data);
   const { productId } = useParams();
@@ -58,18 +56,24 @@ const ProductView = () => {
   }
 
   const addtocart = async (productDetails) => {
-    if (productDetails.totalProduct > 0) {
-      const userdata = localStorage.getItem("userdata");
-      if (userdata) {
-        const userdataobj = JSON.parse(userdata);
-        const userId = userdataobj._id;
-        await addCartApi(userId, productId).then(() => {
-          dispatch(cartdata(userId));
-        });
-      }
+    if (!(Number(productDetails?.totalProduct) > 0)) {
+      toast.warning("Product Out Of Stock", { autoClose: 1500 })
+      return
     }
-    else {
-      toast.warning("Product Out Of Stock", { autoClose: 1500, })
+    try {
+      const userdata = localStorage.getItem("userdata")
+      const usertoken = localStorage.getItem("usertoken")
+      if (!userdata || !usertoken) {
+        toast.info("Please sign in to add this item to your account cart.")
+        return
+      }
+      const userdataobj = JSON.parse(userdata)
+      if (!userdataobj?._id) throw new Error("Customer session is incomplete")
+      await addCartApi(userdataobj._id, productId)
+      dispatch(cartdata(userdataobj._id))
+      toast.success("Product added to cart", { autoClose: 1500 })
+    } catch (error) {
+      toast.error(error?.response?.data?.message || "Could not add this product to cart. Please try again.", { autoClose: 2000 })
     }
   };
 
@@ -86,6 +90,10 @@ const ProductView = () => {
 
   const addMyCart = async (product) => {
     if (product) {
+      if (!(Number(product.totalProduct) > 0)) {
+        toast.warning("Product Out Of Stock", { autoClose: 1500 })
+        return
+      }
       const products = localStorage.getItem('cartProducts')
       if (products) {
         const allProducts = await JSON.parse(products)
@@ -110,26 +118,31 @@ const ProductView = () => {
   }
 
   const productShowFunc = async () => {
-    setRatingData();
-    if (productAllData.length > 0) {
-      const data = await productAllData.find((data) => data._id === productId);
-      setProduct(data);
-      const ratingFind = await ratingAllData.find(
-        (val) => val.productId === data._id
-      );
-      setRatingData(ratingFind);
-      const responseRating = await axios.get(
-        `${Url}/api/rating/productrating?productId=${data._id}`
-      );
-      if (responseRating) {
-        const { data } = responseRating;
-        setRating(data);
-      }
+    setRatingData(undefined);
+    setRating([]);
+    const products = Array.isArray(productAllData) ? productAllData : [];
+    if (products.length === 0) return;
+
+    const data = products.find(item => item._id === productId);
+    setProduct(data);
+    if (!data) return;
+
+    const ratingFind = (Array.isArray(ratingAllData) ? ratingAllData : []).find(
+      item => item.productId === data._id
+    );
+    setRatingData(ratingFind);
+
+    try {
+      const responseRating = await axios.get(`${Url}/api/rating/productrating?productId=${data._id}`);
+      setRating(Array.isArray(responseRating.data) ? responseRating.data : []);
+    } catch (error) {
+      // Product details remain usable when the optional reviews service is unavailable.
+      setRating([]);
     }
   };
   useEffect(() => {
     productShowFunc();
-  }, [productAllData, changeLocation]);
+  }, [productAllData, ratingAllData, productId]);
 
   return (
     <>
@@ -211,7 +224,7 @@ const ProductView = () => {
                     <p className="mb-3">
                       {product && product.shortDescription}
                     </p>
-                    <div className="d-flex align-items-center gap-2 text-dark mb-2"> <span> Size : </span> <small className="mb-0 textPrimary">{product.productSize.height} x {product.productSize.width} x {product.productSize.depth}</small>  <span className="text-capitalize textPrimarySecond">{product.productSize.measurement} </span> </div>
+                    {product.productSize && <div className="d-flex align-items-center gap-2 text-dark mb-2 flex-wrap"> <span>Size:</span> <small className="mb-0 textPrimary">{[product.productSize.height, product.productSize.width, product.productSize.depth].filter(value => value !== undefined && value !== null && value !== "").join(" × ")}</small> <span className="text-capitalize textPrimarySecond">{product.productSize.measurement}</span> </div>}
 
                     <div className="d-flex align-items-center gap-3">
                       {product.discount > 0 && (
@@ -271,10 +284,12 @@ const ProductView = () => {
                             Buy Now <i className="fa-solid fa-bag-shopping"></i>
                           </Link>}
                       </div> : <button
-                        className="btn btn-blue my-2  me-3 fw-bold"
-                        onClick={() => addtocart(product)}
+                        className="btn btn-outline-secondary my-2 me-3 fw-bold"
+                        type="button"
+                        disabled
+                        aria-label="This product is currently out of stock"
                       >
-                        Notify Me
+                        Out of stock
                       </button>}
                     {product &&
                       product.totalProduct > 0 &&
@@ -306,7 +321,7 @@ const ProductView = () => {
                       return (
                         <div
                           className="col-lg-3 col-md-4 col-sm-6 col-12 mb-2"
-                          key={ratingValue._Id}
+                          key={ratingValue._id || `${ratingValue.userName}-${ratingValue.comment}`}
                         >
                           <div className="border shadow p-3">
                             <div className="d-flex align-items-center justify-content-between gap-3 mb-2">
@@ -338,7 +353,7 @@ const ProductView = () => {
                 <div className=" flex-grow-1 border borderPrimarySecond"></div>
               </div>
               <div className="row">
-                {productAllData
+                {(Array.isArray(productAllData) ? productAllData : [])
                   .filter((data) => data.character === product.character)
                   .slice(0, 8)
                   .map((cv, index) => {
@@ -361,6 +376,12 @@ const ProductView = () => {
             </div>
           </section>
         </>
+       ) : Array.isArray(productAllData) && productAllData.length > 0 ? (
+        <div className="vh-100 d-flex flex-column align-items-center justify-content-center text-center px-3">
+          <h2 className="toy-section-heading">We couldn't find that toy</h2>
+          <p className="text-muted">It may have moved or is no longer available.</p>
+          <Link to="/products" className="toy-home-primary">Explore all toys</Link>
+        </div>
       ) : (
         <div className="vh-100 d-flex align-items-center justify-content-center">
           <BeatLoader />

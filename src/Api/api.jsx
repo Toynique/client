@@ -10,29 +10,26 @@ import { Url } from "../url/url" ;
 
 
 
-export const addUserApi = async (data)=>{
-    const navigate = useNavigate() 
-    const {name, email, phone, password} = data
-    try { 
-        if(name && email && phone && password){
-        await axios.post(`${Url}/user/add`, data).then((e)=>{
-            Swal.fire({
-                position: 'top-end',
-                icon: 'success',
-                title: 'Signup Success',
-                showConfirmButton: false,
-                timer: 1500
-              }) 
-              navigate("/") 
-        })
-        } 
-        else{
-            Swal.fire('All fields are required')
+export const addUserApi = async (data, navigate) => {
+    const { name, email, phone, password } = data;
+    try {
+        if (!(name && email && phone && password)) {
+            Swal.fire('All fields are required');
+            return false;
         }
-    }
-    catch (error) {
-        console.log(error);
-        console.log("User not create");
+        await axios.post(`${Url}/user/add`, data);
+        await Swal.fire({
+            position: 'top-end',
+            icon: 'success',
+            title: 'Signup Success',
+            showConfirmButton: false,
+            timer: 1500
+        });
+        if (typeof navigate === 'function') navigate('/');
+        return true;
+    } catch (error) {
+        console.error('User signup failed:', { status: error?.response?.status || error?.status || 'unknown' });
+        return false;
     }
 }
 
@@ -46,27 +43,25 @@ export const userVerifyCheck = async(id)=>{
         
     }
 }
-export const userAccountVerify = async(id)=>{
+export const userAccountVerify = async(id, token)=>{
     try {
-        const response = await axios.post(`${Url}/user/verify-account/${id}`, {"isVerify" : 1})
-        // console.log("verify account user", response);
+        const response = await axios.post(`${Url}/user/verify-account/${id}`, { token })
         Swal.fire({
             position: 'top-end',
             icon: 'success',
             title: 'Account Verified Success',
             showConfirmButton: false,
             timer: 1500
-        }) 
-        // return response.data
-        return true
+        })
+        return response.status === 200
     } catch (error) {
         Swal.fire({
             position: 'top-end',
             icon: 'error',
-            title: 'something went wrong',
+            title: 'Email verification failed',
             showConfirmButton: false,
             timer: 1500
-        })  
+        })
         return false
     }
 }
@@ -111,71 +106,47 @@ export const resendVerifyMail = async(id) => {
 
 
 
-export const removeCartProduct = async (cartId)=>{
-    try {
-        await axios.delete(`${Url}/cart/remove/${cartId}`)  
-        toast.info("Product Removed" , {autoClose: 1500,});
-        return true
-    } catch (error) {
-        console.log("error: ", error);
+const customerAuthConfig = () => {
+    const token = localStorage.getItem("usertoken")
+    if (!token) {
+        const error = new Error("Please sign in to continue.")
+        error.status = 401
+        throw error
     }
+    return { headers: { Authorization: `Bearer ${token}` } }
 }
 
-export const addCartApi = async (userId, productId)=>{
-     
-    try { 
-        const data = await axios.post(`${Url}/cart/add`, {productId, userId}) 
-        toast.success("added to Cart",  {autoClose: 1500,})
-        return data
-        
-    } catch (error) { 
-        if(error.response.status === 401){
-        toast.info(`${error.response.data.message}` , {autoClose: 1500,});
-        return error
-        }
-        return error;
-    }
-    
-    
-}
-export const productQuantityCart = async(cartId, quantity)=>{
-    try {
-        const data = await axios.put(`${Url}/cart/quantity/${cartId}`, {quantity}) 
-        return data
-    } catch (error) {
-        return error;
-    }
+export const removeCartProduct = async (cartId) => {
+    const response = await axios.delete(`${Url}/cart/remove/${cartId}`, customerAuthConfig())
+    toast.info("Product Removed", {autoClose: 1500})
+    return response
 }
 
-
-
-export const addWishlistApi = async (userId, productId)=>{
-    try {
-        const data = await axios.post(`${Url}/wishlist/add`, {productId, userId}) 
-        toast.success("Added to Wishlist",  {autoClose: 1500,})
-        return data
-    } catch (error) { 
-        if(error.response.status === 401){
-        toast.info(`${error.response.data.message}` , {autoClose: 1500,});
-        }
-        return error;
-    }
-}
-export const removeWishlist = async (wishlistId)=>{  
-     
-        try {
-            const data = await axios.delete(`${Url}/wishlist/remove/${wishlistId}`)
-            toast.info("Product Removed" , {autoClose: 1500,});  
-            return data 
-        } catch (error) {
-            console.log("error: ", error);
-            return error
-        }  
+export const addCartApi = async (userId, productId) => {
+    const response = await axios.post(`${Url}/cart/add`, {productId, userId}, customerAuthConfig())
+    toast.success("added to Cart", {autoClose: 1500})
+    return response
 }
 
+export const productQuantityCart = async (cartId, quantity) => {
+    const response = await axios.put(`${Url}/cart/quantity/${cartId}`, {quantity}, customerAuthConfig())
+    return response
+}
+
+export const addWishlistApi = async (userId, productId) => {
+    const response = await axios.post(`${Url}/wishlist/add`, {productId, userId}, customerAuthConfig())
+    toast.success("Added to Wishlist", {autoClose: 1500})
+    return response
+}
+
+export const removeWishlist = async (wishlistId) => {
+    const response = await axios.delete(`${Url}/wishlist/remove/${wishlistId}`, customerAuthConfig())
+    toast.info("Product Removed", {autoClose: 1500})
+    return response
+}
 
 export const checkoutApi = async (obj)=>{
-    console.log("api hit");
+    
     const formData = new FormData();
     formData.append("product name", "mobile");
     try {
@@ -184,7 +155,7 @@ export const checkoutApi = async (obj)=>{
         toast.success("Added to Wishlist",  {autoClose: 1500,})
         return true
     } catch (error) {  
-        console.log("api payment error", error);
+        console.error('Payment request failed:', { status: error?.response?.status || error?.status || 'unknown' });
         return error;
 
         

@@ -116,13 +116,13 @@ export default function Quickbuy() {
                 totalMrp = totalMrp + (product.mrp * product.quantity)
                 totalsalePrice = totalsalePrice + (product.salePrice * product.quantity)
                 totaldiscount = totaldiscount + ((product.mrp - product.salePrice) * product.quantity)
-                totaloffer = totaloffer + (((product.salePrice * product.discount) / 100) * product.quantity)
+                totaloffer = totaloffer + (Math.ceil(product.salePrice * (product.discount || 0) / 100) * product.quantity)
             })
             setMrp(Number(totalMrp).toFixed(2))
             setSalePrice(Number(totalsalePrice).toFixed(2))
             setDiscount(Math.floor(totaldiscount).toFixed(2))
-            setOffer(Math.floor(totaloffer).toFixed(2))
-            setTotalCheckout(Number(Math.floor(totalsalePrice) - Math.floor(totaloffer) + diliveryCharge).toFixed(2))
+            setOffer(Number(totaloffer).toFixed(2))
+            setTotalCheckout(Number(totalsalePrice - totaloffer + diliveryCharge).toFixed(2))
         }
     }
 
@@ -149,7 +149,7 @@ export default function Quickbuy() {
             return {
                 productId: productValue._id,
                 productQuantity: productValue.quantity,
-                price: Math.ceil(productValue.salePrice - ((productValue.salePrice * productValue.discount) / 100)),
+                price: productValue.salePrice - Math.ceil(productValue.salePrice * (productValue.discount || 0) / 100),
                 productName: productValue.productName
             }
         })
@@ -157,16 +157,23 @@ export default function Quickbuy() {
         const checkoutProductList = { product, totalproductPrice: mrp - discount, totalDiscount: discount, offerDiscount: offer, diliveryCharge: diliveryCharge, currency: 'INR', paymentType }
 
         try {
-            if (!address) {
-                await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id })
+            const token = localStorage.getItem("usertoken");
+            if (!token) {
+                toast.error("Please sign in again to continue.", { autoClose: 2000 });
+                return;
             }
-            const responseOrder = await axios.post(`${Url}/api/order`, { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } })
-            if (responseOrder?.status == 201) {
+            const authConfig = { headers: { Authorization: `Bearer ${token}` } };
+            if (!address) {
+                await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id }, authConfig)
+            }
+            const responseOrder = await axios.post(`${Url}/api/order`, { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } }, authConfig)
+            if (responseOrder?.status === 201) {
                 toast.success("Order placed successfully", { autoClose: 1500, })
                 UpdateUser()
                 navigate(`/order-confirmed/${responseOrder.data.orderID}`)
+                return;
             }
-            if (responseOrder.data.success === true) {
+            if (responseOrder?.status === 200 && responseOrder.data.success === true) {
                 window.location.href = responseOrder.data.data.instrumentResponse.redirectInfo.url
             }
             else {
@@ -174,7 +181,7 @@ export default function Quickbuy() {
             }
         } catch (error) {
             toast.error("error", { autoClose: 1500, })
-            console.log("error", error);
+            console.error('Quick-buy request failed:', { status: error?.response?.status || 'unknown' });
             UpdateUser()
             setLoading(false) 
         }

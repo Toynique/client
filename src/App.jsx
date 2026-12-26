@@ -1,5 +1,7 @@
 
-import './App.css' 
+import './App.css'
+import axios from 'axios'
+import { Url } from './url/url' 
 import { BrowserRouter, Routes, Route } from "react-router-dom"; 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
@@ -50,6 +52,18 @@ import ConfirmOrder from './Component/User/ConfirmOrder';
 import PaymentFailed from './Component/User/PaymentFailed';
 import Quickbuy from './Component/User/Quickbuy';
 import UpdateUser from './Component/Utils/UpdateUser';
+
+// Attach the signed-in customer's token only to requests sent to the Toynique API.
+axios.interceptors.request.use((config) => {
+  const token = localStorage.getItem('usertoken');
+  const requestUrl = new URL(config.url || '', window.location.origin);
+  const apiOrigin = new URL(Url).origin;
+  if (token && requestUrl.origin === apiOrigin) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
 
 function App() {
   const dispatch = useDispatch()
