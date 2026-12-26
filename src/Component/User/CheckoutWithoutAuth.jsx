@@ -230,7 +230,7 @@ export default function CheckoutWithoutAuth() {
         } catch (error) {
             setSHowOTP(false)
             setLoadingVerify(false)
-            console.log(error);
+            console.error('Guest registration request failed:', { status: error?.response?.status || error?.status || 'unknown' });
         }
     }
     const checkOTPFunc = async (e) => {
@@ -262,13 +262,13 @@ export default function CheckoutWithoutAuth() {
                 setOTPError('Wrong OTP ')
             }
             else {
-                console.log("otp other error");
+
             }
             setOTP('')
         } catch (error) {
             setOTPError('')
             setOTP('')
-            console.log(error);
+            console.error('OTP verification failed:', { status: error?.response?.status || error?.status || 'unknown' });
         }
 
     }
@@ -313,7 +313,7 @@ export default function CheckoutWithoutAuth() {
                 error?.response?.data?.message || error?.message || "We couldn't start checkout. Please try again.",
                 { autoClose: 2500 }
             );
-            console.error("Checkout failed:", error);
+            console.error("Checkout failed:", { status: error?.response?.status || error?.status || "unknown" });
         }
         finally{
             UpdateUser()
