@@ -62,6 +62,7 @@ const Profile = () => {
         method: 'GET',
         headers: {
           'Content-Type': 'application/json',
+          ...(localStorage.getItem('usertoken') ? { Authorization: `Bearer ${localStorage.getItem('usertoken')}` } : {}),
         },
       });
       setLoading(false)
