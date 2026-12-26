@@ -154,12 +154,15 @@ export default function Quickbuy() {
             }
         })
         const chooseAddress = address ? address : guestAddress
-        const token = localStorage.getItem("usertoken");
-        if (!token) throw new Error("Please sign in again to continue.");
-        const authConfig = { headers: { Authorization: `Bearer ${token}` } };
         const checkoutProductList = { product, totalproductPrice: mrp - discount, totalDiscount: discount, offerDiscount: offer, diliveryCharge: diliveryCharge, currency: 'INR', paymentType }
 
         try {
+            const token = localStorage.getItem("usertoken");
+            if (!token) {
+                toast.error("Please sign in again to continue.", { autoClose: 2000 });
+                return;
+            }
+            const authConfig = { headers: { Authorization: `Bearer ${token}` } };
             if (!address) {
                 await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id }, authConfig)
             }
