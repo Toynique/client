@@ -237,6 +237,8 @@ export default function CheckoutWithoutAuth() {
                 // setLoginData({token :response.data.token, userData:response.data.responsedata })
                 const userLoginData = JSON.stringify({ token: response.data.token, userData: response.data.responsedata });
                 localStorage.setItem("userLoginData", userLoginData);
+                // Make the verified customer session available to authenticated address and checkout requests immediately.
+                localStorage.setItem("usertoken", response.data.token);
                 localStorage.setItem("guestUser", responseString);
                 setOTPSuccess(true)
                 setSHowOTP(false)
