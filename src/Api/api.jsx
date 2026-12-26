@@ -48,7 +48,7 @@ export const userVerifyCheck = async(id)=>{
 }
 export const userAccountVerify = async(id)=>{
     try {
-        const response = await axios.post(`${Url}/user/verify-account/${id}`, {"isVerify" : 1})
+        const response = await axios.get(`${Url}/user/verify-account/${id}`)
         // console.log("verify account user", response);
         Swal.fire({
             position: 'top-end',
