@@ -167,12 +167,13 @@ export default function Quickbuy() {
                 await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id }, authConfig)
             }
             const responseOrder = await axios.post(`${Url}/api/order`, { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } }, authConfig)
-            if (responseOrder?.status == 201) {
+            if (responseOrder?.status === 201) {
                 toast.success("Order placed successfully", { autoClose: 1500, })
                 UpdateUser()
                 navigate(`/order-confirmed/${responseOrder.data.orderID}`)
+                return;
             }
-            if (responseOrder.data.success === true) {
+            if (responseOrder?.status === 200 && responseOrder.data.success === true) {
                 window.location.href = responseOrder.data.data.instrumentResponse.redirectInfo.url
             }
             else {
