@@ -117,9 +117,7 @@ export default function Cart() {
   }
 
   const checkoutHandle = async (address, paymentType) => {
-    console.log("checkoutHandle hit");
     if (!address || !paymentType) {
-      console.log("all fields are required. address, paymentType ");
       return
     }
     if (checkoutProductList) {
@@ -130,7 +128,6 @@ export default function Cart() {
           return false
         }
         const res = await axios.post(`${Url}/api/order`, { ...checkoutProductList, address, paymentType }, { headers: { Authorization: `Bearer ${token}` } })
-        console.log("res", res); 
         if (res.status === 201 && paymentType === 'cod') {
           navigate(`/order-confirmed/${res.data.orderID}`)
           return true
