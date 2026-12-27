@@ -11,7 +11,8 @@ import Navbar from "../Header/Navbar";
 import Footer from "../Footer/Footer";
 import { countries } from 'countries-list';
 import ReactCountryFlag from "react-country-flag";
-import axios from "axios"; 
+import axios from "axios";
+import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency'; 
 import { Url } from "../../url/url";
 import UpdateUser from "../Utils/UpdateUser";
 import { ClipLoader } from 'react-spinners';
@@ -166,20 +167,30 @@ export default function Quickbuy() {
             if (!address) {
                 await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id }, authConfig)
             }
-            const responseOrder = await axios.post(`${Url}/api/order`, { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } }, authConfig)
+            const checkoutPayload = { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } };
+            const idempotencyKey = getCheckoutIdempotencyKey(checkoutPayload, 'quickbuy');
+            const responseOrder = await axios.post(`${Url}/api/order`, checkoutPayload, {
+                ...authConfig,
+                headers: { ...authConfig.headers, 'Idempotency-Key': idempotencyKey }
+            });
             if (responseOrder?.status === 201) {
+                clearCheckoutIdempotencyKey(idempotencyKey, 'quickbuy');
                 toast.success("Order placed successfully", { autoClose: 1500, })
                 UpdateUser()
                 navigate(`/order-confirmed/${responseOrder.data.orderID}`)
                 return;
             }
             if (responseOrder?.status === 200 && responseOrder.data.success === true) {
+                clearCheckoutIdempotencyKey(idempotencyKey, 'quickbuy');
                 window.location.href = responseOrder.data.data.instrumentResponse.redirectInfo.url
             }
             else {
                 toast.warning("something went wrong", { autoClose: 1500, })
             }
         } catch (error) {
+            if (error?.response?.data?.code === 'checkout_attempt_failed') {
+                clearCheckoutIdempotencyKey(getCheckoutIdempotencyKey({ ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } }, 'quickbuy'), 'quickbuy');
+            }
             toast.error("error", { autoClose: 1500, })
             console.error('Quick-buy request failed:', { status: error?.response?.status || 'unknown' });
             UpdateUser()
