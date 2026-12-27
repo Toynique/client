@@ -308,6 +308,12 @@ export default function CheckoutWithoutAuth() {
                 navigate(`/order-confirmed/${responseOrder.data.orderID}`)
                 return
             }
+            if (responseOrder?.status === 202 && responseOrder.data?.orderID) {
+                associateCheckoutIdempotencyKey(idempotencyKey, 'guest-main', responseOrder.data.orderID);
+                toast.info(responseOrder.data.message || 'Your order is saved and payment is being checked. Please do not place another order.', { autoClose: 4000 });
+                navigate(`/order-confirmed/${responseOrder.data.orderID}`);
+                return
+            }
             if (responseOrder.data?.success === true) {
                 const redirectUrl = responseOrder.data.data?.instrumentResponse?.redirectInfo?.url
                 if (redirectUrl && responseOrder.data?.orderID) {
