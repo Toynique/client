@@ -9,6 +9,7 @@ function stableValue(value) {
 
 function fingerprintCheckout(payload) {
     const canonical = {
+        userId: payload.userId ? String(payload.userId) : null,
         paymentType: payload.paymentType,
         product: [...(payload.product || [])]
             .map(item => ({
@@ -33,20 +34,20 @@ function createAttemptKey() {
 }
 
 /**
- * Persist one key per checkout surface and payload. Retries after a timeout or
- * reload reuse the same key; a changed cart, address or payment type gets a
- * fresh key. Call clearCheckoutIdempotencyKey only after a confirmed response.
+ * Persist one key per checkout surface and payload in the current browser tab.
+ * Retries after a timeout or reload reuse the same key; a changed cart, address
+ * or payment type gets a fresh key. Clear only after a confirmed response.
  */
 export function getCheckoutIdempotencyKey(payload, scope = 'default') {
     const storageKey = `toynique:checkout-attempt:${scope}`;
     const fingerprint = fingerprintCheckout(payload);
     try {
-        const stored = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        const stored = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
         if (stored?.fingerprint === fingerprint && typeof stored.key === 'string') {
             return stored.key;
         }
         const key = createAttemptKey();
-        localStorage.setItem(storageKey, JSON.stringify({ key, fingerprint }));
+        sessionStorage.setItem(storageKey, JSON.stringify({ key, fingerprint }));
         return key;
     } catch (error) {
         if (error?.message?.startsWith('Secure checkout')) throw error;
@@ -58,7 +59,7 @@ export function clearCheckoutIdempotencyKey(key, scope = 'default') {
     const storageKey = `toynique:checkout-attempt:${scope}`;
     try {
         const stored = JSON.parse(localStorage.getItem(storageKey) || 'null');
-        if (stored?.key === key) localStorage.removeItem(storageKey);
+        if (stored?.key === key) sessionStorage.removeItem(storageKey);
     } catch (error) {
         console.error('Could not clear completed checkout attempt:', error?.message || 'unknown error');
     }
