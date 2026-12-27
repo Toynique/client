@@ -9,6 +9,7 @@ import Footer from "../Footer/Footer";
 import { countries } from 'countries-list';
 import ReactCountryFlag from "react-country-flag";
 import axios from "axios";
+import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency';
 // import { Url } from "src/url/url";
 import { Url } from "../../url/url";
 
@@ -270,8 +271,14 @@ export default function CheckoutWithoutAuth() {
                 await axios.post(`${Url}/api/address`, { ...guestAddress, userId: user._id }, authConfig)
                 const addressString = JSON.stringify(guestAddress);
                 localStorage.setItem("guestUserAddress", addressString);
-                const responseOrder = await axios.post(`${Url}/api/order/checkoutcod`, { ...checkoutProductList, userId: user._id, address: { ...guestAddress, userId: user._id } }, authConfig)
+                const checkoutPayload = { ...checkoutProductList, userId: user._id, address: { ...guestAddress, userId: user._id } };
+                const idempotencyKey = getCheckoutIdempotencyKey(checkoutPayload, 'guest-cod');
+                const responseOrder = await axios.post(`${Url}/api/order/checkoutcod`, checkoutPayload, {
+                    ...authConfig,
+                    headers: { ...authConfig.headers, 'Idempotency-Key': idempotencyKey }
+                });
                 if (responseOrder?.status === 201 && responseOrder.data?.orderID && responseOrder.data?.token) {
+                    clearCheckoutIdempotencyKey(idempotencyKey, 'guest-cod');
                     toast.success("Order placed successfully", { autoClose: 1500, })
                     const userStr = JSON.stringify(user);
                     localStorage.setItem("usertoken", responseOrder.data.token);
