@@ -133,7 +133,7 @@ export default function Cart() {
         const res = await axios.post(`${Url}/api/order`, checkoutPayload, {
           headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': idempotencyKey }
         });
-        if (res.status === 201 && paymentType === 'cod') {
+        if ([200, 201].includes(res.status) && paymentType === 'cod' && res.data?.orderID) {
           clearCheckoutIdempotencyKey(idempotencyKey, 'cart');
           navigate(`/order-confirmed/${res.data.orderID}`);
           return true;
