@@ -64,3 +64,33 @@ export function clearCheckoutIdempotencyKey(key, scope = 'default') {
         console.error('Could not clear completed checkout attempt:', error?.message || 'unknown error');
     }
 }
+
+const CHECKOUT_SCOPES = ['cart', 'quickbuy', 'guest-main', 'guest-cod'];
+
+export function associateCheckoutIdempotencyKey(key, scope, orderId) {
+    const storageKey = `toynique:checkout-attempt:${scope}`;
+    try {
+        const stored = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+        if (stored?.key === key) {
+            sessionStorage.setItem(storageKey, JSON.stringify({
+                ...stored,
+                orderId: String(orderId)
+            }));
+        }
+    } catch (error) {
+        console.error('Could not associate checkout attempt with order:', error?.message || 'unknown error');
+    }
+}
+
+export function clearCheckoutIdempotencyKeyForOrder(orderId) {
+    const expectedOrderId = String(orderId);
+    for (const scope of CHECKOUT_SCOPES) {
+        const storageKey = `toynique:checkout-attempt:${scope}`;
+        try {
+            const stored = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
+            if (stored?.orderId === expectedOrderId) sessionStorage.removeItem(storageKey);
+        } catch (error) {
+            console.error('Could not clear completed checkout attempt:', error?.message || 'unknown error');
+        }
+    }
+}
