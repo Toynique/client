@@ -9,7 +9,7 @@ import Footer from "../Footer/Footer";
 import { countries } from 'countries-list';
 import ReactCountryFlag from "react-country-flag";
 import axios from "axios";
-import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency';
+import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey, associateCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency';
 import { ClipLoader } from 'react-spinners';
 import { Url } from "../../url/url";
 import UpdateUser from "../Utils/UpdateUser";
@@ -310,8 +310,8 @@ export default function CheckoutWithoutAuth() {
             }
             if (responseOrder.data?.success === true) {
                 const redirectUrl = responseOrder.data.data?.instrumentResponse?.redirectInfo?.url
-                if (redirectUrl) {
-                    clearCheckoutIdempotencyKey(idempotencyKey, 'guest-main');
+                if (redirectUrl && responseOrder.data?.orderID) {
+                    associateCheckoutIdempotencyKey(idempotencyKey, 'guest-main', responseOrder.data.orderID);
                     window.location.href = redirectUrl
                     return
                 }
