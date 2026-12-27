@@ -9,6 +9,7 @@ import Footer from "../Footer/Footer";
 import { countries } from 'countries-list';
 import ReactCountryFlag from "react-country-flag";
 import axios from "axios";
+import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency';
 import { ClipLoader } from 'react-spinners';
 import { Url } from "../../url/url";
 import UpdateUser from "../Utils/UpdateUser";
@@ -294,8 +295,15 @@ export default function CheckoutWithoutAuth() {
             if (!address) {
                 await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id }, customerAuthConfig())
             }
-            const responseOrder = await axios.post(`${Url}/api/order`, { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } }, customerAuthConfig())
+            const checkoutPayload = { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } };
+            const idempotencyKey = getCheckoutIdempotencyKey(checkoutPayload, 'guest-main');
+            const authConfig = customerAuthConfig();
+            const responseOrder = await axios.post(`${Url}/api/order`, checkoutPayload, {
+                ...authConfig,
+                headers: { ...authConfig.headers, 'Idempotency-Key': idempotencyKey }
+            });
             if (responseOrder?.status === 201 && responseOrder.data?.orderID) {
+                clearCheckoutIdempotencyKey(idempotencyKey, 'guest-main');
                 toast.success("Order placed successfully", { autoClose: 1500 })
                 navigate(`/order-confirmed/${responseOrder.data.orderID}`)
                 return
@@ -303,12 +311,16 @@ export default function CheckoutWithoutAuth() {
             if (responseOrder.data?.success === true) {
                 const redirectUrl = responseOrder.data.data?.instrumentResponse?.redirectInfo?.url
                 if (redirectUrl) {
+                    clearCheckoutIdempotencyKey(idempotencyKey, 'guest-main');
                     window.location.href = redirectUrl
                     return
                 }
             }
             toast.error("We couldn't confirm your order. Please try again or contact support.", { autoClose: 2500 })
         } catch (error) {
+            if (error?.response?.data?.code === 'checkout_attempt_failed') {
+                clearCheckoutIdempotencyKey(getCheckoutIdempotencyKey({ ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } }, 'guest-main'), 'guest-main');
+            }
             toast.error(
                 error?.response?.data?.message || error?.message || "We couldn't start checkout. Please try again.",
                 { autoClose: 2500 }
