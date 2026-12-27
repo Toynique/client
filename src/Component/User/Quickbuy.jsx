@@ -180,6 +180,12 @@ export default function Quickbuy() {
                 navigate(`/order-confirmed/${responseOrder.data.orderID}`)
                 return;
             }
+            if (responseOrder?.status === 202 && responseOrder.data?.orderID) {
+                associateCheckoutIdempotencyKey(idempotencyKey, 'quickbuy', responseOrder.data.orderID);
+                toast.info(responseOrder.data.message || 'Your order is saved and payment is being checked. Please do not place another order.', { autoClose: 4000 });
+                navigate(`/order-confirmed/${responseOrder.data.orderID}`);
+                return;
+            }
             if (responseOrder?.status === 200 && responseOrder.data.success === true) {
                 const paymentUrl = responseOrder.data.data?.instrumentResponse?.redirectInfo?.url;
                 if (!paymentUrl || !responseOrder.data?.orderID) throw new Error('Payment link or order reference was not returned by the payment provider');
