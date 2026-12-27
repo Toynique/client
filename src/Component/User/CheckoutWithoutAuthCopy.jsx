@@ -277,7 +277,7 @@ export default function CheckoutWithoutAuth() {
                     ...authConfig,
                     headers: { ...authConfig.headers, 'Idempotency-Key': idempotencyKey }
                 });
-                if (responseOrder?.status === 201 && responseOrder.data?.orderID && responseOrder.data?.token) {
+                if ([200, 201].includes(responseOrder?.status) && responseOrder.data?.orderID && responseOrder.data?.token) {
                     clearCheckoutIdempotencyKey(idempotencyKey, 'guest-cod');
                     toast.success("Order placed successfully", { autoClose: 1500, })
                     const userStr = JSON.stringify(user);
