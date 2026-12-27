@@ -10,6 +10,7 @@ import { Url } from "../../url/url";
 import { cartdata } from "../../redux/slice/cart";
 import { productQuantityCart, removeCartProduct } from "../../Api/api";
 import axios from "axios";
+import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency';
 import favIcon from '/assets/icon/favicon.png'
 import CheckOutPopUp from "../Parts/CheckOutPopUp";
 import { Modal, Button } from 'react-bootstrap';
@@ -127,19 +128,27 @@ export default function Cart() {
           navigate('/login', { replace: true })
           return false
         }
-        const res = await axios.post(`${Url}/api/order`, { ...checkoutProductList, address, paymentType }, { headers: { Authorization: `Bearer ${token}` } })
+        const checkoutPayload = { ...checkoutProductList, address, paymentType };
+        const idempotencyKey = getCheckoutIdempotencyKey(checkoutPayload, 'cart');
+        const res = await axios.post(`${Url}/api/order`, checkoutPayload, {
+          headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': idempotencyKey }
+        });
         if (res.status === 201 && paymentType === 'cod') {
-          navigate(`/order-confirmed/${res.data.orderID}`)
-          return true
-          // navigate(`/order-confirmed/${res.data._id}`)
+          clearCheckoutIdempotencyKey(idempotencyKey, 'cart');
+          navigate(`/order-confirmed/${res.data.orderID}`);
+          return true;
         }
         if (res.data.success === true) {
-          const paymentUrl = res.data?.data?.instrumentResponse?.redirectInfo?.url
-          if (!paymentUrl) throw new Error('Payment link was not returned by the payment provider')
-          window.location.href = paymentUrl
-          return true
+          const paymentUrl = res.data?.data?.instrumentResponse?.redirectInfo?.url;
+          if (!paymentUrl) throw new Error('Payment link was not returned by the payment provider');
+          clearCheckoutIdempotencyKey(idempotencyKey, 'cart');
+          window.location.href = paymentUrl;
+          return true;
         }
       } catch (error) {
+        if (error?.response?.data?.code === 'checkout_attempt_failed') {
+          clearCheckoutIdempotencyKey(getCheckoutIdempotencyKey({ ...checkoutProductList, address, paymentType }, 'cart'), 'cart');
+        }
         toast.error(
           error?.response?.data?.message || error?.message || 'Unable to start checkout. Please try again.',
           { autoClose: 2500 }
