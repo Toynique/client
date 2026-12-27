@@ -10,7 +10,7 @@ import { Url } from "../../url/url";
 import { cartdata } from "../../redux/slice/cart";
 import { productQuantityCart, removeCartProduct } from "../../Api/api";
 import axios from "axios";
-import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency';
+import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey, associateCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency';
 import favIcon from '/assets/icon/favicon.png'
 import CheckOutPopUp from "../Parts/CheckOutPopUp";
 import { Modal, Button } from 'react-bootstrap';
@@ -140,8 +140,8 @@ export default function Cart() {
         }
         if (res.data.success === true) {
           const paymentUrl = res.data?.data?.instrumentResponse?.redirectInfo?.url;
-          if (!paymentUrl) throw new Error('Payment link was not returned by the payment provider');
-          clearCheckoutIdempotencyKey(idempotencyKey, 'cart');
+          if (!paymentUrl || !res.data?.orderID) throw new Error('Payment link or order reference was not returned by the payment provider');
+          associateCheckoutIdempotencyKey(idempotencyKey, 'cart', res.data.orderID);
           window.location.href = paymentUrl;
           return true;
         }
