@@ -12,7 +12,7 @@ import Footer from "../Footer/Footer";
 import { countries } from 'countries-list';
 import ReactCountryFlag from "react-country-flag";
 import axios from "axios";
-import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency'; 
+import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey, associateCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency'; 
 import { Url } from "../../url/url";
 import UpdateUser from "../Utils/UpdateUser";
 import { ClipLoader } from 'react-spinners';
@@ -181,8 +181,10 @@ export default function Quickbuy() {
                 return;
             }
             if (responseOrder?.status === 200 && responseOrder.data.success === true) {
-                clearCheckoutIdempotencyKey(idempotencyKey, 'quickbuy');
-                window.location.href = responseOrder.data.data.instrumentResponse.redirectInfo.url
+                const paymentUrl = responseOrder.data.data?.instrumentResponse?.redirectInfo?.url;
+                if (!paymentUrl || !responseOrder.data?.orderID) throw new Error('Payment link or order reference was not returned by the payment provider');
+                associateCheckoutIdempotencyKey(idempotencyKey, 'quickbuy', responseOrder.data.orderID);
+                window.location.href = paymentUrl;
             }
             else {
                 toast.warning("something went wrong", { autoClose: 1500, })
