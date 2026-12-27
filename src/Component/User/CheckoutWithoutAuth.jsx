@@ -302,7 +302,7 @@ export default function CheckoutWithoutAuth() {
                 ...authConfig,
                 headers: { ...authConfig.headers, 'Idempotency-Key': idempotencyKey }
             });
-            if (responseOrder?.status === 201 && responseOrder.data?.orderID) {
+            if ([200, 201].includes(responseOrder?.status) && paymentType === 'cod' && responseOrder.data?.orderID) {
                 clearCheckoutIdempotencyKey(idempotencyKey, 'guest-main');
                 toast.success("Order placed successfully", { autoClose: 1500 })
                 navigate(`/order-confirmed/${responseOrder.data.orderID}`)
