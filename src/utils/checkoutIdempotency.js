@@ -58,7 +58,7 @@ export function getCheckoutIdempotencyKey(payload, scope = 'default') {
 export function clearCheckoutIdempotencyKey(key, scope = 'default') {
     const storageKey = `toynique:checkout-attempt:${scope}`;
     try {
-        const stored = JSON.parse(localStorage.getItem(storageKey) || 'null');
+        const stored = JSON.parse(sessionStorage.getItem(storageKey) || 'null');
         if (stored?.key === key) sessionStorage.removeItem(storageKey);
     } catch (error) {
         console.error('Could not clear completed checkout attempt:', error?.message || 'unknown error');
