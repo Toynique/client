@@ -15,13 +15,17 @@ const ConfirmOrder = () => {
             const token = localStorage.getItem("usertoken");
             if (!token) throw new Error("Please sign in to view this order.");
             const data = await axios.get(`${Url}/api/order/${orderId}`, { headers: { Authorization: `Bearer ${token}` } })
-            clearCheckoutIdempotencyKeyForOrder(orderId);
+            if (data.data.paymentType === 'cod' || data.data.paymentStatus === 'success') {
+                clearCheckoutIdempotencyKeyForOrder(orderId);
+            }
             setOrder(data.data);
         }
     }
     useEffect(() => {
         orderFunc()
     }, [])
+    const paymentPending = order?.paymentType === 'prepaid' && order?.paymentStatus !== 'success';
+
     return (
         order ?
             <>
@@ -31,9 +35,10 @@ const ConfirmOrder = () => {
                             <div className="row align-items-center">
                                 <div className="col-lg-6  col-12 px-lg-3 px-0 mb-lg-0 mb-3">
                                     <div className=''>
-                                        <h2 className='fs-42 fs-sm-32 fs-xs-24 textPrimary'>Thank you for your Purchase!</h2>
-                                        <p className='fs-14'>Your order will be processed within 24 hours during working days. We will
-                                            notify you by Email and Phone once your order has been shipped.</p>
+                                        <h2 className='fs-42 fs-sm-32 fs-xs-24 textPrimary'>{paymentPending ? 'Your order is saved — payment pending' : 'Thank you for your Purchase!'}</h2>
+                                        <p className='fs-14'>{paymentPending
+                                            ? 'We have saved your order, but PhonePe has not yet confirmed payment. Please do not place another order. Check your payment status or contact Toynique support if this message remains.'
+                                            : 'Your order will be processed within 24 hours during working days. We will notify you by Email and Phone once your order has been shipped.'}</p>
                                         <div className='mb-4'>
                                             <h3>Billing Address</h3>
                                             <table>
