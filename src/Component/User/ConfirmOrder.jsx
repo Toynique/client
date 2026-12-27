@@ -3,6 +3,7 @@ import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Url } from '../../url/url';
 import { useSelector } from 'react-redux';
+import { clearCheckoutIdempotencyKeyForOrder } from '../../utils/checkoutIdempotency';
 
 const ConfirmOrder = () => {
     const { orderId } = useParams() 
@@ -13,7 +14,8 @@ const ConfirmOrder = () => {
         if (orderId) { 
             const token = localStorage.getItem("usertoken");
             if (!token) throw new Error("Please sign in to view this order.");
-            const data = await axios.get(`${Url}/api/order/${orderId}`, { headers: { Authorization: `Bearer ${token}` } }) 
+            const data = await axios.get(`${Url}/api/order/${orderId}`, { headers: { Authorization: `Bearer ${token}` } })
+            clearCheckoutIdempotencyKeyForOrder(orderId);
             setOrder(data.data);
         }
     }
