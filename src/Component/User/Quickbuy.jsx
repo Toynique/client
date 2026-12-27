@@ -173,7 +173,7 @@ export default function Quickbuy() {
                 ...authConfig,
                 headers: { ...authConfig.headers, 'Idempotency-Key': idempotencyKey }
             });
-            if (responseOrder?.status === 201) {
+            if ([200, 201].includes(responseOrder?.status) && paymentType === 'cod' && responseOrder.data?.orderID) {
                 clearCheckoutIdempotencyKey(idempotencyKey, 'quickbuy');
                 toast.success("Order placed successfully", { autoClose: 1500, })
                 UpdateUser()
