@@ -138,6 +138,12 @@ export default function Cart() {
           navigate(`/order-confirmed/${res.data.orderID}`);
           return true;
         }
+        if (res.status === 202 && res.data?.orderID) {
+          associateCheckoutIdempotencyKey(idempotencyKey, 'cart', res.data.orderID);
+          toast.info(res.data.message || 'Your order is saved and payment is being checked. Please do not place another order.', { autoClose: 4000 });
+          navigate(`/order-confirmed/${res.data.orderID}`);
+          return true;
+        }
         if (res.data.success === true) {
           const paymentUrl = res.data?.data?.instrumentResponse?.redirectInfo?.url;
           if (!paymentUrl || !res.data?.orderID) throw new Error('Payment link or order reference was not returned by the payment provider');
