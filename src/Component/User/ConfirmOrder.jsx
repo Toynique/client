@@ -9,6 +9,8 @@ const ConfirmOrder = () => {
     const { orderId } = useParams() 
     const productAllData = useSelector(store => store.product.data)
     const [order, setOrder] = useState()
+    const [refreshingPayment, setRefreshingPayment] = useState(false)
+    const [paymentRefreshMessage, setPaymentRefreshMessage] = useState('')
 
     const orderFunc = async () => {
         if (orderId) { 
@@ -21,6 +23,29 @@ const ConfirmOrder = () => {
             setOrder(data.data);
         }
     }
+    const refreshPaymentStatus = async () => {
+        if (!orderId || refreshingPayment) return;
+        setRefreshingPayment(true);
+        setPaymentRefreshMessage('');
+        try {
+            const token = localStorage.getItem("usertoken");
+            if (!token) throw new Error("Please sign in to check this order.");
+            const response = await axios.get(`${Url}/api/order/paymentStatus/${orderId}`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (response.data?.status === 'paid') {
+                setPaymentRefreshMessage('Payment confirmed. Your order is now confirmed.');
+                await orderFunc();
+            } else {
+                setPaymentRefreshMessage(response.data?.message || 'Payment is still awaiting confirmation. Please check again shortly.');
+            }
+        } catch (error) {
+            setPaymentRefreshMessage(error?.response?.data?.message || error?.message || 'Unable to refresh payment status right now.');
+        } finally {
+            setRefreshingPayment(false);
+        }
+    }
+
     useEffect(() => {
         orderFunc()
     }, [])
@@ -37,7 +62,7 @@ const ConfirmOrder = () => {
                                     <div className=''>
                                         <h2 className='fs-42 fs-sm-32 fs-xs-24 textPrimary'>{paymentPending ? 'Your order is saved — payment pending' : 'Thank you for your Purchase!'}</h2>
                                         <p className='fs-14'>{paymentPending
-                                            ? 'We have saved your order, but PhonePe has not yet confirmed payment. Please do not place another order. Check your payment status or contact Toynique support if this message remains.'
+                                            ? 'We have saved your order, but PhonePe has not yet confirmed payment. Please do not place another order. Use the refresh control below to check payment status.'
                                             : 'Your order will be processed within 24 hours during working days. We will notify you by Email and Phone once your order has been shipped.'}</p>
                                         <div className='mb-4'>
                                             <h3>Billing Address</h3>
@@ -72,6 +97,14 @@ const ConfirmOrder = () => {
                                             </table>
                                         </div>
                                         <div className="text-center">
+                                            {paymentPending ? (
+                                                <>
+                                                    <button type="button" className="btn btn-primary px-4 py-1 rounded-pill text-light mb-2" onClick={refreshPaymentStatus} disabled={refreshingPayment}>
+                                                        {refreshingPayment ? 'Checking payment…' : 'Refresh Payment Status'}
+                                                    </button>
+                                                    {paymentRefreshMessage ? <p className="fs-14 mb-2" role="status">{paymentRefreshMessage}</p> : null}
+                                                </>
+                                            ) : null}
                                             <Link className='btn btn-primary px-4 py-1 rounded-pill text-light' to={'/profile'}>Track Your Order</Link>
                                         </div>
                                     </div>
