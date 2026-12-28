@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react'; 
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { userVerifyCheck } from '../../Api/api';
 import ClipLoader from "react-spinners/ClipLoader";
 import axios from 'axios';
@@ -8,13 +8,16 @@ import { Url } from '../../url/url';
 const VerifyAccountGmail = () => { 
     const { id } = useParams(); 
     const navigate = useNavigate();
+    const [searchParams] = useSearchParams();
     const [loading, setLoading] = useState(true);
     const [message, setMessage] = useState("Please wait, verifying your email...");
 
     useEffect(() => { 
         const checkfunc = async () => {
             try {
-                const response = await axios.post(`${Url}/user/verify-account/${id}`, {"isVerify" : 1}) 
+                const token = searchParams.get('token');
+                if (!token) throw new Error('Verification token is missing.');
+                const response = await axios.post(`${Url}/user/verify-account/${id}`, { token }) 
                 if (response.status == 200) {
                     setMessage("✅ Your email has been verified successfully. Redirecting to login...");
                     setTimeout(() => navigate("/login"), 2000);  
@@ -29,7 +32,7 @@ const VerifyAccountGmail = () => {
         };
 
         checkfunc();
-    }, [id, navigate]);
+    }, [id, navigate, searchParams]);
 
     return (
         <section className="min-vh-100 d-flex align-items-center justify-content-center bg-light">

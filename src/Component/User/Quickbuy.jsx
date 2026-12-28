@@ -11,7 +11,8 @@ import Navbar from "../Header/Navbar";
 import Footer from "../Footer/Footer";
 import { countries } from 'countries-list';
 import ReactCountryFlag from "react-country-flag";
-import axios from "axios"; 
+import axios from "axios";
+import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey, associateCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency'; 
 import { Url } from "../../url/url";
 import UpdateUser from "../Utils/UpdateUser";
 import { ClipLoader } from 'react-spinners';
@@ -116,13 +117,13 @@ export default function Quickbuy() {
                 totalMrp = totalMrp + (product.mrp * product.quantity)
                 totalsalePrice = totalsalePrice + (product.salePrice * product.quantity)
                 totaldiscount = totaldiscount + ((product.mrp - product.salePrice) * product.quantity)
-                totaloffer = totaloffer + (((product.salePrice * product.discount) / 100) * product.quantity)
+                totaloffer = totaloffer + (Math.ceil(product.salePrice * (product.discount || 0) / 100) * product.quantity)
             })
             setMrp(Number(totalMrp).toFixed(2))
             setSalePrice(Number(totalsalePrice).toFixed(2))
             setDiscount(Math.floor(totaldiscount).toFixed(2))
-            setOffer(Math.floor(totaloffer).toFixed(2))
-            setTotalCheckout(Number(Math.floor(totalsalePrice) - Math.floor(totaloffer) + diliveryCharge).toFixed(2))
+            setOffer(Number(totaloffer).toFixed(2))
+            setTotalCheckout(Number(totalsalePrice - totaloffer + diliveryCharge).toFixed(2))
         }
     }
 
@@ -149,7 +150,7 @@ export default function Quickbuy() {
             return {
                 productId: productValue._id,
                 productQuantity: productValue.quantity,
-                price: Math.ceil(productValue.salePrice - ((productValue.salePrice * productValue.discount) / 100)),
+                price: productValue.salePrice - Math.ceil(productValue.salePrice * (productValue.discount || 0) / 100),
                 productName: productValue.productName
             }
         })
@@ -157,24 +158,49 @@ export default function Quickbuy() {
         const checkoutProductList = { product, totalproductPrice: mrp - discount, totalDiscount: discount, offerDiscount: offer, diliveryCharge: diliveryCharge, currency: 'INR', paymentType }
 
         try {
-            if (!address) {
-                await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id })
+            const token = localStorage.getItem("usertoken");
+            if (!token) {
+                toast.error("Please sign in again to continue.", { autoClose: 2000 });
+                return;
             }
-            const responseOrder = await axios.post(`${Url}/api/order`, { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } })
-            if (responseOrder?.status == 201) {
+            const authConfig = { headers: { Authorization: `Bearer ${token}` } };
+            if (!address) {
+                await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id }, authConfig)
+            }
+            const checkoutPayload = { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } };
+            const idempotencyKey = getCheckoutIdempotencyKey(checkoutPayload, 'quickbuy');
+            const responseOrder = await axios.post(`${Url}/api/order`, checkoutPayload, {
+                ...authConfig,
+                headers: { ...authConfig.headers, 'Idempotency-Key': idempotencyKey }
+            });
+            if ([200, 201].includes(responseOrder?.status) && paymentType === 'cod' && responseOrder.data?.orderID) {
+                clearCheckoutIdempotencyKey(idempotencyKey, 'quickbuy');
                 toast.success("Order placed successfully", { autoClose: 1500, })
                 UpdateUser()
                 navigate(`/order-confirmed/${responseOrder.data.orderID}`)
+                return;
             }
-            if (responseOrder.data.success === true) {
-                window.location.href = responseOrder.data.data.instrumentResponse.redirectInfo.url
+            if (responseOrder?.status === 202 && responseOrder.data?.orderID) {
+                associateCheckoutIdempotencyKey(idempotencyKey, 'quickbuy', responseOrder.data.orderID);
+                toast.info(responseOrder.data.message || 'Your order is saved and payment is being checked. Please do not place another order.', { autoClose: 4000 });
+                navigate(`/order-confirmed/${responseOrder.data.orderID}`);
+                return;
+            }
+            if (responseOrder?.status === 200 && responseOrder.data.success === true) {
+                const paymentUrl = responseOrder.data.data?.instrumentResponse?.redirectInfo?.url;
+                if (!paymentUrl || !responseOrder.data?.orderID) throw new Error('Payment link or order reference was not returned by the payment provider');
+                associateCheckoutIdempotencyKey(idempotencyKey, 'quickbuy', responseOrder.data.orderID);
+                window.location.href = paymentUrl;
             }
             else {
                 toast.warning("something went wrong", { autoClose: 1500, })
             }
         } catch (error) {
+            if (error?.response?.data?.code === 'checkout_attempt_failed') {
+                clearCheckoutIdempotencyKey(getCheckoutIdempotencyKey({ ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } }, 'quickbuy'), 'quickbuy');
+            }
             toast.error("error", { autoClose: 1500, })
-            console.log("error", error);
+            console.error('Quick-buy request failed:', { status: error?.response?.status || 'unknown' });
             UpdateUser()
             setLoading(false) 
         }

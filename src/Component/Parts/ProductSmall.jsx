@@ -57,20 +57,24 @@ const ProductSmall = (props) => {
         }
     }
     const addWishlistFunc = async(productId)=>{ 
+      try {
         const userdata = localStorage.getItem('userdata')  
         const usertoken = localStorage.getItem('usertoken')  
         if(userdata && usertoken){ 
             const userdataobj = JSON.parse(userdata) 
             const userId = userdataobj._id   
-            await addWishlistApi(userId, productId).then(()=>{ 
-                dispatch(wishlistdata(userId))
-            })
+            await addWishlistApi(userId, productId)
+            dispatch(wishlistdata(userId))
         }
         else{
             handleShow()
         }
+        } catch (error) {
+            toast.error(error?.response?.data?.message || 'Could not update wishlist. Please try again.', {autoClose: 2000})
+        }
     }
     const addtocart = async(product)=>{ 
+      try {
         const productId = product._id 
         const userdata = localStorage.getItem('userdata') 
         const usertoken = localStorage.getItem('usertoken')
@@ -79,15 +83,17 @@ const ProductSmall = (props) => {
         if(userdata && usertoken){  
             const userdataobj = JSON.parse(userdata) 
             const userId = userdataobj._id   
-            await addCartApi(userId, productId).then(()=>{ 
-                dispatch(cartdata(userId))
-            })
+            await addCartApi(userId, productId)
+            dispatch(cartdata(userId))
         }
         else{
             handleShow()
         }}
         else{
           toast.warning("Product Out Of Stock",  {autoClose: 1500,})
+        }
+        } catch (error) {
+          toast.error(error?.response?.data?.message || 'Could not add this product to cart. Please try again.', {autoClose: 2000})
         }
     } 
     const handleShow = () =>{ 
@@ -100,38 +106,40 @@ const ProductSmall = (props) => {
     }
 
     const addMyCart = async(product)=>{ 
-      const userdata = localStorage.getItem('userdata') 
-        const usertoken = localStorage.getItem('usertoken')
-      if(product){
-      if(!userdata && !usertoken){
-        const products= localStorage.getItem('cartProducts')
-        if(products ){
-          const allProducts = await JSON.parse(products) 
-          const isAlready = await allProducts.find(d=>d._id === product._id) 
-          if(!isAlready){ 
-            allProducts.push({...product, quantity : 1})
-            localStorage.setItem('cartProducts',JSON.stringify(allProducts) ) 
-            toast.success("Product Added to cart",  {autoClose: 1500,})
-          }
-          else{
-            console.log("already axist");
-            toast.warning("Product already in cart",  {autoClose: 1500,})
-          }
+      try {
+        if (!product) return
+        if (!(Number(product.totalProduct) > 0)) {
+          toast.warning("Product Out Of Stock", {autoClose: 1500})
+          return
         }
-        else{
-          let productArr = [{...product, quantity: 1}]
-          productArr = await JSON.stringify(productArr) 
-          localStorage.setItem('cartProducts',productArr ) 
-          toast.success("Product Added to cart",  {autoClose: 1500,})
-        } 
+
+        const userdata = localStorage.getItem('userdata')
+        const usertoken = localStorage.getItem('usertoken')
+        if (userdata && usertoken) {
+          await addtocart(product)
+          return
+        }
+
+        const storedProducts = localStorage.getItem('cartProducts')
+        const allProducts = storedProducts ? JSON.parse(storedProducts) : []
+        if (!Array.isArray(allProducts)) {
+          throw new Error('Saved cart data is invalid')
+        }
+        const existingProduct = allProducts.find(item => item._id === product._id)
+        if (existingProduct) {
+          toast.warning("Product already in cart", {autoClose: 1500})
+          return
+        }
+
+        allProducts.push({...product, quantity: 1})
+        localStorage.setItem('cartProducts', JSON.stringify(allProducts))
+        toast.success("Product Added to cart", {autoClose: 1500})
+      } catch (error) {
+        toast.error('Could not add this product to cart. Please try again.', {autoClose: 2000})
       }
-      else{
-        addtocart(product)
-      }
-    } 
     }
     
-    const ratingData = ratingAllData.find(data=>data.productId === productData._id)
+    const ratingData = Array.isArray(ratingAllData) ? ratingAllData.find(data=>data.productId === productData._id) : null
 
    
   return (
@@ -140,9 +148,9 @@ const ProductSmall = (props) => {
             <Link to={`/productview/${productData.slug}/${productData._id}`} onMouseEnter={productMouseEnter} onMouseLeave={productMouseExist} > 
                 <Slider {...settings} className='w-100' >
                 {!showSlider ? 
-                <img src={`${productData.thumbnailImage}`} alt={productData.altTag || "product"} className='border img-fluid h-100 w-100' /> :
+                <img src={`${productData.thumbnailImage}`} alt={productData.altTag || productData.productName || "Toynique product"} className='border img-fluid h-100 w-100' /> :
                   productData.images?.map((productImage, i)=>(
-                    <img src={`${productImage}`} alt={productData.altTag || "product"} className='border img-fluid h-100 w-100'/>
+                    <img key={`${productData._id}-image-${i}`} src={productImage} alt={productData.altTag || productData.productName || "Toynique product"} className='border img-fluid h-100 w-100'/>
                   )) 
                   }
                 </Slider>  
@@ -216,7 +224,7 @@ const ProductSmall = (props) => {
           
         </Modal.Body> */}
         <Modal.Footer>
-          <Button className="btn btn-blue btn-outline-blue  px-2 me-3 py-1 text-capitalize" >
+          <Button className="btn btn-blue btn-outline-blue  px-2 me-3 py-1 text-capitalize" onClick={handleClose}>
           <i className="fa-solid fa-left-long"></i> back to Products 
           </Button> 
           <Button className="btn btn-blue btn-outline-blue  px-2 me-3 py-1 text-capitalize" onClick={logInFunc} >

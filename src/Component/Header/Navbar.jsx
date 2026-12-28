@@ -44,29 +44,34 @@ const Navbar = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
 
-  const searchProduct = async (e) => {
-    e.preventDefault();
-    let value = e.target.value
-    setSearchValue(value)
-    try {
-      if (value) {
-        const response = await axios.get(`${Url}/product/search/${value}`)
-        if (response?.status === 200) {
-          setSearchData(response?.data)
-        }
-        else {
-          throw new Error("Search Data Not Found");
-        }
-      }
-      else {
-        setSearchData([])
-      }
-    } catch (error) {
-      console.log(error);
-    }
+  const searchProduct = (e) => {
+    setSearchValue(e.target.value)
   }
 
-  const removeSearchFunc = () => {
+  useEffect(() => {
+    const value = searchValue.trim()
+    if (!value) {
+      setSearchData([])
+      return
+    }
+
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      try {
+        const response = await axios.get(Url + '/product/search/' + encodeURIComponent(value), { signal: controller.signal })
+        setSearchData(Array.isArray(response.data) ? response.data : [])
+      } catch (error) {
+        if (error.name !== 'CanceledError' && error.name !== 'AbortError') setSearchData([])
+      }
+    }, 300)
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [searchValue])
+
+    const removeSearchFunc = () => {
     setSearchValue('')
     setSearchData([])
   }
@@ -116,14 +121,8 @@ const Navbar = () => {
   }
 
   useEffect(() => {
-    let checkAuth = localStorage.getItem('usertoken')
-    if (checkAuth) {
-      setIsLogin(true)
-    }
-    else {
-      setIsLogin(false)
-    }
-  })
+    setIsLogin(Boolean(localStorage.getItem('usertoken')))
+  }, [])
   useEffect(() => {
     localCartFunc()
   }, [])
@@ -236,7 +235,7 @@ const Navbar = () => {
               <div className='d-flex gap-sm-5 gap-2  align-items-center '>
                 <div className='border rounded-pill px-2 position-relative'>
                   <div className="d-flex">
-                  <input type="text" name="" value={searchValue} onChange={e => searchProduct(e)} className='border-0 no-input-focus search-input' />
+                  <input type="search" name="product-search" aria-label="Search toys" placeholder="Search toys" value={searchValue} onChange={searchProduct} className='border-0 no-input-focus search-input' />
 
                   <span className={`${searchValue && 'd-none'}`}>
                     <i className={`fa-solid fa-magnifying-glass`}></i>

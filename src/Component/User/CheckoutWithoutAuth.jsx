@@ -9,6 +9,7 @@ import Footer from "../Footer/Footer";
 import { countries } from 'countries-list';
 import ReactCountryFlag from "react-country-flag";
 import axios from "axios";
+import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey, associateCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency';
 import { ClipLoader } from 'react-spinners';
 import { Url } from "../../url/url";
 import UpdateUser from "../Utils/UpdateUser";
@@ -83,18 +84,25 @@ export default function CheckoutWithoutAuth() {
 
     const loginFunc = async () => {
         const loginStr = localStorage.getItem("userLoginData");
-        const resp = await JSON.parse(loginStr)
-        const token = resp.token
-        let userdata = resp.userData
-        if (userdata && token) {
-            userdata = JSON.stringify(userdata);
-            localStorage.setItem("usertoken", token);
-            localStorage.setItem("userdata", userdata);
-            localStorage.removeItem("userLoginData")
-            localStorage.removeItem("guestUser")
-            localStorage.removeItem("cartProducts")
-
+        if (loginStr) {
+            const resp = JSON.parse(loginStr);
+            const token = resp?.token;
+            const userdata = resp?.userData;
+            if (userdata && token) {
+                localStorage.setItem("usertoken", token);
+                localStorage.setItem("userdata", JSON.stringify(userdata));
+                localStorage.removeItem("userLoginData");
+                localStorage.removeItem("guestUser");
+                localStorage.removeItem("cartProducts");
+            }
         }
+        return localStorage.getItem("usertoken");
+    }
+
+    const customerAuthConfig = () => {
+        const token = localStorage.getItem("usertoken");
+        if (!token) throw new Error("Please verify your details again before continuing.");
+        return { headers: { Authorization: `Bearer ${token}` } };
     }
 
     const authCheckFunc = async () => {
@@ -104,7 +112,7 @@ export default function CheckoutWithoutAuth() {
             setUser(guestUserData)
             setOTPSuccess(true)
             setSHowOTP(false)
-            const findAddress = await axios.get(`${Url}/api/address/user?userId=${guestUserData._id}`)
+            const findAddress = await axios.get(`${Url}/api/address/user?userId=${guestUserData._id}`, customerAuthConfig())
 
             if (findAddress.status === 200 && findAddress.data.length > 0) {
                 setUserAllAddresses(findAddress.data)
@@ -165,13 +173,13 @@ export default function CheckoutWithoutAuth() {
                 totalMrp = totalMrp + (product.mrp * product.quantity)
                 totalsalePrice = totalsalePrice + (product.salePrice * product.quantity)
                 totaldiscount = totaldiscount + ((product.mrp - product.salePrice) * product.quantity)
-                totaloffer = totaloffer + (((product.salePrice * product.discount) / 100) * product.quantity)
+                totaloffer = totaloffer + (Math.ceil(product.salePrice * (product.discount || 0) / 100) * product.quantity)
             })
             setMrp(Number(totalMrp).toFixed(2))
             setSalePrice(Number(totalsalePrice).toFixed(2))
             setDiscount(Math.floor(totaldiscount).toFixed(2))
-            setOffer(Math.floor(totaloffer).toFixed(2))
-            setTotalCheckout(Number(Math.floor(totalsalePrice) - Math.floor(totaloffer) + diliveryCharge).toFixed(2))
+            setOffer(Number(totaloffer).toFixed(2))
+            setTotalCheckout(Number(totalsalePrice - totaloffer + diliveryCharge).toFixed(2))
         }
     }
 
@@ -223,7 +231,7 @@ export default function CheckoutWithoutAuth() {
         } catch (error) {
             setSHowOTP(false)
             setLoadingVerify(false)
-            console.log(error);
+            console.error('Guest registration request failed:', { status: error?.response?.status || error?.status || 'unknown' });
         }
     }
     const checkOTPFunc = async (e) => {
@@ -241,7 +249,8 @@ export default function CheckoutWithoutAuth() {
                 setOTPSuccess(true)
                 setSHowOTP(false)
                 setUser(response.data.responsedata)
-                const findAddress = await axios.get(`${Url}/api/address/user?userId=${response.data.responsedata._id}`)
+                await loginFunc();
+                const findAddress = await axios.get(`${Url}/api/address/user?userId=${response.data.responsedata._id}`, customerAuthConfig())
                 if (findAddress.status === 200 && findAddress.data.length > 0) {
                     setUserAllAddresses(findAddress.data)
                     const adrs = await findAddress.data.find(d => d._id === response.data.responsedata.address);
@@ -254,13 +263,13 @@ export default function CheckoutWithoutAuth() {
                 setOTPError('Wrong OTP ')
             }
             else {
-                console.log("otp other error");
+
             }
             setOTP('')
         } catch (error) {
             setOTPError('')
             setOTP('')
-            console.log(error);
+            console.error('OTP verification failed:', { status: error?.response?.status || error?.status || 'unknown' });
         }
 
     }
@@ -271,7 +280,7 @@ export default function CheckoutWithoutAuth() {
             return {
                 productId: productValue._id,
                 productQuantity: productValue.quantity,
-                price: Math.ceil(productValue.salePrice - ((productValue.salePrice * productValue.discount) / 100)),
+                price: productValue.salePrice - Math.ceil(productValue.salePrice * (productValue.discount || 0) / 100),
                 productName: productValue.productName
             }
         })
@@ -279,25 +288,50 @@ export default function CheckoutWithoutAuth() {
         const checkoutProductList = { product, totalproductPrice: mrp - discount, totalDiscount: discount, offerDiscount: offer, diliveryCharge: diliveryCharge, currency: 'INR', paymentType }
 
         try {
-            if (!address) {
-                await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id })
-            }
-            const responseOrder = await axios.post(`${Url}/api/order`, { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } })
             await loginFunc()
-            if (responseOrder?.status == 201) {
-                toast.success("Order placed successfully", { autoClose: 1500, })
+            if (!localStorage.getItem("usertoken")) {
+                throw new Error("Please verify your mobile number again before placing the order.")
+            }
+            if (!address) {
+                await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id }, customerAuthConfig())
+            }
+            const checkoutPayload = { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } };
+            const idempotencyKey = getCheckoutIdempotencyKey(checkoutPayload, 'guest-main');
+            const authConfig = customerAuthConfig();
+            const responseOrder = await axios.post(`${Url}/api/order`, checkoutPayload, {
+                ...authConfig,
+                headers: { ...authConfig.headers, 'Idempotency-Key': idempotencyKey }
+            });
+            if ([200, 201].includes(responseOrder?.status) && paymentType === 'cod' && responseOrder.data?.orderID) {
+                clearCheckoutIdempotencyKey(idempotencyKey, 'guest-main');
+                toast.success("Order placed successfully", { autoClose: 1500 })
                 navigate(`/order-confirmed/${responseOrder.data.orderID}`)
+                return
             }
-            if (responseOrder.data.success === true) {
-                window.location.href = responseOrder.data.data.instrumentResponse.redirectInfo.url
+            if (responseOrder?.status === 202 && responseOrder.data?.orderID) {
+                associateCheckoutIdempotencyKey(idempotencyKey, 'guest-main', responseOrder.data.orderID);
+                toast.info(responseOrder.data.message || 'Your order is saved and payment is being checked. Please do not place another order.', { autoClose: 4000 });
+                navigate(`/order-confirmed/${responseOrder.data.orderID}`);
+                return
             }
-            else {
-                toast.warning("something went wrong", { autoClose: 1500, })
+            if (responseOrder.data?.success === true) {
+                const redirectUrl = responseOrder.data.data?.instrumentResponse?.redirectInfo?.url
+                if (redirectUrl && responseOrder.data?.orderID) {
+                    associateCheckoutIdempotencyKey(idempotencyKey, 'guest-main', responseOrder.data.orderID);
+                    window.location.href = redirectUrl
+                    return
+                }
             }
+            toast.error("We couldn't confirm your order. Please try again or contact support.", { autoClose: 2500 })
         } catch (error) {
-            toast.error("error", { autoClose: 1500, })
-            console.log("error", error);
-
+            if (error?.response?.data?.code === 'checkout_attempt_failed') {
+                clearCheckoutIdempotencyKey(getCheckoutIdempotencyKey({ ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } }, 'guest-main'), 'guest-main');
+            }
+            toast.error(
+                error?.response?.data?.message || error?.message || "We couldn't start checkout. Please try again.",
+                { autoClose: 2500 }
+            );
+            console.error("Checkout failed:", { status: error?.response?.status || error?.status || "unknown" });
         }
         finally{
             UpdateUser()

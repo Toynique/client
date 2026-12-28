@@ -3,21 +3,54 @@ import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Url } from '../../url/url';
 import { useSelector } from 'react-redux';
+import { clearCheckoutIdempotencyKeyForOrder } from '../../utils/checkoutIdempotency';
 
 const ConfirmOrder = () => {
     const { orderId } = useParams() 
     const productAllData = useSelector(store => store.product.data)
     const [order, setOrder] = useState()
+    const [refreshingPayment, setRefreshingPayment] = useState(false)
+    const [paymentRefreshMessage, setPaymentRefreshMessage] = useState('')
 
     const orderFunc = async () => {
         if (orderId) { 
-            const data = await axios.get(`${Url}/api/order/${orderId}`) 
+            const token = localStorage.getItem("usertoken");
+            if (!token) throw new Error("Please sign in to view this order.");
+            const data = await axios.get(`${Url}/api/order/${orderId}`, { headers: { Authorization: `Bearer ${token}` } })
+            if (data.data.paymentType === 'cod' || data.data.paymentStatus === 'success') {
+                clearCheckoutIdempotencyKeyForOrder(orderId);
+            }
             setOrder(data.data);
         }
     }
+    const refreshPaymentStatus = async () => {
+        if (!orderId || refreshingPayment) return;
+        setRefreshingPayment(true);
+        setPaymentRefreshMessage('');
+        try {
+            const token = localStorage.getItem("usertoken");
+            if (!token) throw new Error("Please sign in to check this order.");
+            const response = await axios.get(`${Url}/api/order/paymentStatus/${orderId}`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (response.data?.status === 'paid') {
+                setPaymentRefreshMessage('Payment confirmed. Your order is now confirmed.');
+                await orderFunc();
+            } else {
+                setPaymentRefreshMessage(response.data?.message || 'Payment is still awaiting confirmation. Please check again shortly.');
+            }
+        } catch (error) {
+            setPaymentRefreshMessage(error?.response?.data?.message || error?.message || 'Unable to refresh payment status right now.');
+        } finally {
+            setRefreshingPayment(false);
+        }
+    }
+
     useEffect(() => {
         orderFunc()
     }, [])
+    const paymentPending = order?.paymentType === 'prepaid' && order?.paymentStatus !== 'success';
+
     return (
         order ?
             <>
@@ -27,9 +60,10 @@ const ConfirmOrder = () => {
                             <div className="row align-items-center">
                                 <div className="col-lg-6  col-12 px-lg-3 px-0 mb-lg-0 mb-3">
                                     <div className=''>
-                                        <h2 className='fs-42 fs-sm-32 fs-xs-24 textPrimary'>Thank you for your Purchase!</h2>
-                                        <p className='fs-14'>Your order will be processed within 24 hours during working days. We will
-                                            notify you by Email and Phone once your order has been shipped.</p>
+                                        <h2 className='fs-42 fs-sm-32 fs-xs-24 textPrimary'>{paymentPending ? 'Your order is saved — payment pending' : 'Thank you for your Purchase!'}</h2>
+                                        <p className='fs-14'>{paymentPending
+                                            ? 'We have saved your order, but PhonePe has not yet confirmed payment. Please do not place another order. Use the refresh control below to check payment status.'
+                                            : 'Your order will be processed within 24 hours during working days. We will notify you by Email and Phone once your order has been shipped.'}</p>
                                         <div className='mb-4'>
                                             <h3>Billing Address</h3>
                                             <table>
@@ -63,6 +97,14 @@ const ConfirmOrder = () => {
                                             </table>
                                         </div>
                                         <div className="text-center">
+                                            {paymentPending ? (
+                                                <>
+                                                    <button type="button" className="btn btn-primary px-4 py-1 rounded-pill text-light mb-2" onClick={refreshPaymentStatus} disabled={refreshingPayment}>
+                                                        {refreshingPayment ? 'Checking payment…' : 'Refresh Payment Status'}
+                                                    </button>
+                                                    {paymentRefreshMessage ? <p className="fs-14 mb-2" role="status">{paymentRefreshMessage}</p> : null}
+                                                </>
+                                            ) : null}
                                             <Link className='btn btn-primary px-4 py-1 rounded-pill text-light' to={'/profile'}>Track Your Order</Link>
                                         </div>
                                     </div>

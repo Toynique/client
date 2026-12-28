@@ -26,6 +26,11 @@ const Profile = () => {
   const dispatch = useDispatch();
   const auth = localStorage.getItem("usertoken");
   const userdata = localStorage.getItem("userdata");
+  const customerAuthConfig = () => {
+    const token = localStorage.getItem("usertoken");
+    if (!token) throw new Error("Please sign in again to continue.");
+    return { headers: { Authorization: `Bearer ${token}` } };
+  };
 
   const addressList = useSelector(store => store.address.data)
 
@@ -181,7 +186,7 @@ const Profile = () => {
         return
       }
       try {
-        const response = await axios.post(`${Url}/api/rating/create`, { ...ratingFormValue, "userId": user._id, "userName": user.name })
+        const response = await axios.post(`${Url}/api/rating/create`, { ...ratingFormValue, "userId": user._id, "userName": user.name }, customerAuthConfig())
 
         if (response) {
           toast.success("successfully", { autoClose: 1500, });
@@ -190,7 +195,6 @@ const Profile = () => {
           dispatch(ratingdata())
         }
       } catch (error) {
-        console.log(error);
       }
     }
   }
@@ -205,7 +209,7 @@ const Profile = () => {
     if (userdata) {
       const userId = await JSON.parse(userdata)._id;
       setUserId(userId);
-      const { data } = await axios.get(`${Url}/api/order/user?userId=${userId}`);
+      const { data } = await axios.get(`${Url}/api/order/user?userId=${userId}`, customerAuthConfig());
 
       if (data) {
         setOrderList(data);
@@ -218,7 +222,8 @@ const Profile = () => {
     const userId = await JSON.parse(userdata)._id;
     if (userId) {
       const { data } = await axios.get(
-        `${Url}/api/address/user?userId=${userId}`
+        `${Url}/api/address/user?userId=${userId}`,
+        customerAuthConfig()
       );
     }
   };
@@ -234,10 +239,9 @@ const Profile = () => {
       const { data } = await axios.post(`${Url}/user/updateAddress`, {
         addressId,
         userId,
-      });
+      }, customerAuthConfig());
       localStorage.setItem("userdata", JSON.stringify(data));
     } catch (error) {
-      console.log(error);
     }
   };
 
@@ -255,12 +259,11 @@ const Profile = () => {
       if (result.isConfirmed) {
         try {
           // await axios.delete(`${Url}/api/address/${addressId}`)
-          await axios.delete(`${Url}/api/address/${addressId}/${userId}`)
+          await axios.delete(`${Url}/api/address/${addressId}/${userId}`, customerAuthConfig())
           UpdateUser()
           dispatch(addressdata(userId))
 
         } catch (error) {
-          console.log(error);
         }
       }
     });
@@ -273,7 +276,7 @@ const Profile = () => {
         setPasswordErr('Your Password and Confirm Password are not matched')
         return
       }
-      const response = await axios.put(`${Url}/user/createPassword/${user._id}`, passwordFormValue)
+      const response = await axios.put(`${Url}/user/createPassword/${user._id}`, passwordFormValue, customerAuthConfig())
       setCreatePasswordModel(false)
       if (response.status === 200) {
         let userdata = response.data
@@ -294,7 +297,7 @@ const Profile = () => {
         setPasswordErr('Your Password and Confirm Password are not matched')
         return
       }
-      const response = await axios.put(`${Url}/user/resetPassword/${user._id}`, passwordFormValue)
+      const response = await axios.put(`${Url}/user/resetPassword/${user._id}`, passwordFormValue, customerAuthConfig())
       setResetPasswordModel(false)
       if (response.status === 200) {
         toast.success("Password changed successfully", { autoClose: 1500, });
@@ -334,7 +337,7 @@ const Profile = () => {
     e.preventDefault()
     setCancelLoading(true)
     try {
-      const response = await axios.put(`${Url}/api/order/cancel`, { orderId: cancelOrderId, status: 'cancelled', reason: reasonCancel })
+      const response = await axios.put(`${Url}/api/order/cancel`, { orderId: cancelOrderId, status: 'cancelled', reason: reasonCancel }, customerAuthConfig())
 
       Swal.fire({
         position: 'top-end',
@@ -347,8 +350,8 @@ const Profile = () => {
       setCancelOrderModal(false)
 
     } catch (error) {
-      console.log("cancel response error", error);
-      if (error?.response.status === 401) {
+      console.error('Order cancellation request failed:', { status: error?.response?.status || 'unknown' });
+      if (error?.response?.status === 401) {
         Swal.fire({
           position: 'top-end',
           icon: 'warning',

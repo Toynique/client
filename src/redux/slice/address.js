@@ -4,7 +4,9 @@ import axios from 'axios'
 import {Url} from '../../url/url'
 
 export const addressdata =  createAsyncThunk('addressdata', async (userId)=>{ 
-    const response = await axios.get(`${Url}/api/address/user?userId=${userId}`).then(data => data.data)  
+    const token = localStorage.getItem('usertoken');
+    if (!token) throw new Error('Please sign in again to continue.');
+    const response = await axios.get(`${Url}/api/address/user?userId=${userId}`, { headers: { Authorization: `Bearer ${token}` } }).then(data => data.data)  
      return response 
   })
 

@@ -39,7 +39,6 @@ const SignUp = ()=>{
     try { 
       if(name && email && phone && password){
       await axios.post(`${Url}/user/add`, dataObj).then((e)=>{
-          console.log("before success");
           Swal.fire({
               position: 'top-end',
               icon: 'success',
@@ -48,7 +47,6 @@ const SignUp = ()=>{
               timer: 1500
             }) 
             setErrMsg('')
-            console.log("signup response", e)
             const id = e.data._id
             navigate(`/user-verification-check/${id}`) 
           })

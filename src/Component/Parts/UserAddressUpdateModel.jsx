@@ -17,16 +17,17 @@ const UserAddressUpdateModel = ({ show, handleClose, showAddAddress  }) => {
 
      
     const updateAddressFunc = async()=>{ 
-      const response = localStorage.getItem('userdata') 
-        // const findAdd = await addressAllData.find(data=> data._id === user.address) 
-        if(response.address){
-        const findAdd = await addressAllData.find(data=> data._id === response.address) 
-        setAddress(findAdd)
-        }
+      const storedUser = JSON.parse(localStorage.getItem('userdata') || 'null');
+      if (storedUser?.address) {
+        const findAdd = addressAllData.find(data => data._id === storedUser.address);
+        setAddress(findAdd);
+      }
     }
     const changeAddressFunc = async(addressValue)=>{ 
         setAddress(addressValue)  
-        const userResponce = await axios.post(`${Url}/user/updateAddress`, {userId: user._id, addressId:addressValue._id}) 
+        const token = localStorage.getItem("usertoken");
+        if (!token) throw new Error("Please sign in again to continue.");
+        const userResponce = await axios.post(`${Url}/user/updateAddress`, {userId: user._id, addressId:addressValue._id}, { headers: { Authorization: `Bearer ${token}` } }) 
         const {status, data} = userResponce
         if(status && status == 200){ 
             let userStr = JSON.stringify(data);

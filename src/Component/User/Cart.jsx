@@ -2,7 +2,7 @@ import { MDBBtn, MDBCard, MDBCardBody, MDBCardImage, MDBCol, MDBContainer, MDBIc
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
-import { ToastContainer } from 'react-toastify';
+import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Navbar from "../Header/Navbar";
 import Footer from "../Footer/Footer";
@@ -10,6 +10,7 @@ import { Url } from "../../url/url";
 import { cartdata } from "../../redux/slice/cart";
 import { productQuantityCart, removeCartProduct } from "../../Api/api";
 import axios from "axios";
+import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey, associateCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency';
 import favIcon from '/assets/icon/favicon.png'
 import CheckOutPopUp from "../Parts/CheckOutPopUp";
 import { Modal, Button } from 'react-bootstrap';
@@ -41,22 +42,38 @@ export default function Cart() {
 
 
   const removeCart = async (cartId) => {
-    if (userdata) {
-      const userdataobj = await JSON.parse(userdata)
-      const userId = userdataobj._id
+    try {
+      if (!userdata || !auth) {
+        navigate('/login', { replace: true })
+        return
+      }
+      const userdataobj = JSON.parse(userdata)
+      if (!userdataobj?._id) throw new Error('Customer session is incomplete')
       await removeCartProduct(cartId)
-      dispatch(cartdata(userId))
+      dispatch(cartdata(userdataobj._id))
+    } catch (error) {
+      toast.error(error?.response?.data?.message || 'Could not remove this item. Please try again.', {autoClose: 2000})
     }
   }
 
   const quantitychange = async (cartId, quantity) => {
-    if (userdata && quantity > 0) {
-      const userdataobj = await JSON.parse(userdata)
-      const userId = userdataobj._id
+    if (quantity < 1 || quantity > 50) return
+    try {
+      if (!userdata || !auth) {
+        navigate('/login', { replace: true })
+        return
+      }
+      const userdataobj = JSON.parse(userdata)
+      if (!userdataobj?._id) throw new Error('Customer session is incomplete')
       await productQuantityCart(cartId, quantity)
-      dispatch(cartdata(userId))
+      dispatch(cartdata(userdataobj._id))
+    } catch (error) {
+      toast.error(error?.response?.data?.message || 'Could not update quantity. Please try again.', {autoClose: 2000})
     }
   }
+
+  const safeCartData = Array.isArray(cartAllData) ? cartAllData : [];
+  const safeProducts = Array.isArray(productAllData) ? productAllData : [];
   let totalMrp = 0;
   let totalDiscount = 0;
   let totalSalePrice = 0;
@@ -65,8 +82,8 @@ export default function Cart() {
   let gst = 0;
   let diliveryCharge = 0;
 
-  cartAllData.map(cartItem => {
-    const productInCart = productAllData.find(p => p._id === cartItem.productId);
+  safeCartData.map(cartItem => {
+    const productInCart = safeProducts.find(p => p._id === cartItem.productId);
     if (productInCart) {
       totalMrp += (productInCart.mrp) * (cartItem.quantity);
       totalDiscount += (productInCart.mrp - productInCart.salePrice) * (cartItem.quantity);
@@ -79,10 +96,13 @@ export default function Cart() {
   const checkoutModel = async () => {
     const userId = await JSON.parse(userdata)._id
     let productArr = []
-    await cartAllData.map(cartValue => {
-      const filterValue = productAllData.find(d => d._id === cartValue.productId)
-      productArr.push({ productName: filterValue.productName, productId: cartValue.productId, productQuantity: cartValue.quantity, price: filterValue.salePrice - Math.ceil(filterValue.salePrice * filterValue.discount / 100) })
+    safeCartData.forEach(cartValue => {
+      const filterValue = safeProducts.find(d => d._id === cartValue.productId)
+      if (filterValue) {
+        productArr.push({ productName: filterValue.productName, productId: cartValue.productId, productQuantity: cartValue.quantity, price: filterValue.salePrice - Math.ceil(filterValue.salePrice * (filterValue.discount || 0) / 100) })
+      }
     })
+    if (productArr.length === 0) return
     const productObj = {
       product: productArr, paymentStatus: "pending", totalproductPrice: totalSalePrice,
       totalDiscount,
@@ -98,34 +118,57 @@ export default function Cart() {
   }
 
   const checkoutHandle = async (address, paymentType) => {
-    console.log("checkoutHandle hit");
     if (!address || !paymentType) {
-      console.log("all fields are required. address, paymentType ");
       return
     }
     if (checkoutProductList) {
       try { 
-        const res = await axios.post(`${Url}/api/order`, { ...checkoutProductList, address, paymentType })
-        console.log("res", res); 
-        if (res.status === 201 && paymentType === 'cod') {
-          navigate(`/order-confirmed/${res.data.orderID}`)
-          // navigate(`/order-confirmed/${res.data._id}`)
+        const token = localStorage.getItem("usertoken")
+        if (!token) {
+          navigate('/login', { replace: true })
+          return false
+        }
+        const checkoutPayload = { ...checkoutProductList, address, paymentType };
+        const idempotencyKey = getCheckoutIdempotencyKey(checkoutPayload, 'cart');
+        const res = await axios.post(`${Url}/api/order`, { ...checkoutPayload, currency: 'INR' }, {
+          headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': idempotencyKey }
+        });
+        if ([200, 201].includes(res.status) && paymentType === 'cod' && res.data?.orderID) {
+          clearCheckoutIdempotencyKey(idempotencyKey, 'cart');
+          navigate(`/order-confirmed/${res.data.orderID}`);
+          return true;
+        }
+        if (res.status === 202 && res.data?.orderID) {
+          associateCheckoutIdempotencyKey(idempotencyKey, 'cart', res.data.orderID);
+          toast.info(res.data.message || 'Your order is saved and payment is being checked. Please do not place another order.', { autoClose: 4000 });
+          navigate(`/order-confirmed/${res.data.orderID}`);
+          return true;
         }
         if (res.data.success === true) {
-          window.location.href = res.data.data.instrumentResponse.redirectInfo.url
+          const paymentUrl = res.data?.data?.instrumentResponse?.redirectInfo?.url;
+          if (!paymentUrl || !res.data?.orderID) throw new Error('Payment link or order reference was not returned by the payment provider');
+          associateCheckoutIdempotencyKey(idempotencyKey, 'cart', res.data.orderID);
+          window.location.href = paymentUrl;
+          return true;
         }
       } catch (error) {
-        console.log(error);
-        return 
+        if (error?.response?.data?.code === 'checkout_attempt_failed') {
+          clearCheckoutIdempotencyKey(getCheckoutIdempotencyKey({ ...checkoutProductList, address, paymentType }, 'cart'), 'cart');
+        }
+        toast.error(
+          error?.response?.data?.message || error?.message || 'Unable to start checkout. Please try again.',
+          { autoClose: 2500 }
+        );
+        return false;
       }
     }
   }
 
   useEffect(() => {
     if (!auth) {
-      navigate("/login");
+      navigate("/login", { replace: true })
     }
-  });
+  }, [auth, navigate]);
 
 
   return (
@@ -135,7 +178,7 @@ export default function Cart() {
       {checkoutProductList ?
         <CheckOutPopUp show={showCheckOutPopup} handleClose={handleCloseCheckOutPopup} showAddAddress={handleShowAddressModel} cartData={checkoutProductList} checkoutHandle={checkoutHandle} /> : null}
       <AddAddressModel show={showAddressModel} handleClose={handleCloseAddressModel} />
-      {cartAllData.length > 0 ?
+      {safeCartData.length > 0 ?
         <section className="h-100 h-custom" style={{ backgroundColor: "#eee" }}>
           <MDBContainer className="py-5 h-100">
             <MDBRow className="justify-content-center align-items-center h-100">
@@ -161,8 +204,8 @@ export default function Cart() {
 
                         <MDBCard className="mb-3">
                           <MDBCardBody>
-                            {cartAllData && cartAllData.map((cv, i) => {
-                              const product = productAllData.find(data => data._id == cv.productId)
+                            {safeCartData.map((cv, i) => {
+                              const product = safeProducts.find(data => data._id === cv.productId)
                               return (
                                 <div key={i}>
                                   {product && product !== undefined ?
@@ -184,11 +227,11 @@ export default function Cart() {
                                       </div>
                                       <div className="d-flex flex-row align-items-center justify-content-center">
                                         <div className="d-flex align-items-center me-3">
-                                          <button className="btn  btn-sm btn-primary btn-outline-primary me-2" onClick={() => quantitychange(cv._id, (+(cv.quantity) - 1))}>
+                                          <button className="btn  btn-sm btn-primary btn-outline-primary me-2" disabled={Number(cv.quantity) <= 1} onClick={() => quantitychange(cv._id, Number(cv.quantity) - 1)}>
                                             <i className="fa-solid fa-minus "></i>
                                           </button>
                                           <h5 className="px-2">{cv.quantity}</h5>
-                                          <button className="btn  btn-sm btn-primary btn-outline-primary ms-2" onClick={() => quantitychange(cv._id, (+(cv.quantity) + 1))}>
+                                          <button className="btn  btn-sm btn-primary btn-outline-primary ms-2" disabled={Number(cv.quantity) >= 50} onClick={() => quantitychange(cv._id, Number(cv.quantity) + 1)}>
                                             <i className="fa-solid fa-plus "></i>
                                           </button>
                                         </div>
@@ -220,7 +263,7 @@ export default function Cart() {
                           <MDBCardBody>
                             <div className="d-flex justify-content-between align-items-center mb-4">
                               <MDBTypography tag="h5" className="mb-0 textPrimary">
-                                Checkout ({cartAllData.length} Items)
+                                Checkout ({safeCartData.length} Items)
                               </MDBTypography>
                             </div>
 
