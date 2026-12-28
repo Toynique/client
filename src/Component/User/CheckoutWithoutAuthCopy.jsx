@@ -257,7 +257,7 @@ export default function CheckoutWithoutAuth() {
         const product = await cartAllData.map((productValue) => {
             return {
                 productId: productValue._id,
-                productQuantity: productValue.quantity,
+                productQuantity: Number(productValue.quantity),
                 price: Math.ceil(productValue.salePrice - ((productValue.salePrice * productValue.discount) / 100)),
                 productName: productValue.productName
             }
@@ -615,4 +615,5 @@ export default function CheckoutWithoutAuth() {
         </>
     );
 }
+
 

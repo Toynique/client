@@ -150,7 +150,7 @@ export default function Quickbuy() {
         const product = cartAllData.map((productValue) => {
             return {
                 productId: productValue._id,
-                productQuantity: productValue.quantity,
+                productQuantity: Number(productValue.quantity),
                 price: productValue.salePrice - Math.ceil(productValue.salePrice * (productValue.discount || 0) / 100),
                 productName: productValue.productName
             }

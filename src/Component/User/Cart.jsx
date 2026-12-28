@@ -1,3 +1,4 @@
+import { payOnline } from '../../utils/razorpay';
 import { MDBBtn, MDBCard, MDBCardBody, MDBCardImage, MDBCol, MDBContainer, MDBIcon, MDBInput, MDBRow, MDBTypography } from "mdb-react-ui-kit";
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
@@ -88,7 +89,7 @@ export default function Cart() {
       totalMrp += (productInCart.mrp) * (cartItem.quantity);
       totalDiscount += (productInCart.mrp - productInCart.salePrice) * (cartItem.quantity);
       totalSalePrice += (productInCart.salePrice) * (cartItem.quantity)
-      offerDiscount += Math.ceil(productInCart.salePrice * (productInCart.discount) / 100) * (cartItem.quantity)
+      offerDiscount += Math.ceil(productInCart.salePrice * (productInCart.discount || 0) / 100) * (cartItem.quantity)
       totalCheckOut = totalSalePrice + diliveryCharge - offerDiscount
     }
     return null;
@@ -99,7 +100,7 @@ export default function Cart() {
     safeCartData.forEach(cartValue => {
       const filterValue = safeProducts.find(d => d._id === cartValue.productId)
       if (filterValue) {
-        productArr.push({ productName: filterValue.productName, productId: cartValue.productId, productQuantity: cartValue.quantity, price: filterValue.salePrice - Math.ceil(filterValue.salePrice * (filterValue.discount || 0) / 100) })
+        productArr.push({ productName: filterValue.productName, productId: cartValue.productId, productQuantity: Number(cartValue.quantity), price: filterValue.salePrice - Math.ceil(filterValue.salePrice * (filterValue.discount || 0) / 100) })
       }
     })
     if (productArr.length === 0) return
@@ -128,7 +129,7 @@ export default function Cart() {
           navigate('/login', { replace: true })
           return false
         }
-        const checkoutPayload = { ...checkoutProductList, address, paymentType };
+        const checkoutPayload = { ...checkoutProductList, address, paymentType, source: 'cart' };
         const idempotencyKey = getCheckoutIdempotencyKey(checkoutPayload, 'cart');
         const res = await axios.post(`${Url}/api/order`, { ...checkoutPayload, currency: 'INR' }, {
           headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': idempotencyKey }
@@ -138,19 +139,28 @@ export default function Cart() {
           navigate(`/order-confirmed/${res.data.orderID}`);
           return true;
         }
-        if (res.status === 202 && res.data?.orderID) {
-          associateCheckoutIdempotencyKey(idempotencyKey, 'cart', res.data.orderID);
-          toast.info(res.data.message || 'Your order is saved and payment is being checked. Please do not place another order.', { autoClose: 4000 });
-          navigate(`/order-confirmed/${res.data.orderID}`);
-          return true;
+        const { orderID, status, razorpay } = res.data;
+        if (paymentType !== 'prepaid' || !orderID) throw new Error('Unable to identify the payment order.');
+        associateCheckoutIdempotencyKey(idempotencyKey, 'cart', orderID);
+        let result = status === 'paid' ? 'paid' : 'pending';
+        if (razorpay) {
+          result = await payOnline(res.data, checkoutProductList.totalCheckOut, payload =>
+            axios.post(`${Url}/api/order/razorpay/verify/${orderID}`, payload, {
+              headers: { Authorization: `Bearer ${token}` }, timeout: 35000
+            }));
         }
-        if (res.data.success === true) {
-          const paymentUrl = res.data?.data?.instrumentResponse?.redirectInfo?.url;
-          if (!paymentUrl || !res.data?.orderID) throw new Error('Payment link or order reference was not returned by the payment provider');
-          associateCheckoutIdempotencyKey(idempotencyKey, 'cart', res.data.orderID);
-          window.location.href = paymentUrl;
-          return true;
+        if (result === 'closed') {
+          toast.info('Payment window closed. If debited, check order #' + orderID + ' before retrying.');
+          return false;
         }
+        if (result === 'paid') {
+          clearCheckoutIdempotencyKey(idempotencyKey, 'cart');
+          dispatch(cartdata(checkoutProductList.userId));
+        } else {
+          toast.info('Checking payment. Please do not place another order.');
+        }
+        navigate(`/order-confirmed/${orderID}`);
+        return true;
       } catch (error) {
         if (error?.response?.data?.code === 'checkout_attempt_failed') {
           clearCheckoutIdempotencyKey(getCheckoutIdempotencyKey({ ...checkoutProductList, address, paymentType }, 'cart'), 'cart');
@@ -311,7 +321,6 @@ export default function Cart() {
                             <hr />
                             <div className="mb-2">
                               <button className="btn btn-blue btn-outline-blue  px-2 me-3 py-1" onClick={e => checkoutModel()}>Checkout <i className="fa-solid fa-arrow-right-long"></i></button>
-                              {/* <button className="btn btn-blue btn-outline-blue  px-2 me-3 py-1" onClick={e=>checkoutModel()}>Checkout PhonePay <i className="fa-solid fa-arrow-right-long"></i></button>  */}
                             </div>
 
 
@@ -388,3 +397,4 @@ const CheckOutPop = ({ show, handleClose, }) => {
     </CSSTransition>
   );
 };
+

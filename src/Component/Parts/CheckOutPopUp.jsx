@@ -164,7 +164,7 @@ const CheckOutPopUp = ({ show, handleClose, showAddAddress, cartData, checkoutHa
             </div>
             <div className=" form-check">
               <input type="radio" name="paymentType" id='prepaid' value="prepaid" checked={paymentType === 'prepaid'} className='form-check-input' onChange={handlePaymentType} />
-              <label htmlFor="prepaid">Pay Now</label>
+              <label htmlFor="prepaid">Pay online via Razorpay</label>
             </div>
           </div>
 
@@ -182,3 +182,4 @@ const CheckOutPopUp = ({ show, handleClose, showAddAddress, cartData, checkoutHa
 };
 
 export default CheckOutPopUp;
+
