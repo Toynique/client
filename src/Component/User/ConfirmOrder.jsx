@@ -62,7 +62,7 @@ const ConfirmOrder = () => {
                                     <div className=''>
                                         <h2 className='fs-42 fs-sm-32 fs-xs-24 textPrimary'>{paymentPending ? 'Your order is saved — payment pending' : 'Thank you for your Purchase!'}</h2>
                                         <p className='fs-14'>{paymentPending
-                                            ? 'We have saved your order, but PhonePe has not yet confirmed payment. Please do not place another order. Use the refresh control below to check payment status.'
+                                            ? 'We have saved your order, but payment is awaiting confirmation. Please do not place another order. Use the refresh control below to check payment status.'
                                             : 'Your order will be processed within 24 hours during working days. We will notify you by Email and Phone once your order has been shipped.'}</p>
                                         <div className='mb-4'>
                                             <h3>Billing Address</h3>

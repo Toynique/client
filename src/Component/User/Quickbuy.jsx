@@ -1,3 +1,4 @@
+import { payOnline } from '../../utils/razorpay';
 
 
 
@@ -167,7 +168,7 @@ export default function Quickbuy() {
             if (!address) {
                 await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id }, authConfig)
             }
-            const checkoutPayload = { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } };
+            const checkoutPayload = { ...checkoutProductList, source: 'quick', userId: user._id, address: { ...chooseAddress, userId: user._id } };
             const idempotencyKey = getCheckoutIdempotencyKey(checkoutPayload, 'quickbuy');
             const responseOrder = await axios.post(`${Url}/api/order`, checkoutPayload, {
                 ...authConfig,
@@ -180,26 +181,26 @@ export default function Quickbuy() {
                 navigate(`/order-confirmed/${responseOrder.data.orderID}`)
                 return;
             }
-            if (responseOrder?.status === 202 && responseOrder.data?.orderID) {
-                associateCheckoutIdempotencyKey(idempotencyKey, 'quickbuy', responseOrder.data.orderID);
-                toast.info(responseOrder.data.message || 'Your order is saved and payment is being checked. Please do not place another order.', { autoClose: 4000 });
-                navigate(`/order-confirmed/${responseOrder.data.orderID}`);
+            const { orderID, status } = responseOrder.data;
+            if (paymentType !== 'prepaid' || !orderID) throw new Error('Unable to identify the payment order.');
+            associateCheckoutIdempotencyKey(idempotencyKey, 'quickbuy', orderID);
+            let result = status === 'paid' ? 'paid' : 'pending';
+            if (responseOrder.data.razorpay) {
+                result = await payOnline(responseOrder.data, totalCheckout, payload =>
+                    axios.post(`${Url}/api/order/razorpay/verify/${orderID}`, payload, { ...authConfig, timeout: 35000 }));
+            }
+            if (result === 'closed') {
+                toast.info('Payment window closed. If debited, check order #' + orderID + ' before retrying.');
                 return;
             }
-            if (responseOrder?.status === 200 && responseOrder.data.success === true) {
-                const paymentUrl = responseOrder.data.data?.instrumentResponse?.redirectInfo?.url;
-                if (!paymentUrl || !responseOrder.data?.orderID) throw new Error('Payment link or order reference was not returned by the payment provider');
-                associateCheckoutIdempotencyKey(idempotencyKey, 'quickbuy', responseOrder.data.orderID);
-                window.location.href = paymentUrl;
-            }
-            else {
-                toast.warning("something went wrong", { autoClose: 1500, })
-            }
+            if (result === 'paid') clearCheckoutIdempotencyKey(idempotencyKey, 'quickbuy');
+            else toast.info('Checking payment. Please do not place another order.');
+            navigate(`/order-confirmed/${orderID}`);
         } catch (error) {
             if (error?.response?.data?.code === 'checkout_attempt_failed') {
                 clearCheckoutIdempotencyKey(getCheckoutIdempotencyKey({ ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } }, 'quickbuy'), 'quickbuy');
             }
-            toast.error("error", { autoClose: 1500, })
+            toast.error(error?.response?.data?.message || error.message || "Unable to start checkout.")
             console.error('Quick-buy request failed:', { status: error?.response?.status || 'unknown' });
             UpdateUser()
             setLoading(false) 
@@ -348,7 +349,7 @@ export default function Quickbuy() {
                                                                     </div>
                                                                     <div className="d-flex align-items-center mb-2 pb-2 form-check">
                                                                         <input className="form-check-input" type="radio" name="paymentType" id="paymentType2" value={"prepaid"} onChange={e => setPaymentType(e.target.value)} selected={paymentType == 'prepaid'} required />
-                                                                        <label className="form-check-label" htmlFor="paymentType2">Pay Now</label>
+                                                                        <label className="form-check-label" htmlFor="paymentType2">Pay online via Razorpay</label>
                                                                     </div>
                                                                     <hr />
                                                                     <div>
@@ -478,4 +479,5 @@ export default function Quickbuy() {
         </>
     );
 }
+
 

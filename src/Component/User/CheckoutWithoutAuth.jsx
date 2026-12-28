@@ -1,3 +1,4 @@
+import { payOnline } from '../../utils/razorpay';
 import { MDBBtn, MDBCard, MDBCardBody, MDBCardImage, MDBCol, MDBContainer, MDBIcon, MDBInput, MDBRow, MDBTypography } from "mdb-react-ui-kit";
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -92,8 +93,7 @@ export default function CheckoutWithoutAuth() {
                 localStorage.setItem("usertoken", token);
                 localStorage.setItem("userdata", JSON.stringify(userdata));
                 localStorage.removeItem("userLoginData");
-                localStorage.removeItem("guestUser");
-                localStorage.removeItem("cartProducts");
+
             }
         }
         return localStorage.getItem("usertoken");
@@ -287,6 +287,11 @@ export default function CheckoutWithoutAuth() {
         const chooseAddress = address ? address : guestAddress
         const checkoutProductList = { product, totalproductPrice: mrp - discount, totalDiscount: discount, offerDiscount: offer, diliveryCharge: diliveryCharge, currency: 'INR', paymentType }
 
+        const originalCart = localStorage.getItem('cartProducts');
+        const finishCart = () => {
+            if (localStorage.getItem('cartProducts') === originalCart) localStorage.removeItem('cartProducts');
+            localStorage.removeItem('guestUser');
+        };
         try {
             await loginFunc()
             if (!localStorage.getItem("usertoken")) {
@@ -295,7 +300,7 @@ export default function CheckoutWithoutAuth() {
             if (!address) {
                 await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id }, customerAuthConfig())
             }
-            const checkoutPayload = { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } };
+            const checkoutPayload = { ...checkoutProductList, source: 'cart', userId: user._id, address: { ...chooseAddress, userId: user._id } };
             const idempotencyKey = getCheckoutIdempotencyKey(checkoutPayload, 'guest-main');
             const authConfig = customerAuthConfig();
             const responseOrder = await axios.post(`${Url}/api/order`, checkoutPayload, {
@@ -304,25 +309,29 @@ export default function CheckoutWithoutAuth() {
             });
             if ([200, 201].includes(responseOrder?.status) && paymentType === 'cod' && responseOrder.data?.orderID) {
                 clearCheckoutIdempotencyKey(idempotencyKey, 'guest-main');
+                finishCart();
                 toast.success("Order placed successfully", { autoClose: 1500 })
                 navigate(`/order-confirmed/${responseOrder.data.orderID}`)
                 return
             }
-            if (responseOrder?.status === 202 && responseOrder.data?.orderID) {
-                associateCheckoutIdempotencyKey(idempotencyKey, 'guest-main', responseOrder.data.orderID);
-                toast.info(responseOrder.data.message || 'Your order is saved and payment is being checked. Please do not place another order.', { autoClose: 4000 });
-                navigate(`/order-confirmed/${responseOrder.data.orderID}`);
-                return
+            const { orderID, status } = responseOrder.data;
+            if (paymentType !== 'prepaid' || !orderID) throw new Error('Unable to identify the payment order.');
+            associateCheckoutIdempotencyKey(idempotencyKey, 'guest-main', orderID);
+            let result = status === 'paid' ? 'paid' : 'pending';
+            if (responseOrder.data.razorpay) {
+                result = await payOnline(responseOrder.data, totalCheckout, payload =>
+                    axios.post(`${Url}/api/order/razorpay/verify/${orderID}`, payload, { ...authConfig, timeout: 35000 }));
             }
-            if (responseOrder.data?.success === true) {
-                const redirectUrl = responseOrder.data.data?.instrumentResponse?.redirectInfo?.url
-                if (redirectUrl && responseOrder.data?.orderID) {
-                    associateCheckoutIdempotencyKey(idempotencyKey, 'guest-main', responseOrder.data.orderID);
-                    window.location.href = redirectUrl
-                    return
-                }
+            if (result === 'closed') {
+                toast.info('Payment window closed. If debited, check order #' + orderID + ' before retrying.');
+                return;
             }
-            toast.error("We couldn't confirm your order. Please try again or contact support.", { autoClose: 2500 })
+            if (result === 'paid') {
+                finishCart();
+                clearCheckoutIdempotencyKey(idempotencyKey, 'guest-main');
+            }
+            else toast.info('Checking payment. Please do not place another order.');
+            navigate(`/order-confirmed/${orderID}`);
         } catch (error) {
             if (error?.response?.data?.code === 'checkout_attempt_failed') {
                 clearCheckoutIdempotencyKey(getCheckoutIdempotencyKey({ ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } }, 'guest-main'), 'guest-main');
@@ -543,7 +552,7 @@ export default function CheckoutWithoutAuth() {
                                                                 </div>
                                                                 <div className="d-flex align-items-center mb-2 pb-2">
                                                                     <input type="radio" name="paymentType" value={"prepaid"} onChange={e => setPaymentType(e.target.value)} selected={paymentType == 'prepaid'} required />
-                                                                    <label htmlFor="paymentType">Pay Now</label>
+                                                                    <label htmlFor="paymentType">Pay online via Razorpay</label>
                                                                 </div>
                                                                 <hr />
                                                                 <div>
@@ -661,4 +670,5 @@ export default function CheckoutWithoutAuth() {
         </>
     );
 }
+
 
