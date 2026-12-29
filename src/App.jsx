@@ -1,3 +1,4 @@
+import { recoverSession } from './utils/checkoutSession';
 
 import './App.css'
 import axios from 'axios'
@@ -63,6 +64,12 @@ axios.interceptors.request.use((config) => {
     config.headers.Authorization = `Bearer ${token}`;
   }
   return config;
+});
+
+axios.interceptors.response.use(response => response, error => {
+  const next = recoverSession(error, Url, window.location, localStorage);
+  if (next) window.location.replace(next);
+  return Promise.reject(error);
 });
 
 function App() {
@@ -138,5 +145,6 @@ function App() {
 }
 
 export default App
+
 
 

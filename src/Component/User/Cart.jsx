@@ -45,7 +45,7 @@ export default function Cart() {
   const removeCart = async (cartId) => {
     try {
       if (!userdata || !auth) {
-        navigate('/login', { replace: true })
+        navigate('/login?returnTo=%2Fcart', { replace: true })
         return
       }
       const userdataobj = JSON.parse(userdata)
@@ -61,7 +61,7 @@ export default function Cart() {
     if (quantity < 1 || quantity > 50) return
     try {
       if (!userdata || !auth) {
-        navigate('/login', { replace: true })
+        navigate('/login?returnTo=%2Fcart', { replace: true })
         return
       }
       const userdataobj = JSON.parse(userdata)
@@ -126,7 +126,7 @@ export default function Cart() {
       try { 
         const token = localStorage.getItem("usertoken")
         if (!token) {
-          navigate('/login', { replace: true })
+          navigate('/login?returnTo=%2Fcart', { replace: true })
           return false
         }
         const checkoutPayload = { ...checkoutProductList, address, paymentType, source: 'cart' };
@@ -176,7 +176,7 @@ export default function Cart() {
 
   useEffect(() => {
     if (!auth) {
-      navigate("/login", { replace: true })
+      navigate("/login?returnTo=%2Fcart", { replace: true })
     }
   }, [auth, navigate]);
 

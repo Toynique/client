@@ -1,3 +1,4 @@
+import { checkoutLogin } from '../../utils/checkoutSession';
 import { payOnline } from '../../utils/razorpay';
 
 
@@ -146,6 +147,10 @@ export default function Quickbuy() {
 
     const buyProductSubmitFunc = async (e) => {
         e.preventDefault()
+        if (!localStorage.getItem('usertoken') || !user?._id) {
+            navigate(checkoutLogin(window.location.pathname), { replace: true });
+            return;
+        }
         setLoading(true) 
         const product = cartAllData.map((productValue) => {
             return {
@@ -227,8 +232,12 @@ export default function Quickbuy() {
     }, [cartAllData])
 
     useEffect(() => {
+        if (!localStorage.getItem('usertoken') || !localStorage.getItem('userdata')) {
+            navigate(checkoutLogin(window.location.pathname), { replace: true });
+            return;
+        }
         authCheckFunc()
-    }, [addressAllData])
+    }, [addressAllData, navigate])
 
 
 
