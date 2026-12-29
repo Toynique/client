@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react'; 
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import { userVerifyCheck } from '../../Api/api';
 import ClipLoader from "react-spinners/ClipLoader";
 import axios from 'axios';
 import { Url } from '../../url/url';
 
 const VerifyAccountGmail = () => { 
-    const { id } = useParams(); 
+    const { id } = useParams();
+    const [searchParams] = useSearchParams();
+    const token = searchParams.get('token'); 
     const navigate = useNavigate();
     const [loading, setLoading] = useState(true);
     const [message, setMessage] = useState("Please wait, verifying your email...");
@@ -14,7 +16,8 @@ const VerifyAccountGmail = () => {
     useEffect(() => { 
         const checkfunc = async () => {
             try {
-                const response = await axios.post(`${Url}/user/verify-account/${id}`, {"isVerify" : 1}) 
+                if (!token) { setMessage("This verification link is incomplete. Please request a new verification email."); return; }
+                const response = await axios.post(`${Url}/user/verify-account/${id}`, { token }) 
                 if (response.status == 200) {
                     setMessage("✅ Your email has been verified successfully. Redirecting to login...");
                     setTimeout(() => navigate("/login"), 2000);  
@@ -29,14 +32,14 @@ const VerifyAccountGmail = () => {
         };
 
         checkfunc();
-    }, [id, navigate]);
+    }, [id, navigate, token]);
 
     return (
         <section className="min-vh-100 d-flex align-items-center justify-content-center bg-light">
             <div className="card shadow-lg p-4 text-center">
                 {loading ? (
                     <>
-                        <div class="text-center">
+                        <div className="text-center">
 
                         <ClipLoader color="#007bff" size={50} />
                         </div>
