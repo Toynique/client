@@ -131,9 +131,10 @@ export default function CheckoutWithoutAuth() {
         const guestUser = localStorage.getItem('guestUser')
         const guestUserAddress = localStorage.getItem('guestUserAddress')
 
-        if (guestUser) {
+        if (guestUser && localStorage.getItem('guestUserToken') && !localStorage.getItem('usertoken')) {
             const userData = await JSON.parse(guestUser)
             setUser(userData)
+            setOTPSuccess(true)
         }
         if (guestUserAddress) {
             const userAddressData = await JSON.parse(guestUserAddress)
@@ -228,17 +229,18 @@ export default function CheckoutWithoutAuth() {
         setOTPSuccess(false)
         try {
             const response = await axios.post(`${Url}/user/verifyOTP` , { ...userValue, otp } )  
-            console.log("response checkotp", response);
+            
             console.log("response status", response.status);
             if (response.status === 200) {
-                console.log("otp success", response);
-                const responseString = JSON.stringify(response.data);
+                if (!response.data?.token || !response.data?.responsedata?._id) throw new Error('Invalid verification response');
+                const responseString = JSON.stringify(response.data.responsedata);
+                localStorage.setItem('guestUserToken', response.data.token);
                 localStorage.setItem("guestUser", responseString);
-                toast.success("Mobile number verified", { autoClose: 1500, })
+                toast.success("Account verified", { autoClose: 1500, })
                 setGuestAddress({ ...guestAddress, receiver: userValue?.name, country: userValue?.country, primaryNumber: userValue?.phone })
                 setOTPSuccess(true)
                 setSHowOTP(false)
-                setUser(response.data)
+                setUser(response.data.responsedata)
             }
             else if (response.status === 204) {
                 console.log("otp not match");
@@ -269,18 +271,21 @@ export default function CheckoutWithoutAuth() {
         const checkoutProductList = { product, totalproductPrice: mrp - discount, totalDiscount: discount, offerDiscount: offer, diliveryCharge: diliveryCharge, currency: 'INR', paymentType }
         try {
             if (user && paymentType == 'cod') {
+                const token = localStorage.getItem('usertoken') || localStorage.getItem('guestUserToken');
+                if (!token) { toast.error('Please verify your account again.'); return; }
                 await axios.post(`${Url}/api/address`, { ...guestAddress, userId: user._id })
                 const addressString = JSON.stringify(guestAddress);
                 localStorage.setItem("guestUserAddress", addressString);
-                const responseOrder = await axios.post(`${Url}/api/order/checkoutcod`, { ...checkoutProductList, userId: user._id, address: { ...guestAddress, userId: user._id } })
+                const responseOrder = await axios.post(`${Url}/api/order/checkoutcod`, { ...checkoutProductList, userId: user._id, address: { ...guestAddress, userId: user._id } }, { headers: { Authorization: `Bearer ${token}` } })
                 if (responseOrder?.status == 200) {
                     toast.success("Order placed successfully", { autoClose: 1500, })
-                    console.log("data token received", responseOrder);
+                    
                     const userStr = JSON.stringify(user);
                     localStorage.setItem("usertoken", responseOrder?.data.token);
                     localStorage.setItem("userdata", userStr);
                     localStorage.removeItem('cartProducts')
                     localStorage.removeItem('guestUser')
+                    localStorage.removeItem('guestUserToken')
                     localStorage.removeItem('guestUserAddress')
                     navigate(`/order-confirmed/${responseOrder.data.orderID}`)
                 }
