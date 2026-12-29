@@ -4,7 +4,7 @@ import {Url} from '../../url/url'
 
 export const cartdata =  createAsyncThunk('cartdata', async (id)=>{ 
   if(id){
-    const response = await axios.get(`${Url}/cart/${id}`).then(data => data.data)  
+    const response = await axios.get(`${Url}/cart/${id}`, { headers: { Authorization: `Bearer ${localStorage.getItem("usertoken") || ""}` } }).then(data => data.data)  
      return response 
     }
     else{
@@ -21,6 +21,7 @@ const CartSlice = createSlice({
     extraReducers: (builder)=>{
         builder.addCase(cartdata.pending, (state,action)=>{
           state.isLoading = true;
+          state.isError = false;
         })
     
       builder.addCase(cartdata.fulfilled, (state,action)=>{
@@ -28,7 +29,8 @@ const CartSlice = createSlice({
         state.data = action.payload; 
       });
       builder.addCase(cartdata.rejected, (state,action)=>{ 
-        state.isError=true;
+        state.isLoading = false;
+        state.isError = true;
       })
     }
 })

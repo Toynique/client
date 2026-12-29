@@ -113,7 +113,7 @@ export const resendVerifyMail = async(id) => {
 
 export const removeCartProduct = async (cartId)=>{
     try {
-        await axios.delete(`${Url}/cart/remove/${cartId}`)  
+        await axios.delete(`${Url}/cart/remove/${cartId}`, { headers: { Authorization: `Bearer ${localStorage.getItem("usertoken") || ""}` } })  
         toast.info("Product Removed" , {autoClose: 1500,});
         return true
     } catch (error) {
@@ -124,12 +124,12 @@ export const removeCartProduct = async (cartId)=>{
 export const addCartApi = async (userId, productId)=>{
      
     try { 
-        const data = await axios.post(`${Url}/cart/add`, {productId, userId}) 
+        const data = await axios.post(`${Url}/cart/add`, {productId, userId}, { headers: { Authorization: `Bearer ${localStorage.getItem("usertoken") || ""}` } }) 
         toast.success("added to Cart",  {autoClose: 1500,})
         return data
         
     } catch (error) { 
-        if(error.response.status === 401){
+        if(error.response?.status === 401){
         toast.info(`${error.response.data.message}` , {autoClose: 1500,});
         return error
         }
@@ -140,7 +140,7 @@ export const addCartApi = async (userId, productId)=>{
 }
 export const productQuantityCart = async(cartId, quantity)=>{
     try {
-        const data = await axios.put(`${Url}/cart/quantity/${cartId}`, {quantity}) 
+        const data = await axios.put(`${Url}/cart/quantity/${cartId}`, {quantity}, { headers: { Authorization: `Bearer ${localStorage.getItem("usertoken") || ""}` } }) 
         return data
     } catch (error) {
         return error;
