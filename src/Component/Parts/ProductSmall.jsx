@@ -24,7 +24,7 @@ const ProductSmall = (props) => {
 
     const wishlist = useSelector(store => store.wishlist.data)
     const wishlistLoading = useSelector(store => store.wishlist.isLoading)
-    const saved = wishlist.find(item => item.productId === productData._id)
+    const saved = auth && wishlist.find(item => item.productId === productData._id)
     const pending = useRef(false)
     const [busy, setBusy] = useState(false)
 
@@ -62,10 +62,11 @@ const ProductSmall = (props) => {
         }
     }
     const addWishlistFunc = async(productId)=>{
-        if (pending.current || wishlistLoading) return
+        if (pending.current) return
         const userdata = localStorage.getItem('userdata')
         const usertoken = localStorage.getItem('usertoken')
         if (!userdata || !usertoken) { handleShow(); return }
+        if (wishlistLoading) return
         pending.current = true
         setBusy(true)
         try {
@@ -158,10 +159,9 @@ const ProductSmall = (props) => {
                 </Slider>  
             </Link>
             <div className="saveicon">
-              {auth &&
-            <button className=' btn border-0 p-1 lh-1 text-muted wishicon d-block' type='button' disabled={busy || wishlistLoading} aria-pressed={Boolean(saved)} aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'} onClick={()=>addWishlistFunc(productData._id)} > 
+              <button className=' btn border-0 p-1 lh-1 text-muted wishicon d-block' type='button' disabled={busy || (auth && wishlistLoading)} aria-pressed={Boolean(saved)} aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'} onClick={()=>addWishlistFunc(productData._id)} > 
               <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill={saved ? '#e54865' : 'none'} stroke={saved ? '#e54865' : 'currentColor'} strokeWidth="1.8"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
-              </button>}
+              </button>
               {/* {auth? 
             <button className=' btn border-0 p-1 lh-1 text-muted carticon d-block' onClick={()=>addtocart(productData)}> 
               <img src={cartIcon} alt="image" />
