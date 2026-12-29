@@ -19,6 +19,7 @@ const ProductSmall = (props) => {
     const ratingAllData = useSelector(store=>store.rating.data)
     const {productData, newActive, saleActive=true} = props
     const [showModal, setShowModal] = useState(false)
+    const [loginReason, setLoginReason] = useState('cart')
     const [auth, setAuth]= useState(false)
     const [showSlider, setShowSlider] = useState(false)
 
@@ -65,7 +66,7 @@ const ProductSmall = (props) => {
         if (pending.current) return
         const userdata = localStorage.getItem('userdata')
         const usertoken = localStorage.getItem('usertoken')
-        if (!userdata || !usertoken) { handleShow(); return }
+        if (!userdata || !usertoken) { handleShow('wishlist'); return }
         if (wishlistLoading) return
         pending.current = true
         setBusy(true)
@@ -101,7 +102,8 @@ const ProductSmall = (props) => {
           toast.warning("Product Out Of Stock",  {autoClose: 1500,})
         }
     } 
-    const handleShow = () =>{ 
+    const handleShow = (reason = 'cart') =>{
+        setLoginReason(reason) 
         setShowModal(true)
       }; 
     const handleClose = () => setShowModal(false) 
@@ -214,25 +216,17 @@ const ProductSmall = (props) => {
       classNames="popup"
       unmountOnExit
     >
-      <Modal show={showModal} onHide={handleClose} animation={true}>
-        <Modal.Header closeButton>
-          <Modal.Title>Need to log in</Modal.Title>
-        </Modal.Header>
-        {/* <Modal.Body>
-          <div className="d-flex gap-3 align-items-top">
-            hello
+      <Modal show={showModal} onHide={handleClose} centered animation={true} aria-labelledby="toynique-login-title">
+        <Modal.Header closeButton className="border-0 pb-0" />
+        <Modal.Body className="text-center px-4 pt-0 pb-4">
+          <div className="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style={{width:64,height:64,background:'#f8efeb',color:'#542416'}}>
+            <i aria-hidden="true" className={loginReason === 'wishlist' ? 'fa-regular fa-heart fa-xl' : 'fa-solid fa-cart-shopping fa-xl'} />
           </div>
-          
-          
-        </Modal.Body> */}
-        <Modal.Footer>
-          <Button className="btn btn-blue btn-outline-blue  px-2 me-3 py-1 text-capitalize" >
-          <i className="fa-solid fa-left-long"></i> back to Products 
-          </Button> 
-          <Button className="btn btn-blue btn-outline-blue  px-2 me-3 py-1 text-capitalize" onClick={logInFunc} >
-            Go to Sign In <i className="fa-solid fa-right-long"></i>
-          </Button> 
-        </Modal.Footer>
+          <h2 id="toynique-login-title" className="fs-4 fw-semibold mb-2" style={{color:'#542416'}}>{loginReason === 'wishlist' ? 'Save a little happiness' : 'Ready to shop?'}</h2>
+          <p className="text-muted mb-4">{loginReason === 'wishlist' ? 'Sign in to save your favourite cuddly companions and find them whenever you return.' : 'Sign in to keep your shopping cart and continue your order.'}</p>
+          <button type="button" className="btn w-100 rounded-pill py-2 fw-semibold text-white" style={{background:'#542416'}} onClick={logInFunc}>Sign in / Create an account</button>
+          <button type="button" className="btn w-100 mt-2 text-muted" onClick={handleClose}>Continue shopping</button>
+        </Modal.Body>
       </Modal>
     </CSSTransition>
     </div>
