@@ -26,7 +26,7 @@ const UserAddressUpdateModel = ({ show, handleClose, showAddAddress  }) => {
     }
     const changeAddressFunc = async(addressValue)=>{ 
         setAddress(addressValue)  
-        const userResponce = await axios.post(`${Url}/user/updateAddress`, {userId: user._id, addressId:addressValue._id}) 
+        const userResponce = await axios.post(`${Url}/user/updateAddress`, {userId: user._id, addressId:addressValue._id}, { headers: { Authorization: `Bearer ${localStorage.getItem('usertoken') || ''}` } }) 
         const {status, data} = userResponce
         if(status && status == 200){ 
             let userStr = JSON.stringify(data);
