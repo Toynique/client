@@ -5,7 +5,7 @@ import {Url} from '../../url/url'
 
 export const wishlistdata =  createAsyncThunk('wishlistdata', async (id)=>{
   if(id){
-    const response = await axios.get(`${Url}/wishlist/${id}`).then(data => data.data)
+    const response = await axios.get(`${Url}/wishlist/${id}`, { headers: { Authorization: `Bearer ${localStorage.getItem("usertoken") || ""}` } }).then(data => data.data)
      return response 
   }
   else{
