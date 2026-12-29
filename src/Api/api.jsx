@@ -152,11 +152,13 @@ export const productQuantityCart = async(cartId, quantity)=>{
 export const addWishlistApi = async (userId, productId)=>{
     try {
         const data = await axios.post(`${Url}/wishlist/add`, {productId, userId}) 
-        toast.success("Added to Wishlist",  {autoClose: 1500,})
+        toast.dismiss("wishlist-status");
+        toast.success("Added to Wishlist", {autoClose: 1500, toastId: "wishlist-status"})
         return data
     } catch (error) { 
-        if(error.response.status === 401){
-        toast.info(`${error.response.data.message}` , {autoClose: 1500,});
+        if(error.response?.status === 401){
+        toast.dismiss("wishlist-status");
+        toast.info(`${error.response.data.message}`, {autoClose: 1500, toastId: "wishlist-status"});
         }
         return error;
     }
@@ -165,7 +167,8 @@ export const removeWishlist = async (wishlistId)=>{
      
         try {
             const data = await axios.delete(`${Url}/wishlist/remove/${wishlistId}`)
-            toast.info("Product Removed" , {autoClose: 1500,});  
+            toast.dismiss("wishlist-status");
+            toast.info("Removed from wishlist", {autoClose: 1500, toastId: "wishlist-status"});  
             return data 
         } catch (error) {
             console.log("error: ", error);
