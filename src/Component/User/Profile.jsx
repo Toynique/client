@@ -234,7 +234,7 @@ const Profile = () => {
       const { data } = await axios.post(`${Url}/user/updateAddress`, {
         addressId,
         userId,
-      });
+      }, { headers: { Authorization: `Bearer ${localStorage.getItem('usertoken') || ''}` } });
       localStorage.setItem("userdata", JSON.stringify(data));
     } catch (error) {
       console.log(error);
@@ -273,13 +273,15 @@ const Profile = () => {
         setPasswordErr('Your Password and Confirm Password are not matched')
         return
       }
-      const response = await axios.put(`${Url}/user/createPassword/${user._id}`, passwordFormValue)
+      const response = await axios.put(`${Url}/user/createPassword/${user._id}`, passwordFormValue, { headers: { Authorization: `Bearer ${localStorage.getItem('usertoken') || ''}` } })
       setCreatePasswordModel(false)
       if (response.status === 200) {
         let userdata = response.data
         dispatch(adduser(userdata))
         userdata = JSON.stringify(userdata);
-        localStorage.setItem("userdata", userdata);
+        localStorage.removeItem('usertoken');
+        localStorage.removeItem('userdata');
+        navigate('/login');
       }
     } catch (error) {
       console.log(error);
@@ -294,10 +296,13 @@ const Profile = () => {
         setPasswordErr('Your Password and Confirm Password are not matched')
         return
       }
-      const response = await axios.put(`${Url}/user/resetPassword/${user._id}`, passwordFormValue)
+      const response = await axios.put(`${Url}/user/resetPassword/${user._id}`, passwordFormValue, { headers: { Authorization: `Bearer ${localStorage.getItem('usertoken') || ''}` } })
       setResetPasswordModel(false)
       if (response.status === 200) {
-        toast.success("Password changed successfully", { autoClose: 1500, });
+        toast.success("Password changed successfully. Please sign in again.", { autoClose: 1500, });
+        localStorage.removeItem('usertoken');
+        localStorage.removeItem('userdata');
+        navigate('/login');
         setResetPasswordModel(false)
       }
 
