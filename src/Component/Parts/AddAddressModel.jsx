@@ -70,7 +70,9 @@ const AddAddressModel = ({ show, handleClose }) => {
     userData = await JSON.parse(userData) 
     try {
         if(userData){ 
-        const response = await axios.post(`${Url}/api/address`, {...inputValue, userId : userData._id }) 
+        const token = localStorage.getItem("usertoken");
+        if (!token) throw new Error("Please sign in again to continue.");
+        const response = await axios.post(`${Url}/api/address`, {...inputValue, userId : userData._id }, { headers: { Authorization: `Bearer ${token}` } }) 
         Swal.fire({
             position: "top-end",
             icon: "success",

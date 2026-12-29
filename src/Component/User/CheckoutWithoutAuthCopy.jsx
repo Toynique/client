@@ -9,6 +9,7 @@ import Footer from "../Footer/Footer";
 import { countries } from 'countries-list';
 import ReactCountryFlag from "react-country-flag";
 import axios from "axios";
+import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency';
 // import { Url } from "src/url/url";
 import { Url } from "../../url/url";
 
@@ -219,7 +220,7 @@ export default function CheckoutWithoutAuth() {
         } catch (error) {
             setSHowOTP(false)
             setLoadingVerify(false)
-            console.log(error);
+            console.error('Guest registration failed:', { status: error?.response?.status || error?.status || 'unknown' });
         }
     }
     const checkOTPFunc = async (e) => {
@@ -228,31 +229,26 @@ export default function CheckoutWithoutAuth() {
         setOTPSuccess(false)
         try {
             const response = await axios.post(`${Url}/user/verifyOTP` , { ...userValue, otp } )  
-            console.log("response checkotp", response);
-            console.log("response status", response.status);
             if (response.status === 200) {
-                console.log("otp success", response);
-                const responseString = JSON.stringify(response.data);
+                const responseString = JSON.stringify(response.data.responsedata);
                 localStorage.setItem("guestUser", responseString);
+                localStorage.setItem("userLoginData", JSON.stringify({ token: response.data.token, userData: response.data.responsedata }));
+                localStorage.setItem("usertoken", response.data.token);
+                localStorage.setItem("userdata", responseString);
                 toast.success("Mobile number verified", { autoClose: 1500, })
                 setGuestAddress({ ...guestAddress, receiver: userValue?.name, country: userValue?.country, primaryNumber: userValue?.phone })
                 setOTPSuccess(true)
                 setSHowOTP(false)
-                setUser(response.data)
+                setUser(response.data.responsedata)
             }
             else if (response.status === 204) {
-                console.log("otp not match");
                 setOTPError('Wrong OTP ')
-            }
-            else {
-                console.log("otp other error");
             }
             setOTP('')
         } catch (error) {
             setOTPError('')
             setOTP('')
-            console.log(error);
-            console.log("error status", error.status);
+            console.error('Guest OTP verification failed:', { status: error?.response?.status || error?.status || 'unknown' });
         }
 
     }
@@ -261,7 +257,7 @@ export default function CheckoutWithoutAuth() {
         const product = await cartAllData.map((productValue) => {
             return {
                 productId: productValue._id,
-                productQuantity: productValue.quantity,
+                productQuantity: Number(productValue.quantity),
                 price: Math.ceil(productValue.salePrice - ((productValue.salePrice * productValue.discount) / 100)),
                 productName: productValue.productName
             }
@@ -269,15 +265,23 @@ export default function CheckoutWithoutAuth() {
         const checkoutProductList = { product, totalproductPrice: mrp - discount, totalDiscount: discount, offerDiscount: offer, diliveryCharge: diliveryCharge, currency: 'INR', paymentType }
         try {
             if (user && paymentType == 'cod') {
-                await axios.post(`${Url}/api/address`, { ...guestAddress, userId: user._id })
+                const token = localStorage.getItem("usertoken");
+                if (!token) throw new Error("Please verify your mobile number again before placing the order.");
+                const authConfig = { headers: { Authorization: `Bearer ${token}` } };
+                await axios.post(`${Url}/api/address`, { ...guestAddress, userId: user._id }, authConfig)
                 const addressString = JSON.stringify(guestAddress);
                 localStorage.setItem("guestUserAddress", addressString);
-                const responseOrder = await axios.post(`${Url}/api/order/checkoutcod`, { ...checkoutProductList, userId: user._id, address: { ...guestAddress, userId: user._id } })
-                if (responseOrder?.status == 200) {
+                const checkoutPayload = { ...checkoutProductList, userId: user._id, address: { ...guestAddress, userId: user._id } };
+                const idempotencyKey = getCheckoutIdempotencyKey(checkoutPayload, 'guest-cod');
+                const responseOrder = await axios.post(`${Url}/api/order/checkoutcod`, checkoutPayload, {
+                    ...authConfig,
+                    headers: { ...authConfig.headers, 'Idempotency-Key': idempotencyKey }
+                });
+                if ([200, 201].includes(responseOrder?.status) && responseOrder.data?.orderID && responseOrder.data?.token) {
+                    clearCheckoutIdempotencyKey(idempotencyKey, 'guest-cod');
                     toast.success("Order placed successfully", { autoClose: 1500, })
-                    console.log("data token received", responseOrder);
                     const userStr = JSON.stringify(user);
-                    localStorage.setItem("usertoken", responseOrder?.data.token);
+                    localStorage.setItem("usertoken", responseOrder.data.token);
                     localStorage.setItem("userdata", userStr);
                     localStorage.removeItem('cartProducts')
                     localStorage.removeItem('guestUser')
@@ -292,7 +296,8 @@ export default function CheckoutWithoutAuth() {
                 console.log("paymentType online", paymentType);
             }
         } catch (error) {
-            toast.error("error", { autoClose: 1500, })
+            toast.error(error?.response?.data?.message || error?.message || "Unable to place your COD order. Please try again.", { autoClose: 2500 });
+            console.error('Guest COD checkout failed:', { status: error?.response?.status || error?.status || 'unknown' });
         }
     }
 
@@ -610,4 +615,5 @@ export default function CheckoutWithoutAuth() {
         </>
     );
 }
+
 

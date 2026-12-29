@@ -1,20 +1,23 @@
+import { recoverSession } from './utils/checkoutSession';
 
-import './App.css' 
+import './App.css'
+import axios from 'axios'
+import { Url } from './url/url' 
 import { BrowserRouter, Routes, Route } from "react-router-dom"; 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
-import { useEffect } from 'react';
+import { lazy, Suspense, useEffect } from 'react';
 import {useDispatch} from 'react-redux' 
 
 
 // All pages 
-import Index from './Component/User/Index'; 
-import SignUp from './Component/User/SignUp';
-import LogIn from './Component/User/LogIn';
-import Cart from './Component/User/Cart';
-import Forgot from './Component/User/Forgot'; 
-import Profile from './Component/User/Profile';
-import WishList from './Component/User/WishList'; 
+const Index = lazy(() => import('./Component/User/Index')); 
+const SignUp = lazy(() => import('./Component/User/SignUp'));
+const LogIn = lazy(() => import('./Component/User/LogIn'));
+const Cart = lazy(() => import('./Component/User/Cart'));
+const Forgot = lazy(() => import('./Component/User/Forgot')); 
+const Profile = lazy(() => import('./Component/User/Profile'));
+const WishList = lazy(() => import('./Component/User/WishList')); 
 
 import {categorydata} from './redux/slice/category'
 import {subcategorydata} from './redux/slice/subcategory'
@@ -23,33 +26,51 @@ import {cartdata} from './redux/slice/cart'
 import {wishlistdata} from './redux/slice/wishlist'
 
 
-import VerifyAccountGmail from './Component/User/VerifyAccountGmail';
-import VerifactionCheck from './Component/User/VerifactionCheck';
-import PrivateComponenet from './Component/User/PrivateComponenet';
-import PrivacyPolicy from './Component/User/PrivacyPolicy';
-import Term from './Component/User/Term';
-import Refund from './Component/User/Refund';
+const VerifyAccountGmail = lazy(() => import('./Component/User/VerifyAccountGmail'));
+const VerifactionCheck = lazy(() => import('./Component/User/VerifactionCheck'));
+const PrivateComponenet = lazy(() => import('./Component/User/PrivateComponenet'));
+const PrivacyPolicy = lazy(() => import('./Component/User/PrivacyPolicy'));
+const Term = lazy(() => import('./Component/User/Term'));
+const Refund = lazy(() => import('./Component/User/Refund'));
 import { adduser } from './redux/slice/user'; 
 import ScrollToTop from './scrollToTop';
-import Blog from './Component/User/Blog';
+const Blog = lazy(() => import('./Component/User/Blog'));
 import { blogdata } from './redux/slice/blog';
-import BlogView from './Component/User/BlogView';
-import ShipingPolicy from './Component/User/ShippingPolicy';
+const BlogView = lazy(() => import('./Component/User/BlogView'));
+const ShipingPolicy = lazy(() => import('./Component/User/ShippingPolicy'));
 import { addressdata } from './redux/slice/address';
 import { characterdata } from './redux/slice/character';
 import { subcharacterdata } from './redux/slice/subcharacter';
-import ProductView from './Component/User/ProductView';
-import ProductsPage from './Component/User/ProductsPage';
-import ProductsCategory from './Component/User/ProductsCategory';
-import ProductsCharacter from './Component/User/ProductsCharacter';
+const ProductView = lazy(() => import('./Component/User/ProductView'));
+const ProductsPage = lazy(() => import('./Component/User/ProductsPage'));
+const ProductsCategory = lazy(() => import('./Component/User/ProductsCategory'));
+const ProductsCharacter = lazy(() => import('./Component/User/ProductsCharacter'));
 import { ratingdata } from './redux/slice/rating';
-import CartWithoutAuth from './Component/User/CartWithoutAuth';
-import CheckoutWithoutAuth from './Component/User/CheckoutWithoutAuth';
+const CartWithoutAuth = lazy(() => import('./Component/User/CartWithoutAuth'));
+const CheckoutWithoutAuth = lazy(() => import('./Component/User/CheckoutWithoutAuth'));
 import { bannerdata } from './redux/slice/banner';
-import ConfirmOrder from './Component/User/ConfirmOrder';
-import PaymentFailed from './Component/User/PaymentFailed';
-import Quickbuy from './Component/User/Quickbuy';
+const ConfirmOrder = lazy(() => import('./Component/User/ConfirmOrder'));
+const PaymentFailed = lazy(() => import('./Component/User/PaymentFailed'));
+const Quickbuy = lazy(() => import('./Component/User/Quickbuy'));
 import UpdateUser from './Component/Utils/UpdateUser';
+
+// Attach the signed-in customer's token only to requests sent to the Toynique API.
+axios.interceptors.request.use((config) => {
+  const token = localStorage.getItem('usertoken');
+  const requestUrl = new URL(config.url || '', window.location.origin);
+  const apiOrigin = new URL(Url).origin;
+  if (token && requestUrl.origin === apiOrigin) {
+    config.headers = config.headers || {};
+    config.headers.Authorization = `Bearer ${token}`;
+  }
+  return config;
+});
+
+axios.interceptors.response.use(response => response, error => {
+  const next = recoverSession(error, Url, window.location, localStorage);
+  if (next) window.location.replace(next);
+  return Promise.reject(error);
+});
 
 function App() {
   const dispatch = useDispatch()
@@ -87,6 +108,7 @@ function App() {
     <>
       <BrowserRouter>
       <ScrollToTop/> 
+      <Suspense fallback={<div className="min-vh-100 d-flex align-items-center justify-content-center" role="status">Loading Toynique…</div>}>
       <Routes>
       <Route path="/" element={<PrivateComponenet/>} >
         <Route index element={<Index/>} /> 
@@ -115,12 +137,14 @@ function App() {
       <Route path="/forgot-password" element={<Forgot/>} />
       <Route path="/user-verify/:id" element={<VerifyAccountGmail/>} />
       <Route path="/user-verification-check/:id" element={<VerifactionCheck/>} /> 
-      </Routes>  
+      </Routes>
+      </Suspense>
       </BrowserRouter>
     </>
   )
 }
 
 export default App
+
 
 

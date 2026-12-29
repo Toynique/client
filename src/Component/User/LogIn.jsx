@@ -1,3 +1,4 @@
+import { checkoutPath } from '../../utils/checkoutSession';
 import React, { useEffect, useState } from 'react';
 import Button from '@mui/material/Button';
 import CssBaseline from '@mui/material/CssBaseline';
@@ -39,7 +40,9 @@ export default function LogIn() {
   const [userMsg, setUserMsg] = useState("")
   // const [emailOTP, setEmailOTP] = useState('')
 
-  const auth = localStorage.getItem('usertoken')
+  const query = new URLSearchParams(window.location.search);
+  const returnTo = checkoutPath(query.get('returnTo'));
+  const expired = query.get('expired') === '1';
 
   const loginSuccess = async (resp) => { 
     const token = resp.data.token
@@ -49,7 +52,8 @@ export default function LogIn() {
     localStorage.setItem("usertoken", token);
     localStorage.setItem("userdata", userdata);
     const locationHistory = localStorage.getItem("locationHistory")
-    navigate(`${locationHistory ? locationHistory : '/'}`)
+    const previous = /^\/(?![\/\\])/.test(locationHistory || '') ? locationHistory : '/';
+    navigate(returnTo || previous, { replace: true });
     dispatch(cartdata(userId))
     dispatch(wishlistdata(userId))
     dispatch(addressdata(userId))
@@ -138,6 +142,7 @@ export default function LogIn() {
         setIsLoading(false)
       }
     } catch (error) {
+      setErrMsg(error?.response?.data?.message || "Unable to sign in. Please try again.")
       setIsLoading(false)
     }
     finally {
@@ -148,10 +153,18 @@ export default function LogIn() {
 
 
   useEffect(() => {
-    if (auth) {
-      navigate('/')
-    }
-  })
+    const token = localStorage.getItem('usertoken');
+    if (!token) return;
+    let active = true;
+    axios.get(`${Url}/user/profile`, { headers: { Authorization: `Bearer ${token}` } })
+      .then(({ data }) => {
+        if (active && data?._id && localStorage.getItem('usertoken') === token) {
+          localStorage.setItem('userdata', JSON.stringify(data));
+          window.location.replace(returnTo || '/');
+        }
+      }).catch(() => {});
+    return () => { active = false; };
+  }, [returnTo])
 
   return (
 
@@ -189,7 +202,10 @@ export default function LogIn() {
                       Sign in
                     </Typography>
 
-                    <Box component="form" onSubmit={event => handleSubmit(event)} noValidate sx={{ mt: 1 }}>
+                    {returnTo && <p role="status" className="mt-2 text-center">
+                      {expired ? 'Your session expired. ' : ''}Sign in to return to {returnTo.startsWith('/order-confirmed/') ? 'your order' : 'checkout'}.
+                    </p>}
+                    <Box component="form"  onSubmit={event => handleSubmit(event)} noValidate sx={{ mt: 1 }}>
                       {/* <Box component="form" noValidate sx={{ mt: 1 }}> */}
                       <small className='fs-12 text-muted mb-1'>{userMsg}</small>
                       <small className='fs-12 text-danger'>{errMsg}</small>
