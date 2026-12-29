@@ -58,7 +58,7 @@ export default function Forgot() {
             <LockOutlinedIcon />
           </Avatar> */}
           <Typography component="p" variant="p">
-            Forget your password ? 
+            Forgot your password? 
           </Typography>
           {/* <h4 className='text-center'> Forget YOur Password ?</h4> */}
           <Box component="form" onSubmit={handleSubmit} noValidate sx={{ mt: 1 }}>
@@ -69,6 +69,7 @@ export default function Forgot() {
               id="email"
               label="Email Address"
               name="email"
+              type="email"
               autoComplete="email"
               autoFocus
             />
