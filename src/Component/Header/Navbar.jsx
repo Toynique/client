@@ -36,6 +36,14 @@ const Navbar = () => {
   const subcategoryalldata = useSelector(store => store.subcategory.data)
   const [active, setActive] = useState(false)
   const [isLogin, setIsLogin] = useState(false)
+  let firstName = ''
+  if (isLogin && localStorage.getItem('usertoken')) {
+    try {
+      const profile = JSON.parse(localStorage.getItem('userdata') || 'null')
+      if (typeof profile?.name === 'string') firstName = profile.name.trim().split(/\s+/)[0]
+    } catch { /* Keep the account label when cached profile is invalid. */ }
+  }
+  const accountLabel = firstName ? `Welcome, ${firstName}` : 'My account'
   const [activeClass, setActiveClass] = useState(" ")
   const [navDropValue, setNavDropValue] = useState('')
   const [searchData, setSearchData] = useState([])
@@ -309,7 +317,7 @@ const Navbar = () => {
                 <div className='position-relative nav-user-wrap justify-content-center'>
                   <div className="navUserIconWrappe nav-use bg-white d-flex align-items-center gap-1 fs-16 mb-0">
                     <img src={userIcon} alt="" className='img-fluid' />
-                    <span className='d-sm-block d-none'> User </span>
+                    <span className='d-sm-block d-none text-nowrap' title={accountLabel}>{accountLabel}</span>
                   </div>
                   <div className='position-absolute  pt-3 end-0 nav-user-drop-wrap '>
                     <div className="nav-user-drop-box list-group">
