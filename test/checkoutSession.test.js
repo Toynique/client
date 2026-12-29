@@ -31,3 +31,27 @@ test('protect return destinations and avoid looping on login',()=>{
   assert.equal(attempt('/user/profile','/login').next,undefined);
   assert.equal(attempt('/api/address','/checkout').next,'/checkout?expired=1');
 });
+
+test('a cached guest with no token must verify and cannot load addresses', async () => {
+  const { restoreGuestSession } = await import('../src/utils/checkoutSession.js');
+  const storage = { getItem: key => key === 'guestUser' ? '{"_id":"stale"}' : null };
+  assert.equal(await restoreGuestSession(storage, () => assert.fail()), null);
+});
+test('only the current server profile opens guest checkout', async () => {
+  const { restoreGuestSession } = await import('../src/utils/checkoutSession.js');
+  let token = 'current';
+  const storage = { getItem: () => token };
+  assert.deepEqual(await restoreGuestSession(storage, async () => ({_id:'real'})),
+    {token, profile:{_id:'real'}});
+  assert.equal(await restoreGuestSession(storage, async () => null), null);
+  assert.equal(await restoreGuestSession(storage, async () => {
+    token = null;
+    return {_id:'real'};
+  }), null);
+});
+test('expiry on guest checkout keeps only a valid product selection', async () => {
+  const { guestReturn } = await import('../src/utils/checkoutSession.js');
+  const id = product.split('/').pop();
+  assert.equal(guestReturn('?productId='+id+'&next=anything'), '/checkout?expired=1&productId='+id);
+  assert.equal(guestReturn('?productId=bad'), '/checkout?expired=1');
+});
