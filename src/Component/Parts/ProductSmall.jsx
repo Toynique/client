@@ -1,15 +1,14 @@
-import React, { useEffect, useState } from 'react'
+import React, { useEffect, useState, useRef } from 'react'
 import { useDispatch, useSelector } from 'react-redux'
 import Rating from '@mui/material/Rating';
 import { Modal, Button } from 'react-bootstrap'; 
 import { CSSTransition } from 'react-transition-group'; 
 import { Link, useNavigate } from 'react-router-dom'  
-import { addCartApi, addWishlistApi } from '../../Api/api'
+import { addCartApi, addWishlistApi, removeWishlist } from '../../Api/api'
 import { wishlistdata } from '../../redux/slice/wishlist';
 import { cartdata } from '../../redux/slice/cart';
 import UserAddressUpdateModel from './UserAddressUpdateModel';
 import cartIcon from '/assets/icon/cart_icon.svg'
-import wishlistIcon from '/assets/icon/wishlist_icon.svg'
 import { toast } from 'react-toastify';
 import Slider from 'react-slick';
 
@@ -22,6 +21,12 @@ const ProductSmall = (props) => {
     const [showModal, setShowModal] = useState(false)
     const [auth, setAuth]= useState(false)
     const [showSlider, setShowSlider] = useState(false)
+
+    const wishlist = useSelector(store => store.wishlist.data)
+    const wishlistLoading = useSelector(store => store.wishlist.isLoading)
+    const saved = wishlist.find(item => item.productId === productData._id)
+    const pending = useRef(false)
+    const [busy, setBusy] = useState(false)
 
     var settings = {
       autoplay: true,
@@ -56,18 +61,23 @@ const ProductSmall = (props) => {
           setAuth(false)
         }
     }
-    const addWishlistFunc = async(productId)=>{ 
-        const userdata = localStorage.getItem('userdata')  
-        const usertoken = localStorage.getItem('usertoken')  
-        if(userdata && usertoken){ 
-            const userdataobj = JSON.parse(userdata) 
-            const userId = userdataobj._id   
-            await addWishlistApi(userId, productId).then(()=>{ 
-                dispatch(wishlistdata(userId))
-            })
-        }
-        else{
-            handleShow()
+    const addWishlistFunc = async(productId)=>{
+        if (pending.current || wishlistLoading) return
+        const userdata = localStorage.getItem('userdata')
+        const usertoken = localStorage.getItem('usertoken')
+        if (!userdata || !usertoken) { handleShow(); return }
+        pending.current = true
+        setBusy(true)
+        try {
+            const userId = JSON.parse(userdata)._id
+            const result = saved ? await removeWishlist(saved._id) : await addWishlistApi(userId, productId)
+            await dispatch(wishlistdata(userId)).unwrap()
+            if (!result || result instanceof Error) toast.error("Could not update wishlist", {toastId: "wishlist-error", autoClose: 1500})
+        } catch {
+            toast.error("Could not update wishlist", {toastId: "wishlist-error", autoClose: 1500})
+        } finally {
+            pending.current = false
+            setBusy(false)
         }
     }
     const addtocart = async(product)=>{ 
@@ -149,8 +159,8 @@ const ProductSmall = (props) => {
             </Link>
             <div className="saveicon">
               {auth &&
-            <button className=' btn border-0 p-1 lh-1 text-muted wishicon d-block' onClick={()=>addWishlistFunc(productData._id)} > 
-              <img src={wishlistIcon} alt="image" />
+            <button className=' btn border-0 p-1 lh-1 text-muted wishicon d-block' type='button' disabled={busy || wishlistLoading} aria-pressed={Boolean(saved)} aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'} onClick={()=>addWishlistFunc(productData._id)} > 
+              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill={saved ? '#e54865' : 'none'} stroke={saved ? '#e54865' : 'currentColor'} strokeWidth="1.8"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
               </button>}
               {/* {auth? 
             <button className=' btn border-0 p-1 lh-1 text-muted carticon d-block' onClick={()=>addtocart(productData)}> 

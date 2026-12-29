@@ -4,7 +4,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import Rating from '@mui/material/Rating';
 import { useDispatch, useSelector } from 'react-redux';
 import { Url } from '../../url/url';
-import { addCartApi, addWishlistApi } from '../../Api/api';
+import { addCartApi, addWishlistApi, removeWishlist } from '../../Api/api';
 import { cartdata } from '../../redux/slice/cart';
 import { wishlistdata } from '../../redux/slice/wishlist';
 import { toast } from 'react-toastify';
@@ -14,6 +14,11 @@ const SimilarProduct = (props) => {
   
   const dispatch = useDispatch()
   const navigate = useNavigate()
+  const wishlist = useSelector(store => store.wishlist.data)
+  const loading = useSelector(store => store.wishlist.isLoading)
+  const pending = React.useRef(false)
+  const [busy, setBusy] = React.useState(false)
+  const saved = id => wishlist.find(item => item.productId === id)
     let arr = [1, 2, 3, 4,5 ,6, 7, 8]
     const ProductAllData = useSelector(store => store.product.data)
     var settings = {
@@ -48,16 +53,28 @@ const SimilarProduct = (props) => {
       }; 
 
 
-      const addWishlistFunc = async(productId)=>{ 
-        const userdata = localStorage.getItem('userdata') 
-        if(userdata){
-            const userdataobj = JSON.parse(userdata) 
-            const userId = userdataobj._id   
-            await addWishlistApi(userId, productId).then(()=>{ 
-                dispatch(wishlistdata(userId))
-            })
-        }  
-    }
+      const addWishlistFunc = async(productId)=>{
+        if (pending.current || loading) return
+        const userdata = localStorage.getItem('userdata')
+        if (!userdata || !localStorage.getItem('usertoken')) {
+          navigate('/login')
+          return
+        }
+        pending.current = true
+        setBusy(true)
+        try {
+          const userId = JSON.parse(userdata)._id
+          const item = saved(productId)
+          const result = item ? await removeWishlist(item._id) : await addWishlistApi(userId, productId)
+          await dispatch(wishlistdata(userId)).unwrap()
+          if (!result || result instanceof Error) toast.error("Could not update wishlist", {toastId: "wishlist-error", autoClose: 1500})
+        } catch {
+          toast.error("Could not update wishlist", {toastId: "wishlist-error", autoClose: 1500})
+        } finally {
+          pending.current = false
+          setBusy(false)
+        }
+      }
     const addtocart = async(product)=>{
         if(product.totalProduct > 0){
         const userdata = localStorage.getItem('userdata') 
@@ -86,7 +103,7 @@ const SimilarProduct = (props) => {
                     <Link className='text-center d-block no-outline product-img-box' to={`/${cv.category}/${cv._id}/${cv.slug}`}> 
                         <img src={`${Url}/${cv.thumbnailImage}`} alt={cv.altTag || "image"} className='rounded-3 categorty-img m-auto no-outline'/>
                         <div className="saveicon">
-                        <button className='me-2 no-outline btn m-0 p-0 border-0 text-muted wishicon d-block mb-1' onClick={()=>addWishlistFunc(cv._id)}><i className="fa-regular fa-heart  fs-20 fs-sm-15"></i></button>
+                        <button className='me-2 no-outline btn m-0 p-0 border-0 text-muted wishicon d-block mb-1' type="button" disabled={busy || loading} aria-pressed={Boolean(saved(cv._id))} aria-label={saved(cv._id) ? "Remove from wishlist" : "Add to wishlist"} onClick={event=>{event.preventDefault();event.stopPropagation();addWishlistFunc(cv._id)}}><i aria-hidden="true" style={{color: saved(cv._id) ? '#e54865' : undefined}} className={` ${saved(cv._id) ? 'fa-solid' : 'fa-regular'} fa-heart fs-20 fs-sm-15`}></i></button>
                         <button className='me-2 btn no-outline border-0 text-muted p-0 m-0 carticon d-block' onClick={()=>addtocart(cv)}><i className="fa-solid fa-cart-shopping fs-sm-15 fs-20"></i></button>
                         </div>
                     </Link>
