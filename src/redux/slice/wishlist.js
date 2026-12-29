@@ -22,6 +22,7 @@ const WishlistSlice = createSlice({
     extraReducers: (builder)=>{
         builder.addCase(wishlistdata.pending, (state,action)=>{
           state.isLoading = true;
+          state.isError = false;
         })
     
       builder.addCase(wishlistdata.fulfilled, (state,action)=>{
@@ -29,7 +30,8 @@ const WishlistSlice = createSlice({
         state.data = action.payload; 
       });
       builder.addCase(wishlistdata.rejected, (state,action)=>{ 
-        state.isError=true;
+        state.isLoading = false;
+        state.isError = true;
       })
     }
 })
