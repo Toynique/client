@@ -1,3 +1,4 @@
+import { passwordRule, passwordError } from '../../utils/customerPassword';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
@@ -7,7 +8,6 @@ import logoImg from '/assets/img/logo-dark.png';
 import './Forgot.css';
 
 const recoveryUrl = Url.replace(/\/$/, '') + '/user/password-recovery';
-const passwordValid = value => Array.from(value).length >= 12 && new TextEncoder().encode(value).length <= 72;
 const errorMessage = (error, action) => {
   const status = error?.response?.status;
   if (status === 429) return 'Too many attempts. Please wait before trying again.';
@@ -70,7 +70,8 @@ export default function Forgot() {
     if (busy) return;
     setError('');
     if (!/^\d{6}$/.test(code)) return setError('Enter the six-digit code from your email.');
-    if (!passwordValid(password)) return setError('Use at least 12 characters and no more than 72 UTF-8 bytes.');
+    const issue = passwordError(password);
+    if (issue) return setError(issue);
     if (password !== confirm) return setError('Your passwords do not match.');
     setBusy(true);
     try {
@@ -124,7 +125,7 @@ export default function Forgot() {
               <input id="recovery-code" className="tn-recovery__code" type="text" inputMode="numeric" autoComplete="one-time-code" autoFocus pattern="[0-9]{6}" maxLength={6} required value={code} disabled={busy} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" />
               <label htmlFor="recovery-new">New password</label>
               <input id="recovery-new" type={visible ? 'text' : 'password'} autoComplete="new-password" required value={password} disabled={busy} onChange={event => setPassword(event.target.value)} aria-describedby="recovery-password-rule" />
-              <p id="recovery-password-rule" className="tn-recovery__hint">At least 12 characters (maximum 72 UTF-8 bytes).</p>
+              <p id="recovery-password-rule" className="tn-recovery__hint">{passwordRule}</p>
               <label htmlFor="recovery-confirm">Confirm new password</label>
               <input id="recovery-confirm" type={visible ? 'text' : 'password'} autoComplete="new-password" required value={confirm} disabled={busy} onChange={event => setConfirm(event.target.value)} />
               <label className="tn-recovery__show"><input type="checkbox" checked={visible} disabled={busy} onChange={event => setVisible(event.target.checked)} /> Show passwords</label>
