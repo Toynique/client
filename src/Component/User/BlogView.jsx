@@ -1,6 +1,7 @@
 import React, { useEffect, useState } from 'react'
 import { MDBBreadcrumb, MDBBreadcrumbItem } from 'mdb-react-ui-kit';
-import { Link, useParams } from 'react-router-dom' 
+import { Link, Navigate, useParams } from 'react-router-dom' 
+import { isNewPost } from '../Journal/useStories'
 import Footer from '../Footer/Footer';
 import Navbar from '../Header/Navbar';
 import {   useSelector } from 'react-redux';
@@ -24,6 +25,8 @@ const BlogView = () => {
         getBlogFunc()
     })
  
+  if (blogData && !isNewPost(blogData)) return <Navigate to="/blog" replace />
+
   return (
     <>
     <Navbar/> 
@@ -66,9 +69,9 @@ const BlogView = () => {
                 </div>
                 <div className="col-lg-3 col-md-4 col-12 mb-3">
                     <div>
-                        <h5 className='mb-4 bg-dark text-white text-uppercase px-2 py-1'>recent blogs</h5>
+                        <h5 className='mb-3'>More from Toynique</h5>
                         <div>
-                            {blogAllData && blogAllData.slice(0,20).map((blogValue)=>{
+                            {blogAllData && blogAllData.filter(isNewPost).slice(0,6).map((blogValue)=>{
                                 return(
                                     <div className='py-3 d-flex border-bottom-not-last align-items-center gap-3' key={blogValue._id}>
                                         <div className='recent-blog-img-box m-auto'>

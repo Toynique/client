@@ -4,7 +4,7 @@ import React, { useEffect, useState } from "react";
 import "../../Css/Profile.css";
 import Navbar from "../Header/Navbar";
 import Footer from "../Footer/Footer";
-import { useNavigate } from "react-router-dom";
+import { Link, useNavigate } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { cartdata } from "../../redux/slice/cart";
 import { wishlistdata } from "../../redux/slice/wishlist";
@@ -419,180 +419,94 @@ const Profile = () => {
       <ToastContainer />
       <UserAddressUpdateModel show={showUpdateAddressModel} handleClose={handleCloseUpdateAddressModel} />
       <AddAddressModel show={showAddressModel} handleClose={handleCloseAddressModel} />
-      <section className="py-5">
-        <div className="container">
-          <div className="row">
-            <div className="col-xl-3 col-lg-4 col-md-5 col-12">
-              <div className="profile-left border border-2">
-                <div className="p-3">
-                  <h3 className="mb-3">Contact info</h3>
-                  <div className="text-end mb-3">
-                    {/* {user && user.password ?
-                      <button className="btn btn-primary btn-sm" onClick={() => setResetPasswordModel(true)}>Change Password</button> :
-                      <button className="btn btn-primary btn-sm" onClick={() => setCreatePasswordModel(true)}>Create Your Password</button>
-                    } */}
-                    <button className="btn btn-primary btn-sm" onClick={() => setResetPasswordModel(true)}>Change Password</button>
-                  </div>
-                  <div className="table-response">
-                    <table className="table ">
-                      <tbody>
-                        <tr >
-                          <td className="d-flex align-items-center gap-2 border-0"><i className="fa-solid fa-user cl-blue fa-lg"></i> :- </td>
-                          <td className="border-0 text-break text-capitalize  fs-14">{user && user.name}</td>
-                        </tr>
-                        <tr >
-                          <td className="d-flex align-items-center gap-2 border-0"><i className="fa-solid fa-envelope cl-blue fa-lg"></i> :- </td>
-                          <td className="border-0 text-break fs-14">{user && user.email}</td>
-                        </tr>
-                        <tr >
-                          <td className="d-flex align-items-center gap-2 border-0"><i className="fa-solid fa-phone cl-blue fa-lg"></i> :- </td>
-                          <td className="border-0 fs-14">{user && user.phone}</td>
-                        </tr>
-                        <tr>
-                          <td className="d-flex align-items-center gap-2 border-0"><i className="fa-solid fa-location-dot cl-blue fa-lg"></i> :- </td>
-                          <td className="border-0 fs-14">
-                            {findAddress()}
-                            <div className="text-end">
-                              <small className="cl-blue me-3 pointer" onClick={handleShowUpdateAddressModel}>change </small>
-                              <small className="cl-blue pointer" onClick={handleShowAddressModel}>add new </small>
-                            </div>
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-
-                  <div>
-                    <p className="fw-bold">Previous Address </p>
-                    {userId &&
-                      addressList.map((addressValue) => {
-                        return (
-                          <div className="border-bottom border-bottom-not-last py-2 fs-14 border-1" key={addressValue._id}>
-                            <p className="mb-1">{addressValue.address}, {addressValue.city}, {addressValue.state}, {addressValue.pincode}</p>
-                            <p className="fs-14 mb-1">{addressValue.primaryNumber} , {addressValue.secondaryNumber}</p>
-                            <div>
-                              {/* <button className="btn py-0 px-1 me-3  btn-sm btn-blue btn-outline-blue fs-12">Edit</button> */}
-                              <button className="btn py-0 px-1  btn-sm btn-dange btn-outline-danger  fs-12" onClick={() => removeAddressFunc(addressValue._id)}>Remove</button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                  </div>
+      <main className="tn-account">
+        <header className="tn-account-head">
+          <h1>Hello, {user?.name ? user.name.trim().split(/\s+/)[0] : 'there'}</h1>
+          <p>Your orders, addresses and password, all in one place.</p>
+        </header>
+        <div className="tn-account-grid">
+          <aside className="tn-panel">
+            <h2>Your details</h2>
+            <p className="tn-detail"><b>{user?.name}</b><span>{user?.email}</span><span>{user?.phone}</span></p>
+            <button type="button" className="tn-link" onClick={() => setResetPasswordModel(true)}>Change password</button>
+            <h3>Delivery address</h3>
+            <p className="tn-detail">{findAddress() || <span>No address saved yet.</span>}</p>
+            <div className="tn-row">
+              <button type="button" className="tn-link" onClick={handleShowUpdateAddressModel}>Change</button>
+              <button type="button" className="tn-link" onClick={handleShowAddressModel}>Add new</button>
+            </div>
+            {userId && addressList.length > 0 && <details className="tn-saved">
+              <summary>Saved addresses ({addressList.length})</summary>
+              {addressList.map((addressValue) => (
+                <div className="tn-saved-item" key={addressValue._id}>
+                  <p>{addressValue.address}, {addressValue.city}, {addressValue.state}, {addressValue.pincode}</p>
+                  <p>{[addressValue.primaryNumber, addressValue.secondaryNumber].filter(Boolean).join(', ')}</p>
+                  <button type="button" className="tn-link tn-danger" onClick={() => removeAddressFunc(addressValue._id)}>Remove</button>
                 </div>
-              </div>
-            </div>
-            <div className="col-xl-9 col-lg-8 col-md-7 col-12 ">
-              <div className="profile-right border shadow rounded p-3 min-h-100">
-                {orderList.length > 0 ?
-                  <div>
-                    <h3>Your Orders</h3>
-                    {orderList.map((orderValue) => {
-                      const isShipped = orderValue.orderStatus.some(status => status.status === 'dispatched' || status.status === 'cancelled');
-                      return (
-                        <div className="p-3 mb-3 border rounded shadow-sm" key={orderValue._id}>
+              ))}
+            </details>}
+          </aside>
 
-                          <div className="d-flex align-items-center justify-content-between gap-3 border-bottom pb-3">
-                            <div>
-                              <p className="mb-1">Order Id :- {orderValue._id}</p>
-                              <p className="mb-1">Order Date :- {formatDate(orderValue.createdAt)}</p>
-                              <p className="mb-1 text-capitalize">Order :- {orderValue.currentOrderStatus}</p>
-                              {!isShipped ?
-                                <button className="text-capitalize btn btn-sm btn-outline-primary" onClick={() => openCancelModule(orderValue._id)}>order cancel</button> : null}
-                            </div>
-                            <div>
-                              <div className="text-end mb-2">
-
-                                <button className="btn btn-primary me-3 btn-sm" onClick={() => ratingProduct(orderValue?.product)} >Give us Rating</button>
-                                {/* <button className="btn btn-primary  btn-sm" onClick={() => downloadInvoice(orderValue._id)} >Download Invoice {loading ? "..." : null}</button> */}
-                              </div>
-                              {/* {orderValue?.paymentType == 'cod' ?
-                                <p className="mb-1">Payment Status :- Cash on Delivery</p>
-                                : <p className="mb-1">Payment Status :- <span > {orderValue.paymentStatus} </span></p>} */}
-                            </div>
-                          </div>
-                          <div className="row py-3 border-bottom">
-                            <div className="col-lg-4 -col-md-4 col-sm-6 col-12 mb-md-0 mb-3">
-                              <span className="text-muted fw-light fs-14">
-                                Contact
-                              </span>
-                              <p className="mb-1 text-capitalize">
-                                {orderValue?.address?.receiver}
-                              </p>
-                              <p className="mb-1">
-                                {orderValue?.address?.country.code} {orderValue?.address?.primaryNumber}
-                              </p>
-                              {orderValue?.address?.secondaryNumber &&
-                                <p className="mb-1">
-                                  {orderValue?.address?.country.code} {orderValue?.address?.secondaryNumber}
-                                </p>}
-                            </div>
-                            <div className="col-lg-4 -col-md-4 col-sm-6 col-12 mb-md-0 mb-3 border-start border-end">
-                              <span className="text-muted fw-light fs-14">
-                                Shipping Address
-                              </span>
-                              <p className="mb-1">
-                                {orderValue?.address?.address},  {orderValue?.address?.city}, {orderValue?.address?.state}, {orderValue?.address?.pincode}
-                              </p>
-                              {orderValue?.address?.nearBy ?
-                                <>
-                                  <span className="fs-10">Near By : </span>
-                                  <p className="mb-1">
-                                    {orderValue?.address?.nearBy}
-                                  </p>
-                                </> : null}
-                            </div>
-                            <div className="col-lg-4 -col-md-4 col-sm-6 col-12 mb-md-0 mb-3">
-                              <p className=" mb-1">
-                                Payment : {orderValue?.paymentType === 'cod' ? "Cash On Delivery" :
-                                  <span className={`mb-1 text-capitalize ${orderValue?.paymentStatus == "success" ? 'text-success' : orderValue?.paymentStatus == 'pending' ? "text-warning" : 'text-danger'}`}>
-                                    {orderValue?.paymentStatus}
-                                  </span>
-                                }
-                              </p>
-
-
-                              <p className="mb-1">
-                                Shipping Fee :  {orderValue?.diliveryCharge ? <>&#8377; {orderValue?.diliveryCharge} </> : 'Free'}
-                              </p>
-                              <p className="mb-1">
-                                Product Price : &#8377; {orderValue?.totalproductPrice - orderValue?.offerDiscount}
-                              </p>
-                            </div>
-                          </div>
-                          <div className="row pt-3 ">
-                            {orderValue?.product?.map((productValue, i) => {
-                              const product = productAllData.find(data => data._id === productValue.productId)
-                              return (
-                                <div className="col-lg-4 col-md-6 col-12 mb-2" key={i}>
-                                  <div className="d-flex gap-3 ">
-                                    <div className="border p-2">
-                                      <img src={`${product?.thumbnailImage}`} alt={product?.altTag} style={{ width: "80px" }} />
-                                    </div>
-                                    <div>
-                                      <p className="mb-1 fs-14">{product?.productName}</p>
-                                      <p className="fs-14">{productValue?.productQuantity}X = {(productValue?.productQuantity * productValue?.price).toFixed(2)}</p>
-                                    </div>
-
-                                  </div>
-                                </div>
-                              )
-                            })}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div> :
-                  <div className="">
+          <section className="tn-orders" aria-label="Your orders">
+            <h2>Your orders</h2>
+            {orderList.length === 0 && <div className="tn-panel tn-empty">
+              <p>No orders yet. When you place one, it will show up here.</p>
+              <Link to="/products" className="btn btn-primary">Shop all toys</Link>
+            </div>}
+            {orderList.map((orderValue) => {
+              const isShipped = orderValue.orderStatus.some(status => status.status === 'dispatched' || status.status === 'cancelled');
+              const status = orderValue.currentOrderStatus || '';
+              const cancelled = status.toLowerCase() === 'cancelled';
+              return (
+                <article className="tn-panel tn-order" key={orderValue._id}>
+                  <header>
                     <div>
-                      <p>Your order history is empty. Place your first order to see it here!</p>
+                      <h3>{formatDate(orderValue.createdAt)}</h3>
+                      <small>Order {orderValue._id}</small>
                     </div>
+                    <span className={`tn-status ${cancelled ? 'tn-status-off' : ''}`}>{status}</span>
+                  </header>
+                  <ul className="tn-items">
+                    {orderValue?.product?.map((productValue, i) => {
+                      const product = productAllData.find(data => data._id === productValue.productId)
+                      return (
+                        <li key={i}>
+                          <img src={product?.thumbnailImage} alt="" />
+                          <div>
+                            <p>{product?.productName}</p>
+                            <span>{productValue?.productQuantity} × &#8377;{Number(productValue?.price).toFixed(2)}</span>
+                          </div>
+                        </li>
+                      )
+                    })}
+                  </ul>
+                  <dl className="tn-facts">
+                    <div>
+                      <dt>Delivering to</dt>
+                      <dd>{orderValue?.address?.receiver}, {orderValue?.address?.address}, {orderValue?.address?.city}, {orderValue?.address?.state}, {orderValue?.address?.pincode}{orderValue?.address?.nearBy ? ` (near ${orderValue.address.nearBy})` : ''}</dd>
+                      <dd>{orderValue?.address?.country?.code} {[orderValue?.address?.primaryNumber, orderValue?.address?.secondaryNumber].filter(Boolean).join(', ')}</dd>
+                    </div>
+                    <div>
+                      <dt>Payment</dt>
+                      <dd>{orderValue?.paymentType === 'cod' ? 'Cash on delivery' : <span className="text-capitalize">{orderValue?.paymentStatus}</span>}</dd>
+                    </div>
+                    <div>
+                      <dt>Toys</dt>
+                      <dd>&#8377;{orderValue?.totalproductPrice - orderValue?.offerDiscount}</dd>
+                      <dt>Delivery</dt>
+                      <dd>{orderValue?.diliveryCharge ? <>&#8377;{orderValue.diliveryCharge}</> : 'Free'}</dd>
+                    </div>
+                  </dl>
+                  {!cancelled && <div className="tn-row">
+                    <button type="button" className="btn btn-primary" onClick={() => ratingProduct(orderValue?.product)}>Rate your toys</button>
+                    {!isShipped && <button type="button" className="tn-link tn-danger" onClick={() => openCancelModule(orderValue._id)}>Cancel order</button>}
                   </div>}
-
-              </div>
-            </div>
-          </div>
+                </article>
+              );
+            })}
+          </section>
         </div>
-      </section>
+      </main>
       <CSSTransition
         in={ratingModal}
         timeout={900}
@@ -751,7 +665,7 @@ const Profile = () => {
             <Modal.Title>Change Address</Modal.Title>
           </Modal.Header> */}
           <Modal.Header  >
-            <Modal.Title >Order Cancel <br /> {cancelOrderId && <span className="fs-12">Order Id : {cancelOrderId}</span>}</Modal.Title>
+            <Modal.Title >Cancel order <br /> {cancelOrderId && <span className="fs-12">Order Id : {cancelOrderId}</span>}</Modal.Title>
 
           </Modal.Header>
 
@@ -761,7 +675,7 @@ const Profile = () => {
               <form onSubmit={e => cancelOrder(e)}>
                 <div className="form-group mb-3">
 
-                  <label htmlFor="reason" className="mb-1">Why are you cancel your order <span className="text-danger">*</span></label>
+                  <label htmlFor="reason" className="mb-1">Why are you cancelling this order? <span className="text-danger">*</span></label>
                   <textarea rows="3" type="text" name="reason" className="form-control p-2 no-outline w-100 rounded" onChange={e => setReasonCancel(e.target.value)} placeholder="Please type your reason" required />
                 </div>
                 <div className="text-end">

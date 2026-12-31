@@ -87,79 +87,44 @@ export default function WishList() {
     <ToastContainer />
     <Navbar/>
     {Array.isArray(wishlistalldata) && wishlistalldata.length > 0 ?
-    <section className='py-5'>
-        <div className="container">
-            <h2 className='text-muted text-center mb-4' >Wishlist</h2>
-            <div className="row">  
-                { wishlistalldata.map((cv, i)=>{
-                    const product = (Array.isArray(productalldata) ? productalldata : []).find(data => data._id === cv.productId) 
-                    return( 
-                    <div className="col-lg-3 col-xl-3  col-md-6 col-6 mb-3" key={cv._id || i}>
-                        {(product || product != undefined) ? 
-                        <div className=" p-2 "> 
-                        <div className='text-center d-block product-img-box'>
+    <main className='tn-page'>
+        <h1>Your wishlist</h1>
+        <div className="tn-wishgrid">
+            {wishlistalldata.map((cv, i)=>{
+                const product = (Array.isArray(productalldata) ? productalldata : []).find(data => data._id === cv.productId)
+                if (!product) return null
+                const inStock = product.totalProduct > 0
+                const price = inStock && product.discount > 0 ? product.salePrice - Math.ceil(product.salePrice * product.discount/100) : product.salePrice
+                return (
+                    <article className="toy-card p-2" key={cv._id || i}>
+                        <div className='product-img-box'>
                             <Link to={`/productview/${product.slug}/${product._id}`}>
-                                <img src={`${product.thumbnailImage}`} alt={product.altTag || product.productName || "Toynique product"} className='img-fluid h-100 w-100'/>
+                                <img src={product.thumbnailImage} alt={product.altTag || product.productName} className='w-100'/>
                             </Link>
-                            <div className="saveicon"> 
-                            <button className=' btn border-0 p-1 lh-1 text-muted carticon fw-bold removecartbtn'  onClick={()=>removewish(cv._id)}><i className="fa-solid fa-circle-xmark bg-secoundary fa-xl"/></button>
-                            </div> 
-                            { product.discount > 0 ?
-                            <div className="newIcon position-absolute top-0 start-0 bgDanger text-white py-0 px-lg-2 px-1  text-uppercase fs-12">  
-                                <small className='text-uppercase align-items-center'>Flat {product.discount} 
-                                </small>
-                            </div>: null}
-                            {!(product.totalProduct > 0) ?
-                            <div className="position-absolute bottom-0 start-50 translate-middle-x bgPrimarySecond text-white px-3 text-uppercase max-width">out of stock</div>:null}
+                            <button type='button' className='tn-remove' aria-label={`Remove ${product.productName} from wishlist`} onClick={()=>removewish(cv._id)}>×</button>
                         </div>
-                        <div className='category-name-box'> 
-                            <Link to={`/productview/${product.slug}/${product._id}`} className='pt-2 d-block text-center mb-2 fs-xs-10'>{product.productName}</Link>
+                        <div className='category-name-box text-center'>
+                            <Link to={`/productview/${product.slug}/${product._id}`} className='d-block py-2'>{product.productName}</Link>
                         </div>
-                        <div className='d-flex mb-3 align-items-end justify-content-center gap-3'>
-                            
-                            { product.discount > 0 && <p className='text-decoration-line-through cl-welcome mb-0 fw-normal fs-14 fs-xs-10'><i className="fa-solid cl-welcome fs-12 fa-indian-rupee-sign fa-sm fs-xs-9"/> {product.salePrice}</p>   }
-
-                            { product.salePrice < product.mrp && <small className='text-decoration-line-through fs-12 fs-xs-9'>{product.mrp}</small>   }  
-
-                            <p className='mb-0 fs-xs-10 fw-bold'><i className="fa-solid fa-indian-rupee-sign "></i> 
-                            {product.totalProduct > 0 ? product.discount > 0 ? product.salePrice - Math.ceil(product.salePrice * product.discount/100) : product.salePrice : product.salePrice}
-                            </p>
-
-                            { product.discount > 0?<small className=' fs-12 cl-welcome fs-xs-9'>({product.discount} % off)</small>:null}
+                        <p className='toy-card-price'>
+                            <b>₹{price}</b>
+                            {product.mrp > price && <s>₹{product.mrp}</s>}
+                        </p>
+                        <div className="toy-card-actions">
+                            {inStock
+                                ? <button type='button' className='btn btn-blue' onClick={()=>addtocart(product, cv._id)}>Move to cart</button>
+                                : <Link to={`/products/category/${stringToSlug(product.category)}`} className='btn btn-blue'>Sold out: see similar</Link>}
                         </div>
-                        <div className="text-center">
-                        {product.totalProduct > 0 &&
-                        <button className='btn btn-blue me-2 btn-s mb-2 text-capitalize' onClick={()=>addtocart(product, cv._id)}><i className="fa-solid fa-cart-shopping fa-lg"></i> move to cart </button>}
-                        {!(product.totalProduct > 0) &&
-                        <Link to={`/products/category/${stringToSlug(product.category)}`} className='btn btn-blue me-2 btn-s mb-2 text-capitalize'><i className="fa-solid fa-cart-shopping fa-lg"></i> Show similar </Link>}
-                        </div>
-                        
-                    </div>
-                         : null}
-                    </div>  
-                    ) 
-                })} 
- 
-            </div>
+                    </article>
+                )
+            })}
         </div>
-    </section>:
-    <section>
-        <div className="container">
-            <div className="min-h-400 d-flex align-items-center justify-content-center">
-                <div className='text-center'>
-                    <h2 className='text-uppercase pb-2 border-bottom'>YOUR WISHLIST IS EMPTY</h2>
-                    <div className="row mb-3">
-                        <div className="offset-lg-2 offset-md-1 col-lg-8 col-md-10 col-12">
-                    <p >Add your favourite items to your wishlist to review and add them to your cart anytime!</p>
-                        </div>
-                    </div>
-                    <Link to="/" className="emptyWishlistbtn text-uppercase bgPrimarySecond text-white rounded-pill px-3 py-2 border-0">
-                        CONTINUE SHOPPING
-                    </Link>
-                </div>
-            </div>
-        </div>
-    </section>
+    </main>:
+    <main className='tn-page tn-empty'>
+        <h1>Your wishlist is empty</h1>
+        <p>Tap the heart on any toy and it will wait for you here.</p>
+        <Link to="/products" className="btn btn-primary">Shop all toys</Link>
+    </main>
     }
     <Footer/> 
     </>

@@ -369,8 +369,9 @@ export default function CheckoutWithoutAuth() {
             <ToastContainer />
             <Navbar />
             {cartAllData.length > 0 ?
-                <section className="h-100 h-custom min-vh-100" style={{ backgroundColor: "#eee" }}>
+                <section className="h-100 h-custom min-vh-100 tn-cart tn-checkout">
                     <MDBContainer className="py-5 h-100 ">
+                        <h1 className="tn-h1 tn-checkout-title">Checkout</h1>
                         <MDBRow className="justify-content-center align-items-center h-100">
                             <MDBCol>
                                 <MDBCard>
@@ -649,7 +650,7 @@ export default function CheckoutWithoutAuth() {
                     <div className="container">
                         <div className="min-h-400 d-flex align-items-center justify-content-center">
                             <div className='text-center'>
-                                <h2 className='text-uppercase pb-2 border-bottom'>YOUR Cart IS EMPTY</h2>
+                                <h2 className='pb-2'>Your cart is empty</h2>
                                 <div className="row mb-3">
                                     <div className="offset-lg-2 offset-md-1 col-lg-8 col-md-10 col-12">
                                         <p >Add your favourite items to your Cart to review and add them to your cart anytime!</p>

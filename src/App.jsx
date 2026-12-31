@@ -38,6 +38,7 @@ import ScrollToTop from './scrollToTop';
 const Blog = lazy(() => import('./Component/User/Blog'));
 import { blogdata } from './redux/slice/blog';
 const BlogView = lazy(() => import('./Component/User/BlogView'));
+const StoryView = lazy(() => import('./Component/Journal/StoryView'));
 const ShipingPolicy = lazy(() => import('./Component/User/ShippingPolicy'));
 import { addressdata } from './redux/slice/address';
 import { characterdata } from './redux/slice/character';
@@ -154,6 +155,7 @@ function App() {
       <Route path="/refund-cancellation" element={<Refund/>} />
       <Route path="/shipping-policy" element={<ShipingPolicy/>} /> 
       <Route path="/blog" element={<Blog/>} />
+      <Route path="/blog/:storySlug" element={<StoryView/>} />
       <Route path="/blog/:blogSlug/:blogId" element={<BlogView/>} />
       <Route path="/signup" element={<SignUp/>} />
       <Route path="/login" element={<LogIn/>} />

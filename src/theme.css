@@ -1,7 +1,7 @@
 /* One storybook look for every page: cream paper, brown ink, blue buttons, stitched edges. */
-:root{--tn-cream:#FDF3E0;--tn-paper:#FFF8E8;--tn-ink:#4A2312;--tn-gold:#B5813F;--tn-stitch:#E3C58E;--tn-blue:#3D6890;--tn-blue-dark:#2F5375;
+:root:root{--tn-cream:#FDF3E0;--tn-paper:#FFF8E8;--tn-ink:#4A2312;--tn-gold:#B5813F;--tn-stitch:#E3C58E;--tn-blue:#3D6890;--tn-blue-dark:#2F5375;
   --bs-body-bg:#FDF3E0;--bs-body-color:#4A2312;--bs-body-font-family:'Nunito',sans-serif;--bs-border-color:#E3C58E;--bs-primary-rgb:61,104,144;--bs-link-color:#3D6890}
-body{background:var(--tn-cream);color:var(--tn-ink);font-family:'Nunito',sans-serif}
+html body{background:var(--tn-cream);color:var(--tn-ink);font-family:'Nunito',sans-serif}
 h1,h2,h3,h4,h5,h6,.modal-title{font-family:'Young Serif',Georgia,serif;color:var(--tn-ink)}
 .tn-h1{font-size:30px;margin:0}
 .text-muted{color:#80583F !important}
@@ -51,15 +51,18 @@ hr{border-color:var(--tn-stitch);border-top-style:dashed;border-top-width:2px;op
 .tn-loading-bar img{width:128px;display:block;margin:0 auto}
 .tn-loading p{padding:80px 16px;text-align:center;font:400 22px 'Young Serif',Georgia,serif}
 
-/* footer */
-.tn-footer{margin-top:32px;padding:32px 16px 96px;background:var(--tn-ink);color:#FFF3D9;text-align:center;border-top:6px solid var(--tn-gold)}
-.tn-footer a{color:#FFF3D9}
-.tn-footer a:hover{color:#FFD98A}
-.tn-foot-contact{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;margin:14px 0}
+/* footer: a light meadow */
+.tn-footer{margin-top:40px;text-align:center;color:var(--tn-ink)}
+.tn-hills{display:block;width:100%;height:clamp(44px,8vw,110px);margin-bottom:-1px}
+.tn-foot-body{padding:14px 16px 56px;background:#DCE8C2}
+.tn-footer a{color:var(--tn-ink)}
+.tn-footer a:hover{color:var(--tn-blue-dark);text-decoration:underline}
+.tn-foot-line{margin:8px 0 0;font:700 18px 'Kalam',cursive}
+.tn-foot-contact{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 28px;margin:8px 0;font-weight:800}
 .tn-foot-contact a{padding:8px 0}
 .tn-footer nav{display:flex;flex-wrap:wrap;justify-content:center;gap:0 22px}
 .tn-footer nav a{padding:10px 0;font-size:15px}
-.tn-foot-note{margin:14px 0 0;font-size:13px;opacity:.8}
+.tn-foot-note{margin:14px 0 0;font-size:13px}
 
 /* buttons: the same stitched pill everywhere */
 .btn,button.btn-primary{border-radius:999px;font-family:'Nunito',sans-serif;font-weight:800}
@@ -111,12 +114,12 @@ a.btn-secondary,.btn.toy-card-buy{background:#FFFFFF !important;border:2px solid
 .newIcon{border-radius:0 0 12px 0;background:var(--tn-ink) !important}
 
 /* cart and checkout */
-.tn-cart,section.h-custom{overflow-x:clip}
-.tn-cart .container,section.h-custom .container{padding-left:8px;padding-right:8px}
-.tn-cart .card-body,section.h-custom .card-body{padding:14px !important}
-.tn-cart .myCartImg{width:84px;height:84px;object-fit:cover;border-radius:14px;background:#FFFFFF}
-.tn-cart h5{margin:0}
-.tn-cart a[href="#!"]{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
+section.tn-cart,section.h-custom{overflow-x:clip}
+section.tn-cart .container,section.h-custom .container{padding-left:8px;padding-right:8px}
+section.tn-cart .card-body,section.h-custom .card-body{padding:14px !important}
+section.tn-cart .myCartImg{width:84px;height:84px;object-fit:cover;border-radius:14px;background:#FFFFFF}
+section.tn-cart h5{margin:0}
+section.tn-cart a[href="#!"]{display:inline-flex;align-items:center;justify-content:center;min-width:44px;min-height:44px}
 .tn-paynote{margin:6px 0 0;font-size:14px;color:#80583F}
 
 /* blog cards and long reading pages */
@@ -128,3 +131,63 @@ a.btn-secondary,.btn.toy-card-buy{background:#FFFFFF !important;border:2px solid
 .main-side-form .MuiButton-root{min-height:48px}
 .main-side-form .MuiOutlinedInput-root{background:#FFFFFF}
 .main-side-form .MuiButton-contained.bgPrimary{background:var(--tn-blue) !important}
+
+/* greeting */
+.tn-strip .tn-hello a{color:#FFD98A}
+@media (max-width:520px){.tn-strip-in li:last-child{display:none}.tn-strip-in li{padding:0 8px}}
+.tn-nav a.tn-menu-hello{padding:12px 14px;border:2px dashed var(--tn-gold);border-radius:18px;background:#FDF3E0}
+.tn-menu-hello b{display:block;font-weight:400}
+.tn-menu-hello span{display:block;font:700 13px 'Nunito',sans-serif;color:var(--tn-blue)}
+@media (min-width:992px){.tn-nav a.tn-menu-hello{display:none}}
+
+/* account, wishlist, story pages */
+.tn-page,.tn-account{max-width:1140px;margin:0 auto;padding:24px 14px 16px;min-height:55vh}
+.tn-page>h1,.tn-account-head h1{font-size:32px;margin-bottom:6px}
+.tn-lead{margin-bottom:22px}
+.tn-empty{text-align:center}
+.tn-page.tn-empty{padding-top:64px}
+.tn-account-head{margin-bottom:18px}
+.tn-account-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
+@media (min-width:860px){.tn-account-grid{grid-template-columns:320px minmax(0,1fr)}}
+@media (max-width:859px){.tn-account-grid>.tn-orders{order:-1}}
+.tn-panel{background:var(--tn-paper);border:2px solid var(--tn-stitch);border-radius:24px;padding:18px}
+.tn-panel h2,.tn-orders>h2{font-size:22px;margin-bottom:12px}
+.tn-panel h3{font-size:17px;margin:16px 0 6px}
+.tn-detail span,.tn-detail b{display:block;overflow-wrap:anywhere}
+.tn-link{min-height:44px;padding:0 2px;border:0;background:none;color:var(--tn-blue);font:800 15px 'Nunito',sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
+.tn-danger{color:#9C3B2E}
+.tn-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
+.tn-saved{margin-top:10px;border-top:2px dashed var(--tn-stitch)}
+.tn-saved summary{padding:12px 0;font-weight:800;cursor:pointer}
+.tn-saved-item{padding:10px 0;border-bottom:2px dashed var(--tn-stitch);font-size:14px}
+.tn-saved-item p{margin:0}
+.tn-order{margin-bottom:16px}
+.tn-order>header{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;padding-bottom:12px;border-bottom:2px dashed var(--tn-stitch)}
+.tn-order>header h3{margin:0}
+.tn-order small{overflow-wrap:anywhere;color:#80583F}
+.tn-status{flex:none;padding:4px 14px;border-radius:999px;background:#DCE8C2;font-weight:800;font-size:14px;text-transform:capitalize}
+.tn-status-off{background:#F4DAD2}
+.tn-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:14px 0;padding:0;list-style:none}
+.tn-items li{display:flex;gap:12px;align-items:center}
+.tn-items img{width:76px;height:76px;flex:none;object-fit:cover;border-radius:16px;background:#FFFFFF;border:2px solid var(--tn-stitch)}
+.tn-items p{margin:0 0 4px;font:400 16px 'Young Serif',Georgia,serif}
+.tn-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:0 0 14px;padding:14px;border-radius:16px;background:var(--tn-cream);font-size:14px}
+.tn-facts dt{font-weight:800}
+.tn-facts dd{margin:0 0 4px}
+.tn-wishgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(160px,100%),1fr));gap:14px;margin-top:16px}
+@media (min-width:700px){.tn-wishgrid{grid-template-columns:repeat(auto-fill,minmax(230px,260px))}}
+.tn-remove{position:absolute;top:6px;right:6px;width:44px;height:44px;border:2px solid var(--tn-stitch);border-radius:50%;background:var(--tn-paper);color:var(--tn-ink);font-size:24px;line-height:1;cursor:pointer}
+.tn-checkout-title{max-width:1140px;margin:0 auto;padding-top:20px}
+.tn-checkout .container{padding-top:12px !important}
+
+/* toy page sections */
+.accordion .collapse-item{margin:14px 0 8px;padding:12px 18px;min-height:52px;background:var(--tn-paper);border:2px dashed var(--tn-stitch);border-radius:18px}
+.accordion .collapse-item h3{font-size:19px}
+.accordion .accordion-collapse{padding:0 8px}
+
+/* confirmation pop-ups */
+div.swal2-popup{background:var(--tn-paper);color:var(--tn-ink);border:2px solid var(--tn-stitch);border-radius:24px}
+div.swal2-popup .swal2-title,div.swal2-popup .swal2-html-container{color:var(--tn-ink);font-family:'Young Serif',Georgia,serif}
+div.swal2-actions button.swal2-styled{min-height:44px;border-radius:999px;font-family:'Nunito',sans-serif;font-weight:800}
+div.swal2-actions button.swal2-confirm{background:var(--tn-blue) !important}
+div.swal2-actions button.swal2-cancel{background:#9C3B2E !important}

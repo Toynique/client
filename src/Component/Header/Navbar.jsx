@@ -6,8 +6,7 @@ import { wishlistdata } from '../../redux/slice/wishlist'
 import { removeuser } from '../../redux/slice/user'
 import { cartdata } from '../../redux/slice/cart'
 import cartIcon from '/assets/icon/cart_icon.svg'
-import { Url } from '../../url/url'
-import axios from 'axios'
+import { themeFor } from '../Storybook/themes'
 
 
 
@@ -30,8 +29,13 @@ const Navbar = () => {
   }
   const accountLabel = firstName ? `Welcome, ${firstName}` : 'My account'
   const [activeClass, setActiveClass] = useState(" ")
-  const [searchData, setSearchData] = useState([])
   const [searchValue, setSearchValue] = useState('')
+  const allProducts = useSelector(store => store.product.data)
+  // Search the toys already loaded on the page, so results appear as you type.
+  const query = searchValue.trim().toLowerCase()
+  const searchData = query && Array.isArray(allProducts)
+    ? allProducts.filter(p => `${p.productName} ${themeFor(p).animal}`.toLowerCase().includes(query) || 'soft toys'.startsWith(query))
+    : []
   const [cartProducts, setCartProducts] = useState([])
   const [searchOpen, setSearchOpen] = useState(false)
   const searchInput = useRef(null)
@@ -42,32 +46,8 @@ const Navbar = () => {
     setSearchValue(e.target.value)
   }
 
-  useEffect(() => {
-    const value = searchValue.trim()
-    if (!value) {
-      setSearchData([])
-      return
-    }
-
-    const controller = new AbortController()
-    const timer = setTimeout(async () => {
-      try {
-        const response = await axios.get(Url + '/product/search/' + encodeURIComponent(value), { signal: controller.signal })
-        if (!controller.signal.aborted) setSearchData(Array.isArray(response.data) ? response.data : [])
-      } catch (error) {
-        if (error.name !== 'CanceledError' && error.name !== 'AbortError') setSearchData([])
-      }
-    }, 300)
-
-    return () => {
-      clearTimeout(timer)
-      controller.abort()
-    }
-  }, [searchValue])
-
   const removeSearchFunc = () => {
     setSearchValue('')
-    setSearchData([])
   }
 
   const activesidebar = () => {
@@ -125,7 +105,8 @@ const Navbar = () => {
 
   return (
     <>
-      <ul className='tn-strip' aria-label='Why shop with us'>
+      <ul className={`tn-strip ${isLogin ? 'tn-strip-in' : ''}`} aria-label='Why shop with us'>
+        {isLogin && <li className='tn-hello'><Link to="/profile">{accountLabel}</Link></li>}
         <li>Free delivery</li>
         <li>Cash on delivery</li>
         <li>BIS certified</li>
@@ -136,12 +117,13 @@ const Navbar = () => {
           <Link to="/" className='tn-logo' onClick={closeMenu}><img src={logo} alt="Toynique" /></Link>
           <nav className={`tn-nav ${activeClass}`} aria-label='Main'>
             <button type='button' className='tn-icon tn-close' aria-label='Close menu' onClick={closeMenu}><Icon d="M6 6l12 12M18 6L6 18" /></button>
+            {isLogin && <Link to="/profile" className='tn-menu-hello' onClick={closeMenu}><b>{accountLabel}</b><span>Account and orders</span></Link>}
             <NavLink to="/" end onClick={closeMenu}>Home</NavLink>
             <NavLink to="/products" onClick={closeMenu}>Shop all toys</NavLink>
-            <NavLink to="/blog" onClick={closeMenu}>Blog</NavLink>
+            <NavLink to="/blog" onClick={closeMenu}>Stories</NavLink>
             {isLogin ? <>
               <NavLink to="/wishlist" onClick={closeMenu}>Wishlist{wishlistalldata.length > 0 ? ` (${wishlistalldata.length})` : ''}</NavLink>
-              <NavLink to="/profile" onClick={closeMenu}>{accountLabel}</NavLink>
+              <NavLink to="/profile" onClick={closeMenu}>My orders</NavLink>
               <button type='button' onClick={() => { closeMenu(); logout() }}>Log out</button>
             </> : <NavLink to="/login" onClick={closeMenu}>Log in</NavLink>}
           </nav>
@@ -154,7 +136,8 @@ const Navbar = () => {
           <div className={`tn-search ${searchOpen ? 'tn-search-open' : ''}`}>
             <Icon d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" />
             <input ref={searchInput} type="search" aria-label='Search toys' placeholder='Search toys' value={searchValue} onChange={searchProduct} />
-            {searchData?.length > 0 &&
+            {query && searchData.length === 0 && <ul className='tn-results'><li className='p-2'>No toy by that name. Try “rabbit” or “Grunty”.</li></ul>}
+            {searchData.length > 0 &&
               <ul className='tn-results'>
                 {searchData.map(productValue => (
                   <li key={productValue._id}>
