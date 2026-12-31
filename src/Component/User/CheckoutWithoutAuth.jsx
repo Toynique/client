@@ -1,3 +1,5 @@
+import { restoreGuestSession } from '../../utils/checkoutSession';
+import { payOnline } from '../../utils/razorpay';
 import { MDBBtn, MDBCard, MDBCardBody, MDBCardImage, MDBCol, MDBContainer, MDBIcon, MDBInput, MDBRow, MDBTypography } from "mdb-react-ui-kit";
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
@@ -9,6 +11,7 @@ import Footer from "../Footer/Footer";
 import { countries } from 'countries-list';
 import ReactCountryFlag from "react-country-flag";
 import axios from "axios";
+import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey, associateCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency';
 import { ClipLoader } from 'react-spinners';
 import { Url } from "../../url/url";
 import UpdateUser from "../Utils/UpdateUser";
@@ -81,39 +84,45 @@ export default function CheckoutWithoutAuth() {
     const [userAllAddresses, setUserAllAddresses] = useState([])
 
 
-    const loginFunc = async () => {
-        const loginStr = localStorage.getItem("userLoginData");
-        const resp = await JSON.parse(loginStr)
-        const token = resp.token
-        let userdata = resp.userData
-        if (userdata && token) {
-            userdata = JSON.stringify(userdata);
-            localStorage.setItem("usertoken", token);
-            localStorage.setItem("userdata", userdata);
-            localStorage.removeItem("userLoginData")
-            localStorage.removeItem("guestUser")
-            localStorage.removeItem("cartProducts")
+    const [verifiedToken, setVerifiedToken] = useState('')
+    const [checkingSession, setCheckingSession] = useState(true)
 
-        }
+    const requireVerification = () => {
+        setOTPSuccess(false)
+        setVerifiedToken('')
+        setUser(undefined)
+        setAddress(undefined)
+        setUserAllAddresses([])
+        setSHowOTP(false)
+        setOTP('')
+        setOTPError('Please verify your email to continue checkout.')
     }
 
-    const authCheckFunc = async () => {
-        const guestUser = localStorage.getItem('guestUser')
-        if (guestUser) {
-            const guestUserData = await JSON.parse(guestUser)
-            setUser(guestUserData)
-            setOTPSuccess(true)
-            setSHowOTP(false)
-            const findAddress = await axios.get(`${Url}/api/address/user?userId=${guestUserData._id}`)
+    const customerAuthConfig = () => {
+        if (!verifiedToken || verifiedToken !== localStorage.getItem('usertoken')) {
+            requireVerification()
+            throw new Error('Please verify your email to continue checkout.')
+        }
+        return { headers: { Authorization: 'Bearer ' + verifiedToken } }
+    }
 
-            if (findAddress.status === 200 && findAddress.data.length > 0) {
-                setUserAllAddresses(findAddress.data)
-                const adrs = await findAddress.data.find(d => d._id === guestUserData.address);
-                if (adrs) {
-                    setAddress(adrs)
-                }
-            }
-
+    const openCheckout = async ({ token, profile }) => {
+        if (!token || !profile?._id || token !== localStorage.getItem('usertoken')) return
+        setVerifiedToken(token)
+        setUser(profile)
+        setOTPSuccess(true)
+        setSHowOTP(false)
+        setOTPError('')
+        try {
+            const { data } = await axios.get(`${Url}/api/address/user?userId=${profile._id}`, {
+                headers: { Authorization: 'Bearer ' + token }
+            })
+            if (token !== localStorage.getItem('usertoken') || !Array.isArray(data)) return
+            setUserAllAddresses(data)
+            setAddress(data.find(item => item._id === profile.address))
+        } catch {
+            if (token !== localStorage.getItem('usertoken')) requireVerification()
+            else toast.info('Saved addresses unavailable. Enter a delivery address below.')
         }
     }
 
@@ -126,7 +135,8 @@ export default function CheckoutWithoutAuth() {
         }
     }
     const findCartData = async () => {
-        if (productId && productAllData) {
+        if (productId) {
+            if (!productAllData) return
             const product = await productAllData.filter(data => data._id === productId)
             if (product?.length > 0) {
                 const quantityProducts = product.map(d => { return { ...d, quantity: d.quantity ? d.quantity : 1 } })
@@ -134,24 +144,13 @@ export default function CheckoutWithoutAuth() {
                 priceUpdateFunc()
             }
             else {
-                await cartProductsFunc()
+                setCartAllData([])
             }
         }
         else {
             await cartProductsFunc()
         }
 
-        const guestUser = localStorage.getItem('guestUser')
-        const guestUserAddress = localStorage.getItem('guestUserAddress')
-
-        if (guestUser) {
-            const userData = await JSON.parse(guestUser)
-            setUser(userData)
-        }
-        if (guestUserAddress) {
-            const userAddressData = await JSON.parse(guestUserAddress)
-            setGuestAddress(userAddressData)
-        }
     }
 
     const priceUpdateFunc = () => {
@@ -165,13 +164,13 @@ export default function CheckoutWithoutAuth() {
                 totalMrp = totalMrp + (product.mrp * product.quantity)
                 totalsalePrice = totalsalePrice + (product.salePrice * product.quantity)
                 totaldiscount = totaldiscount + ((product.mrp - product.salePrice) * product.quantity)
-                totaloffer = totaloffer + (((product.salePrice * product.discount) / 100) * product.quantity)
+                totaloffer = totaloffer + (Math.ceil(product.salePrice * (product.discount || 0) / 100) * product.quantity)
             })
             setMrp(Number(totalMrp).toFixed(2))
             setSalePrice(Number(totalsalePrice).toFixed(2))
             setDiscount(Math.floor(totaldiscount).toFixed(2))
-            setOffer(Math.floor(totaloffer).toFixed(2))
-            setTotalCheckout(Number(Math.floor(totalsalePrice) - Math.floor(totaloffer) + diliveryCharge).toFixed(2))
+            setOffer(Number(totaloffer).toFixed(2))
+            setTotalCheckout(Number(totalsalePrice - totaloffer + diliveryCharge).toFixed(2))
         }
     }
 
@@ -180,13 +179,13 @@ export default function CheckoutWithoutAuth() {
             product._id === id ? quantity < 1 ? product : { ...product, quantity } : product
         );
         setCartAllData(updatedProducts)
-        localStorage.setItem('cartProducts', JSON.stringify(updatedProducts));
+        if (!productId) localStorage.setItem('cartProducts', JSON.stringify(updatedProducts));
     };
 
     const removeProduct = (id) => {
         const updatedProducts = cartAllData.filter(product => product._id !== id);
-        localStorage.setItem('cartProducts', JSON.stringify(updatedProducts));
-        findCartData()
+        if (!productId) localStorage.setItem('cartProducts', JSON.stringify(updatedProducts));
+        setCartAllData(updatedProducts)
     };
 
 
@@ -210,59 +209,42 @@ export default function CheckoutWithoutAuth() {
     }
     const submitUserProfile = async (e) => {
         e.preventDefault()
-        setSHowOTP(false)
+        if (loadingVerify) return
         setLoadingVerify(true)
+        setOTPError('')
+        setOTP('')
         try {
-            const response = await axios.post(`${Url}/user/create`, userValue)
-            if (response) {
-                toast.success("OTP Sent.", { autoClose: 1500, })
-                setLoadingVerify(false)
-                setSHowOTP(true)
-            }
+            await axios.post(`${Url}/user/create`, userValue)
+            setSHowOTP(true)
+            toast.success('Check your email for the verification code.')
+        } catch {
+            setOTPError('Could not send the email code. Check your details and try again.')
+        } finally {
             setLoadingVerify(false)
-        } catch (error) {
-            setSHowOTP(false)
-            setLoadingVerify(false)
-            console.log(error);
         }
     }
+
     const checkOTPFunc = async (e) => {
         e.preventDefault()
+        if (loadingVerify) return
+        setLoadingVerify(true)
         setOTPError('')
-        setOTPSuccess(false)
         try {
-            const response = await axios.post(`${Url}/user/verifyOTP`, { ...userValue, otp })
-            if (response.status === 200) {
-                const responseString = JSON.stringify(response.data.responsedata);
-                // setLoginData({token :response.data.token, userData:response.data.responsedata })
-                const userLoginData = JSON.stringify({ token: response.data.token, userData: response.data.responsedata });
-                localStorage.setItem("userLoginData", userLoginData);
-                localStorage.setItem("guestUser", responseString);
-                setOTPSuccess(true)
-                setSHowOTP(false)
-                setUser(response.data.responsedata)
-                const findAddress = await axios.get(`${Url}/api/address/user?userId=${response.data.responsedata._id}`)
-                if (findAddress.status === 200 && findAddress.data.length > 0) {
-                    setUserAllAddresses(findAddress.data)
-                    const adrs = await findAddress.data.find(d => d._id === response.data.responsedata.address);
-                    if (adrs) {
-                        setAddress(adrs)
-                    }
-                }
-            }
-            else if (response.status === 204) {
-                setOTPError('Wrong OTP ')
-            }
-            else {
-                console.log("otp other error");
-            }
-            setOTP('')
+            const { data } = await axios.post(`${Url}/user/verifyOTP`, { ...userValue, otp })
+            const { token, responsedata: profile } = data
+            if (!token || !profile?._id) throw new Error('Missing session')
+            localStorage.setItem('usertoken', token)
+            localStorage.setItem('userdata', JSON.stringify(profile))
+            localStorage.removeItem('userLoginData')
+            localStorage.removeItem('guestUser')
+            await openCheckout({ token, profile })
         } catch (error) {
-            setOTPError('')
+            setOTPError(error.response?.status === 429 ? 'Too many attempts. Request a new code later.' :
+                'Could not verify the code. Check your email or request a new code.')
+        } finally {
             setOTP('')
-            console.log(error);
+            setLoadingVerify(false)
         }
-
     }
 
     const buyProductSubmitFunc = async (e) => {
@@ -270,34 +252,65 @@ export default function CheckoutWithoutAuth() {
         const product = cartAllData.map((productValue) => {
             return {
                 productId: productValue._id,
-                productQuantity: productValue.quantity,
-                price: Math.ceil(productValue.salePrice - ((productValue.salePrice * productValue.discount) / 100)),
+                productQuantity: Number(productValue.quantity),
+                price: productValue.salePrice - Math.ceil(productValue.salePrice * (productValue.discount || 0) / 100),
                 productName: productValue.productName
             }
         })
         const chooseAddress = address ? address : guestAddress
         const checkoutProductList = { product, totalproductPrice: mrp - discount, totalDiscount: discount, offerDiscount: offer, diliveryCharge: diliveryCharge, currency: 'INR', paymentType }
 
+        const originalCart = localStorage.getItem('cartProducts');
+        const finishCart = () => {
+            if (!productId && localStorage.getItem('cartProducts') === originalCart) localStorage.removeItem('cartProducts');
+            localStorage.removeItem('guestUser');
+        };
         try {
+            const authConfig = customerAuthConfig()
             if (!address) {
-                await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id })
+                await axios.post(`${Url}/api/address`, { ...chooseAddress, userId: user._id }, customerAuthConfig())
             }
-            const responseOrder = await axios.post(`${Url}/api/order`, { ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } })
-            await loginFunc()
-            if (responseOrder?.status == 201) {
-                toast.success("Order placed successfully", { autoClose: 1500, })
+            const checkoutPayload = { ...checkoutProductList, source: productId ? 'quick' : 'cart', userId: user._id, address: { ...chooseAddress, userId: user._id } };
+            const idempotencyKey = getCheckoutIdempotencyKey(checkoutPayload, 'guest-main');
+            customerAuthConfig()
+            const responseOrder = await axios.post(`${Url}/api/order`, checkoutPayload, {
+                ...authConfig,
+                headers: { ...authConfig.headers, 'Idempotency-Key': idempotencyKey }
+            });
+            if ([200, 201].includes(responseOrder?.status) && paymentType === 'cod' && responseOrder.data?.orderID) {
+                clearCheckoutIdempotencyKey(idempotencyKey, 'guest-main');
+                finishCart();
+                toast.success("Order placed successfully", { autoClose: 1500 })
                 navigate(`/order-confirmed/${responseOrder.data.orderID}`)
+                return
             }
-            if (responseOrder.data.success === true) {
-                window.location.href = responseOrder.data.data.instrumentResponse.redirectInfo.url
+            const { orderID, status } = responseOrder.data;
+            if (paymentType !== 'prepaid' || !orderID) throw new Error('Unable to identify the payment order.');
+            associateCheckoutIdempotencyKey(idempotencyKey, 'guest-main', orderID);
+            let result = status === 'paid' ? 'paid' : 'pending';
+            if (responseOrder.data.razorpay) {
+                result = await payOnline(responseOrder.data, totalCheckout, payload =>
+                    axios.post(`${Url}/api/order/razorpay/verify/${orderID}`, payload, { ...authConfig, timeout: 35000 }));
             }
-            else {
-                toast.warning("something went wrong", { autoClose: 1500, })
+            if (result === 'closed') {
+                toast.info('Payment window closed. If debited, check order #' + orderID + ' before retrying.');
+                return;
             }
+            if (result === 'paid') {
+                finishCart();
+                clearCheckoutIdempotencyKey(idempotencyKey, 'guest-main');
+            }
+            else toast.info('Checking payment. Please do not place another order.');
+            navigate(`/order-confirmed/${orderID}`);
         } catch (error) {
-            toast.error("error", { autoClose: 1500, })
-            console.log("error", error);
-
+            if (error?.response?.data?.code === 'checkout_attempt_failed') {
+                clearCheckoutIdempotencyKey(getCheckoutIdempotencyKey({ ...checkoutProductList, userId: user._id, address: { ...chooseAddress, userId: user._id } }, 'guest-main'), 'guest-main');
+            }
+            toast.error(
+                error?.response?.data?.message || error?.message || "We couldn't start checkout. Please try again.",
+                { autoClose: 2500 }
+            );
+            console.error("Checkout failed:", { status: error?.response?.status || error?.status || "unknown" });
         }
         finally{
             UpdateUser()
@@ -321,7 +334,27 @@ export default function CheckoutWithoutAuth() {
     }, [cartAllData])
 
     useEffect(() => {
-        authCheckFunc()
+        let active = true
+        const changed = event => {
+            if (event.key === 'usertoken' || event.key === null) requireVerification()
+        }
+        window.addEventListener('storage', changed)
+        restoreGuestSession(localStorage, async token => {
+            const { data } = await axios.get(`${Url}/user/profile`, {
+                headers: { Authorization: 'Bearer ' + token }
+            })
+            return data
+        }).then(session => {
+            if (active && session) return openCheckout(session)
+        }).catch(() => {
+            if (active) requireVerification()
+        }).finally(() => {
+            if (active) setCheckingSession(false)
+        })
+        return () => {
+            active = false
+            window.removeEventListener('storage', changed)
+        }
     }, [])
 
 
@@ -364,16 +397,19 @@ export default function CheckoutWithoutAuth() {
                                                                     )
                                                                 })}
                                                             </div> : null}
-                                                        {!otpSuccess &&
+                                                        {checkingSession && <p role="status">Checking your session…</p>}
+                                                        {otpError && <p role="alert" className="text-danger">{otpError}</p>}
+                                                        {!checkingSession && !otpSuccess && !showOTP &&
                                                             <form onSubmit={(e) => submitUserProfile(e)}>
+                                                                <p>Verify your email to continue. We’ll send a six-digit code to your email address.</p>
                                                                 <div className="row align-items-end">
                                                                     <div className="col-lg-6 col-md-6 col-12 mb-2">
                                                                         <label htmlFor="name">Full Name</label>
-                                                                        <input type="text" name="name" className="form-control" onChange={e => inputUserHandle(e)} required />
+                                                                        <input type="text" name="name" value={userValue.name || ""} className="form-control" onChange={e => inputUserHandle(e)} required />
                                                                     </div>
                                                                     <div className="col-lg-6 col-md-6 col-12 mb-2">
                                                                         <label htmlFor="name">Email</label>
-                                                                        <input type="email" name="email" className="form-control" onChange={e => inputUserHandle(e)} required />
+                                                                        <input type="email" name="email" value={userValue.email || ""} className="form-control" onChange={e => inputUserHandle(e)} required />
                                                                     </div>
                                                                     <div className="col-lg-6 col-md-6 col-12 mb-2">
                                                                         <div className="form-group">
@@ -394,7 +430,7 @@ export default function CheckoutWithoutAuth() {
                                                                                     className="form-control border-0 shadow-sm outline-none border-none"
                                                                                     placeholder="Number"
                                                                                     onChange={e => inputUserHandle(e)}
-                                                                                    value={userValue.phone}
+                                                                                    value={userValue.phone || ''}
                                                                                     minLength={10}
                                                                                     maxLength={10}
                                                                                     required
@@ -404,7 +440,7 @@ export default function CheckoutWithoutAuth() {
                                                                     </div>
                                                                     {!showOTP &&
                                                                         <div className="col-lg-6 col-md-6 col-12 mb-2 ">
-                                                                            <button className="btn btn-primary verify-btn" type="submit" disabled={loadingVerify}> {!loadingVerify ? <>Verify your number</> : <ClipLoader size={20} color={"#ffffff"} />} </button>
+                                                                            <button className="btn btn-primary verify-btn" type="submit" disabled={loadingVerify}> {!loadingVerify ? <>Send email OTP</> : <ClipLoader size={20} color={"#ffffff"} />} </button>
                                                                         </div>}
 
                                                                 </div>
@@ -412,16 +448,17 @@ export default function CheckoutWithoutAuth() {
                                                         }
                                                         {showOTP &&
                                                             <form action="" onSubmit={(e) => checkOTPFunc(e)}>
-                                                                <small className="text-danger fs-12">{otpError}</small>
+                                                                <p role="status">Enter the code sent to {userValue.email}.</p>
                                                                 <div className="row align-items-end">
                                                                     <div className="col-lg-6 col-md-6 col-12 mb-2">
 
                                                                         <label htmlFor="otp">Enter OTP</label>
-                                                                        <input type="phone" name="otp" className="form-control" onChange={e => setOTP(e.target.value)} required />
+                                                                        <input id="otp" type="text" inputMode="numeric" autoComplete="one-time-code" pattern="[0-9]{6}" maxLength={6} value={otp} name="otp" className="form-control" onChange={e => setOTP(e.target.value)} required />
                                                                     </div>
                                                                     <div className="col-lg-6 col-md-6 col-12 mb-2">
-                                                                        <button className="btn btn-success me-3" type="submit">Sumbit</button>
-                                                                        <span className="border-0 no-border bg-transparent pointer" onClick={e => submitUserProfile(e)}>resend OTP</span>
+                                                                        <button className="btn btn-success me-3" type="submit" disabled={loadingVerify}>Verify email</button>
+                                                                        <button type="button" className="btn btn-link" disabled={loadingVerify} onClick={submitUserProfile}>Resend OTP</button>
+                                                                        <button type="button" className="btn btn-link" disabled={loadingVerify} onClick={() => { setSHowOTP(false); setOTP(''); setOTPError('') }}>Change email</button>
                                                                     </div>
                                                                 </div>
                                                             </form>}
@@ -509,7 +546,7 @@ export default function CheckoutWithoutAuth() {
                                                                 </div>
                                                                 <div className="d-flex align-items-center mb-2 pb-2">
                                                                     <input type="radio" name="paymentType" value={"prepaid"} onChange={e => setPaymentType(e.target.value)} selected={paymentType == 'prepaid'} required />
-                                                                    <label htmlFor="paymentType">Pay Now</label>
+                                                                    <label htmlFor="paymentType">Pay online via Razorpay</label>
                                                                 </div>
                                                                 <hr />
                                                                 <div>
@@ -627,4 +664,5 @@ export default function CheckoutWithoutAuth() {
         </>
     );
 }
+
 

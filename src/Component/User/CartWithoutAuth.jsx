@@ -51,13 +51,13 @@ export default function CartWithoutAuth() {
         totalMrp = totalMrp + (product.mrp * product.quantity)
         totalsalePrice = totalsalePrice + (product.salePrice * product.quantity)
         totaldiscount = totaldiscount + ((product.mrp - product.salePrice) * product.quantity)
-        totaloffer = totaloffer + (((product.salePrice * product.discount) / 100) * product.quantity) 
+        totaloffer = totaloffer + Math.ceil(product.salePrice * (product.discount || 0) / 100) * product.quantity 
       })
       setMrp(Number(totalMrp).toFixed(2))
       setSalePrice(Number(totalsalePrice).toFixed(2))
       setDiscount(Math.floor(totaldiscount).toFixed(2))
       setOffer(Math.floor(totaloffer).toFixed(2)) 
-      setTotalCheckout(Number(Math.floor(totalsalePrice) - Math.floor(totaloffer) + diliveryCharge).toFixed(2))
+      setTotalCheckout(Number(totalsalePrice - totaloffer + diliveryCharge).toFixed(2))
     }
   }
  
@@ -278,4 +278,5 @@ export default function CartWithoutAuth() {
     </>
   );
 }
+
 

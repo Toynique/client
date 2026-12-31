@@ -18,10 +18,8 @@ const UpdateUser = async () => {
                 // dispatch(adduser((response.data)))
             } 
         } catch (error) {
-            console.log(error);
-            console.log(error.response.status);
-            if(error.response.status == 401){
-                console.log("this is error user profile data"); 
+            console.error('Profile update failed:', { status: error?.response?.status || 'unknown' });
+            if(error?.response?.status == 401){
             }
 
         }
