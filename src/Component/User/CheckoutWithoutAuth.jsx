@@ -130,7 +130,11 @@ export default function CheckoutWithoutAuth() {
         const products = localStorage.getItem('cartProducts')
         if (products) {
             const productsArr = await JSON.parse(products)
-            setCartAllData(productsArr)
+            // Saved carts hold old product details; show today's catalogue prices.
+            setCartAllData(productsArr.map(item => {
+                const current = productAllData?.find(data => data._id === item._id)
+                return current ? { ...current, quantity: item.quantity || 1 } : item
+            }))
             priceUpdateFunc()
         }
     }
