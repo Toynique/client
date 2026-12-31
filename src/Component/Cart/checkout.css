@@ -65,3 +65,25 @@
 }
 .co-paynote{margin:14px 0 0;font-size:13px;text-align:center;color:#7A5238}
 .co-notice{margin:0;padding:14px 16px;text-align:center;background:#FCE7C3;color:#4A2312;font-weight:700}
+
+/* Order confirmation */
+.co-hero{max-width:720px;margin:0 auto 32px;text-align:center}
+.co-hero h1{text-wrap:balance;margin-bottom:10px}
+.co-seal{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;margin-bottom:18px;border-radius:50%;background:#4A2312;color:#FFF8E8;font-size:40px;border:4px solid #FFF8E8;outline:2px solid #D9A73E}
+.co-seal.is-waiting{background:#FCE7C3;color:#4A2312}
+.co-orderno{display:inline-block;padding:8px 20px;border:1.5px dashed #B5813F;border-radius:999px}
+.co-herobuttons{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
+.co-btn-inline{display:inline-flex;width:auto;margin-top:8px;min-height:48px}
+.co-btn-light{background:#FFF8E8;color:#4A2312;border:1.5px solid #E3C58E}
+.co-btn-light:hover{background:#FFFFFF;color:#4A2312}
+.co-receipt{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;max-width:980px;margin:0 auto;align-items:start}
+.co-receipt .co-panel{margin:0}
+.co-receipt .co-mini li>span:not(.co-art){flex:1;min-width:0}
+.co-receipt .co-mini li>strong{white-space:nowrap}
+.co-totals{margin:0;border-top:1px solid #E3C58E;padding-top:10px}
+.co-totals>div{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:5px 0}
+.co-totals dt{font-weight:400}.co-totals dd{margin:0;font-weight:700;white-space:nowrap}
+.co-totals .co-grand{font-size:21px}.co-grand dt{font-weight:700}.co-grand small{font-size:12.5px;font-weight:400;color:#7A5238}
+.co-to b{display:block;text-transform:capitalize}
+.co-to{overflow-wrap:anywhere;line-height:1.7}
+@media (max-width:760px){.co-receipt{grid-template-columns:minmax(0,1fr)}}
