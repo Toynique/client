@@ -137,6 +137,7 @@
 .sb-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(420px,100%),1fr));gap:24px;margin-top:40px;align-items:start}
 .sb-toy .sb-card.sb-panel{position:static;transform:none;opacity:1;transition:none;display:block;padding:26px}
 .sb-panel h2{font:400 28px 'Young Serif',Georgia,serif;margin-bottom:10px}
+.sb-row span{text-align:right}
 .sb-row{display:flex;justify-content:space-between;gap:16px;padding:8px 0;border-bottom:1px solid #EBD9B8}
 .sb-sizecard svg{display:block;width:100%;fill:#4A2312;font-weight:800}
 .sb-friendsh{margin-top:44px !important}
