@@ -1,3 +1,4 @@
+import { passwordRule, passwordError } from '../../utils/customerPassword';
 import React, { useEffect, useState } from "react";
 import "../../Css/Profile.css";
 import Navbar from "../Header/Navbar";
@@ -269,6 +270,8 @@ const Profile = () => {
     e.preventDefault();
     setPasswordErr("")
     try {
+      const issue = passwordError(passwordFormValue?.password);
+      if (issue) return setPasswordErr(issue);
       if (!(passwordFormValue.password === passwordFormValue.confirmPassword)) {
         setPasswordErr('Your Password and Confirm Password are not matched')
         return
@@ -276,11 +279,9 @@ const Profile = () => {
       const response = await axios.put(`${Url}/user/createPassword/${user._id}`, passwordFormValue, { headers: { Authorization: `Bearer ${localStorage.getItem('usertoken') || ''}` } })
       setCreatePasswordModel(false)
       if (response.status === 200) {
-        let userdata = response.data
-        dispatch(adduser(userdata))
-        userdata = JSON.stringify(userdata);
         localStorage.removeItem('usertoken');
         localStorage.removeItem('userdata');
+        dispatch(removeuser());
         navigate('/login');
       }
     } catch (error) {
@@ -292,6 +293,8 @@ const Profile = () => {
     e.preventDefault();
     setPasswordErr('')
     try {
+      const issue = passwordError(passwordFormValue?.password);
+      if (issue) return setPasswordErr(issue);
       if (!(passwordFormValue.password === passwordFormValue.confirmPassword)) {
         setPasswordErr('Your Password and Confirm Password are not matched')
         return
@@ -302,6 +305,7 @@ const Profile = () => {
         toast.success("Password changed successfully. Please sign in again.", { autoClose: 1500, });
         localStorage.removeItem('usertoken');
         localStorage.removeItem('userdata');
+        dispatch(removeuser());
         navigate('/login');
         setResetPasswordModel(false)
       }
@@ -661,6 +665,7 @@ const Profile = () => {
                 <div className="form-group mb-3">
                   <label htmlFor="password">Password</label>
                   <input type={showConfirmPassword ? 'text' : 'password'} name="password" id="password" className="form-control p-2 no-outline" onChange={e => passwordHandle(e)} placeholder="Enter Your Password" required />
+                  <small>{passwordRule}</small>
                 </div>
                 <div className="form-group mb-3">
                   <label htmlFor="confirmPassword">Confirm Password</label>
@@ -706,6 +711,7 @@ const Profile = () => {
                 <div className="form-group mb-3">
                   <label htmlFor="password">New Password</label>
                   <input type={showConfirmPassword ? 'text' : 'password'} name="password" id="password" className="form-control p-2 no-outline" onChange={e => passwordHandle(e)} placeholder="Enter Your New Password" required />
+                  <small>{passwordRule}</small>
                 </div>
                 <div className="form-group mb-3">
                   <label htmlFor="confirmPassword">Confirm New Password</label>

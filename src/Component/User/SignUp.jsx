@@ -1,3 +1,4 @@
+import { passwordRule, passwordError } from '../../utils/customerPassword';
 import React, {useEffect, useState} from "react"; 
 import Button from "@mui/material/Button";
 import CssBaseline from "@mui/material/CssBaseline";
@@ -38,6 +39,8 @@ const SignUp = ()=>{
     const {name, email, phone, password} = dataObj 
     try { 
       if(name && email && phone && password){
+      const issue = passwordError(password);
+      if (issue) return setErrMsg(issue);
       await axios.post(`${Url}/user/add`, dataObj).then((e)=>{
           console.log("before success");
           Swal.fire({
@@ -171,7 +174,7 @@ const SignUp = ()=>{
                             required
                             fullWidth
                             name="password"
-                            label="Password"
+                            label="Password" helperText={passwordRule}
                             type="password"
                             id="password"
                             autoComplete="new-password"
