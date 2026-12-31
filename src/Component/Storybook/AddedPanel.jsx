@@ -10,7 +10,7 @@ import { CART_EVENT, isSignedIn, priceOf, readGuestCart, rupees } from './useAdd
 import { shortName } from './themes'
 import './storybook.css'
 
-// Every toy in whichever cart the shopper is using, with the one just added at the top.
+// Every toy in whichever cart the shopper is using, in the order they were added.
 function useCartLines(added) {
   const dispatch = useDispatch()
   const accountCart = useSelector(store => store.cart.data)
@@ -30,7 +30,6 @@ function useCartLines(added) {
     : guest.map(item => ({ lineId: item._id, quantity: Number(item.quantity) || 1, product: item }))
   // the account cart can take a moment to come back after adding
   if (added && !lines.some(line => line.product._id === added._id)) lines.push({ lineId: null, quantity: 1, product: added })
-  lines.sort((a, b) => (b.product._id === added?._id) - (a.product._id === added?._id))
 
   const change = async (line, next) => {
     if (next < 1 || next > maxOf(line.product) || busy || !line.lineId) return
@@ -68,6 +67,8 @@ export default function AddedPanel({ product, onClose }) {
     return () => window.removeEventListener('keydown', onKey)
   }, [product])
 
+  useEffect(() => { document.querySelector('.sb-just')?.closest('.sb-ci')?.scrollIntoView({ block: 'nearest' }) }, [product, lines.length])
+
   if (!product) return null
   const count = lines.reduce((sum, line) => sum + line.quantity, 0)
   const subtotal = lines.reduce((sum, line) => sum + priceOf(line.product) * line.quantity, 0)
@@ -75,13 +76,14 @@ export default function AddedPanel({ product, onClose }) {
     <>
       <div className="sb-veil" onClick={onClose} />
       <aside className="sb-drawer" role="dialog" aria-label="Your cart">
-        <h2 className="sb-drawer-title">{shortName(product)} is in your cart</h2>
+        <h2 className="sb-drawer-title">Your cart</h2>
         <div className="sb-items">
           {lines.map(line => (
             <div className="sb-ci" key={line.product._id}>
               <Photo src={line.product.images?.[0]} width={256} />
               <div>
                 <strong>{line.product.productName}</strong>
+                {line.product._id === product._id && <span className="sb-just">Just added</span>}
                 <div>{rupees(priceOf(line.product))} each</div>
                 <div className="sb-qty">
                   <button type="button" aria-label={`One less ${shortName(line.product)}`} disabled={!line.lineId || busy || line.quantity <= 1} onClick={() => change(line, line.quantity - 1)}>−</button>

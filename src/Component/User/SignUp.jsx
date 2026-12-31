@@ -1,5 +1,5 @@
 import { passwordError } from '../../utils/customerPassword';
-import React, {useEffect, useState} from "react"; 
+import React, {useEffect, useRef, useState} from "react"; 
 import Button from "@mui/material/Button";
 import CssBaseline from "@mui/material/CssBaseline";
 import TextField from "@mui/material/TextField"; 
@@ -15,11 +15,12 @@ import { Link } from "react-router-dom";
 import { useNavigate } from "react-router-dom"; 
 import axios from "axios";
 // import Swal from 'sweetalert2'; 
-import Swal from 'sweetalert2/dist/sweetalert2.all.js';
+import { emailProblem, phoneProblem } from '../../utils/signupCheck';
 import { Url } from "../../url/url" ;
 
 import sideBanner from '/assets/img/sidebanner.jpg'  
 import './Forgot.css';
+import './passwordChecks.css';
 import PasswordChecks from './PasswordChecks';
 import logoImg from '/assets/img/logo-dark.png'
 
@@ -29,6 +30,8 @@ const SignUp = ()=>{
   const [errMsg, setErrMsg] = useState('')
 
   const [typed, setTyped] = useState('')
+  const [busy, setBusy] = useState(false)
+  const sending = useRef(false)
   const handleSubmit = async(event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -39,46 +42,29 @@ const SignUp = ()=>{
       password: data.get("password"),
       isVerify : 0
     }; 
-    const {name, email, phone, password} = dataObj 
-    try { 
-      if(name && email && phone && password){
-      const issue = passwordError(password);
-      if (issue) return setErrMsg(issue);
-      await axios.post(`${Url}/user/add`, dataObj).then((e)=>{
-          Swal.fire({
-              position: 'top-end',
-              icon: 'success',
-              title: 'Signup Success',
-              showConfirmButton: false,
-              timer: 1500
-            }) 
-            setErrMsg('')
-            const id = e.data._id
-            navigate(`/user-verification-check/${id}`) 
-          })
-        } 
-      else{
-          Swal.fire('All fields are required')
-          setErrMsg('All fields are required')
-        }
-      }
-      catch (error) { 
-          if(error.response){
-            (error.response.status === 409) ? 
-            setErrMsg(`${error.response.statusText}`) : null 
-          }
-          else{
-            Swal.fire({
-              position: 'top-end',
-              icon: 'error',
-              title: 'something went wrong',
-              showConfirmButton: false,
-              timer: 1500
-            }) 
-          }
-      }
-  }; 
- 
+    const {name, email, phone, password} = dataObj
+    if (sending.current) return;
+    setErrMsg('')
+    const issue = !(name && email && phone && password) ? 'Please fill in all four fields.'
+      : emailProblem(email) || phoneProblem(phone) || passwordError(password);
+    if (issue) return setErrMsg(issue);
+    sending.current = true
+    setBusy(true)
+    try {
+      const { data: created } = await axios.post(`${Url}/user/add`, { ...dataObj, email: email.trim() })
+      navigate(`/user-verification-check/${created._id}`)
+    }
+    catch (error) {
+      setErrMsg(error?.response?.status === 409
+        ? 'An account with this email already exists. Please sign in, or use Forgot password.'
+        : error?.response?.data?.message || 'We could not create your account. Please try again.')
+    }
+    finally {
+      sending.current = false
+      setBusy(false)
+    }
+  };
+
   const auth = localStorage.getItem('usertoken')
   useEffect(()=>{
       if(auth){
@@ -128,7 +114,7 @@ const SignUp = ()=>{
                     >
                       <Grid container spacing={2}> 
                         <Grid item xs={12}>
-                          <small className="text-danger">{errMsg}</small>
+                          {errMsg && <p role="alert" className="tn-auth-error">{errMsg}</p>}
                         </Grid>
                         <Grid item xs={12}>
                           <TextField
@@ -178,9 +164,10 @@ const SignUp = ()=>{
                         type="submit"
                         fullWidth
                         variant="contained"
+                        disabled={busy}
                         sx={{ mt: 3, mb: 2 }}
                       >
-                        Sign Up
+                        {busy ? 'Creating your account…' : 'Sign Up'}
                       </Button>
                       <div className="d-flex justify-content-center mb-2">
                         <Link className="btn tn-lux-google d-flex align-items-center" onClick={

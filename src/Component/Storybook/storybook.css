@@ -278,3 +278,5 @@
 .sb-shop .sb-cell>.sb-item:hover{transform:none;box-shadow:none}
 .sb-shop .sb-cell>.sb-quick{margin:0 12px;min-height:44px;padding:0 10px}
 .sb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+
+.sb-just{display:block;width:fit-content;margin:3px 0;padding:2px 10px;border-radius:999px;background:#DCE8C2;color:#2E5B22;font:800 12px Nunito,sans-serif}
