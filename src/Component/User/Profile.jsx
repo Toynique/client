@@ -1,4 +1,5 @@
 import { passwordRule, passwordError } from '../../utils/customerPassword';
+import { cancelOrderNotice } from '../../utils/cancelOrderNotice';
 import React, { useEffect, useState } from "react";
 import "../../Css/Profile.css";
 import Navbar from "../Header/Navbar";
@@ -357,7 +358,14 @@ const Profile = () => {
 
     } catch (error) {
       console.log("cancel response error", error);
-      if (error?.response.status === 401) {
+      const notice = cancelOrderNotice(error)
+      if (notice) {
+        setCancelOrderModal(false)
+        Swal.fire({ icon: 'info', title: notice })
+        orderListFunc();
+        return
+      }
+      if (error?.response?.status === 401) {
         Swal.fire({
           position: 'top-end',
           icon: 'warning',
