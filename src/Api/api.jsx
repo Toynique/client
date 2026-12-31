@@ -42,9 +42,12 @@ export const userVerifyCheck = async(id)=>{
         
     }
 }
-export const userAccountVerify = async(id)=>{
+export const userAccountVerify = async(id, token)=>{
+    if (!/^[a-f0-9]{24}$/i.test(id || "") || !/^[a-f0-9]{64}$/.test(token || "")) {
+        throw new Error("A valid email verification link is required.");
+    }
     try {
-        const response = await axios.post(`${Url}/user/verify-account/${id}`, {"isVerify" : 1})
+        const response = await axios.post(`${Url}/user/verify-account/${id}`, { token })
         // console.log("verify account user", response);
         Swal.fire({
             position: 'top-end',
