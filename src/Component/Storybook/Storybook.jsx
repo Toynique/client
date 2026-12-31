@@ -3,6 +3,8 @@ import { Link } from 'react-router-dom'
 import Photo from './Photo'
 import useAddToCart, { priceOf, wasPriceOf, rupees } from './useAddToCart'
 import AddedPanel from './AddedPanel'
+import Heart from './Heart'
+import useWishlist from './useWishlist'
 import { themeFor, shortName } from './themes'
 import { CLOUD, SCENES } from './scenes'
 import './storybook.css'
@@ -30,6 +32,10 @@ export const Window = ({ product, className = '', width = 640, load = true, alt 
 )
 
 // React 18 needs a string here; React 19 needs a boolean.
+const Glyph = ({ d }) => (
+  <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d={d} /></svg>
+)
+
 const INERT = React.version.startsWith('18') ? '' : true
 const productPath = product => `/productview/${product.slug}/${product._id}`
 const prefersStill = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
@@ -41,6 +47,7 @@ export default function Storybook({ products }) {
   const hovering = useRef(false)
   const touchX = useRef(0)
   const { add, added, close } = useAddToCart()
+  const wishlist = useWishlist()
   const minis = useRef(null)
 
   const ordered = [...products].sort((a, b) => themeFor(a).index - themeFor(b).index)
@@ -186,11 +193,18 @@ export default function Storybook({ products }) {
             </button>
           ))}
         </div>
-        <div className="sb-bar">
-          <button type="button" className="sb-tab sb-brown" onClick={() => to(at - 1)}>Back</button>
-          <span aria-live="polite" className="sb-label">{at === 0 ? 'Cover' : at === last ? 'All friends' : `${shortName(ordered[at - 1])}, ${at} of ${count}`}</span>
-          <button type="button" className="sb-tab sb-brown" onClick={() => to(at + 1)}>Turn page</button>
-          <button type="button" className="sb-tab sb-go" onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : 'Play'}</button>
+        <div className="sb-bar sb-controls">
+          <button type="button" className="sb-round" aria-label="Previous page" onClick={() => to(at - 1)} disabled={at === 0}><Glyph d="M15 5l-7 7 7 7" /></button>
+          <div className="sb-progress">
+            <span aria-live="polite" className="sb-label">{at === 0 ? 'Cover' : at === last ? 'All friends' : `${shortName(ordered[at - 1])}, ${at} of ${count}`}</span>
+            <div className="sb-dots">
+              {ordered.map((product, i) => (
+                <button type="button" key={product._id} aria-label={`Turn to ${shortName(product)}`} aria-current={at === i + 1 ? 'page' : undefined} onClick={() => to(i + 1)} />
+              ))}
+            </div>
+          </div>
+          <button type="button" className="sb-round sb-play" aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying(!playing)}><Glyph d={playing ? "M9 6v12M15 6v12" : "M8 5l11 7-11 7z"} /></button>
+          <button type="button" className="sb-round sb-next" aria-label="Turn page" onClick={() => to(at + 1)} disabled={at === last}><Glyph d="M9 5l7 7-7 7" /></button>
         </div>
       </div>
 
@@ -200,11 +214,14 @@ export default function Storybook({ products }) {
           {ordered.map(product => {
             const theme = themeFor(product)
             return (
-              <Link key={product._id} to={productPath(product)} className="sb-item">
+              <div key={product._id} className="sb-cell">
+              <Link to={productPath(product)} className="sb-item">
                 <span style={{ background: theme.tint }}><span><Photo src={product.images?.[0]} width={640} alt={product.altTag || product.productName} loading="lazy" /></span></span>
                 <strong>{shortName(product)}</strong>{theme.animal && <em>the {theme.animal}</em>}<b>{rupees(priceOf(product))}</b>
                 {!(product.totalProduct > 0) && <em>Out of stock</em>}
               </Link>
+              <Heart saved={wishlist.isSaved(product._id)} name={shortName(product)} disabled={wishlist.busy} onClick={() => wishlist.toggle(product._id)} />
+              </div>
             )
           })}
         </div>

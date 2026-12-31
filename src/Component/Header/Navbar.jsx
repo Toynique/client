@@ -7,6 +7,7 @@ import { removeuser } from '../../redux/slice/user'
 import { cartdata } from '../../redux/slice/cart'
 import cartIcon from '/assets/icon/cart_icon.svg'
 import { themeFor } from '../Storybook/themes'
+import useWishlist, { useMergeGuestWishlist } from '../Storybook/useWishlist'
 
 
 
@@ -17,7 +18,7 @@ const Icon = ({ d }) => (
 
 const Navbar = () => {
   const cartAlldata = useSelector(store => store.cart.data)
-  const wishlistalldata = useSelector(store => store.wishlist.data)
+  const { count: wishCount } = useWishlist()
   const [active, setActive] = useState(false)
   const [isLogin, setIsLogin] = useState(false)
   let firstName = ''
@@ -41,6 +42,7 @@ const Navbar = () => {
   const searchInput = useRef(null)
   const navigate = useNavigate()
   const dispatch = useDispatch()
+  useMergeGuestWishlist(isLogin)
 
   const searchProduct = (e) => {
     setSearchValue(e.target.value)
@@ -123,8 +125,8 @@ const Navbar = () => {
             <NavLink to="/" end onClick={closeMenu}>Home</NavLink>
             <NavLink to="/products" onClick={closeMenu}>Shop all toys</NavLink>
             <NavLink to="/blog" onClick={closeMenu}>Stories</NavLink>
+            <NavLink to="/wishlist" onClick={closeMenu}>Wishlist{wishCount > 0 ? ` (${wishCount})` : ''}</NavLink>
             {isLogin ? <>
-              <NavLink to="/wishlist" onClick={closeMenu}>Wishlist{wishlistalldata.length > 0 ? ` (${wishlistalldata.length})` : ''}</NavLink>
               <NavLink to="/profile" onClick={closeMenu}>My orders</NavLink>
               <button type='button' onClick={() => { closeMenu(); logout() }}>Log out</button>
             </> : <NavLink to="/login" onClick={closeMenu}>Log in</NavLink>}

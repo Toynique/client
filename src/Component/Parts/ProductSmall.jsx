@@ -1,20 +1,17 @@
-import React, { useEffect, useState, useRef } from 'react'
-import { useDispatch, useSelector } from 'react-redux'
+import React, { useEffect, useState } from 'react'
+import { useSelector } from 'react-redux'
 import Rating from '@mui/material/Rating';
 import { Modal, Button } from 'react-bootstrap'; 
 import { CSSTransition } from 'react-transition-group'; 
 import { Link, useNavigate } from 'react-router-dom'  
-import { addWishlistApi, removeWishlist } from '../../Api/api'
-import { wishlistdata } from '../../redux/slice/wishlist';
+import useWishlist from '../Storybook/useWishlist'
 import UserAddressUpdateModel from './UserAddressUpdateModel';
 import AddedPanel from '../Storybook/AddedPanel';
 import useAddToCart, { priceOf, rupees } from '../Storybook/useAddToCart';
-import { toast } from 'react-toastify';
 import Slider from 'react-slick';
 
 
 const ProductSmall = (props) => {
-    const dispatch = useDispatch()  
     const navigation = useNavigate()
     const ratingAllData = useSelector(store=>store.rating.data)
     const {productData, newActive, saleActive=true} = props
@@ -23,11 +20,8 @@ const ProductSmall = (props) => {
     const [auth, setAuth]= useState(false)
     const [showSlider, setShowSlider] = useState(false)
 
-    const wishlist = useSelector(store => store.wishlist.data)
-    const wishlistLoading = useSelector(store => store.wishlist.isLoading)
-    const saved = auth && wishlist.find(item => item.productId === productData._id)
-    const pending = useRef(false)
-    const [busy, setBusy] = useState(false)
+    const wishlist = useWishlist()
+    const saved = wishlist.isSaved(productData._id)
     const { add, added, close } = useAddToCart()
 
     var settings = {
@@ -63,26 +57,6 @@ const ProductSmall = (props) => {
           setAuth(false)
         }
     }
-    const addWishlistFunc = async(productId)=>{
-        if (pending.current) return
-        const userdata = localStorage.getItem('userdata')
-        const usertoken = localStorage.getItem('usertoken')
-        if (!userdata || !usertoken) { handleShow('wishlist'); return }
-        if (wishlistLoading) return
-        pending.current = true
-        setBusy(true)
-        try {
-            const userId = JSON.parse(userdata)._id
-            const result = saved ? await removeWishlist(saved._id) : await addWishlistApi(userId, productId)
-            await dispatch(wishlistdata(userId)).unwrap()
-            if (!result || result instanceof Error) toast.error("Could not update wishlist", {toastId: "wishlist-error", autoClose: 1500})
-        } catch {
-            toast.error("Could not update wishlist", {toastId: "wishlist-error", autoClose: 1500})
-        } finally {
-            pending.current = false
-            setBusy(false)
-        }
-    }
     const handleShow = (reason = 'cart') =>{
         setLoginReason(reason) 
         setShowModal(true)
@@ -111,7 +85,7 @@ const ProductSmall = (props) => {
                 </Slider>  
             </Link>
             <div className="saveicon">
-              <button className=' btn border-0 p-1 lh-1 text-muted wishicon d-block' type='button' disabled={busy || (auth && wishlistLoading)} aria-pressed={Boolean(saved)} aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'} onClick={()=>addWishlistFunc(productData._id)} > 
+              <button className=' btn border-0 p-1 lh-1 text-muted wishicon d-block' type='button' disabled={wishlist.busy} aria-pressed={Boolean(saved)} aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'} onClick={()=>wishlist.toggle(productData._id)} > 
               <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill={saved ? '#e54865' : 'none'} stroke={saved ? '#e54865' : 'currentColor'} strokeWidth="1.8"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
               </button>
               {/* {auth? 
