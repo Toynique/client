@@ -151,7 +151,7 @@ const PrivacyPolicy = () => {
           </p>
           <h2 className="mt-3">Email Opt-Out</h2>
           <p></p>You can opt out of receiving our marketing emails. To stop
-          receiving our promotional emails, please email communications@toyniquetoys.com.
+          receiving our promotional emails, please email care@toyniquetoys.com.
           It may take about ten days to process your request. Even if you opt
           out of getting marketing messages, we will still be sending you
           transactional messages through email and SMS about your purchases.
@@ -167,10 +167,9 @@ const PrivacyPolicy = () => {
           <p>
             In accordance with Information Technology Act 2000 and rules made
             there under, the name and contact details of the Grievance Officer
-            are provided below: Ms. Mishra 9112A, 09th Floor, Gaur City Mall, Greater Noida West, Gautambuddh Nagar, Uttar Pradesh- 201304, Phone:
-            +91-7011397408 Email: communications@toyniquetoys.com If you have any
+            are provided below: Ms. Mishra 9112A, 09th Floor, Gaur City Mall, Greater Noida West, Gautambuddh Nagar, Uttar Pradesh- 201304, Email: care@toyniquetoys.com If you have any
             questions about this Policy or other privacy concerns, you can also
-            email us at communications@toyniquetoys.com
+            email us at care@toyniquetoys.com
           </p>
           <h2 className="mt-3">Updates to this policy</h2>
           <p>

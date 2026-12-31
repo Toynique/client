@@ -114,8 +114,10 @@ export default function Storybook({ products }) {
           {theme.rhyme.length > 0 && <p className="sb-rhyme">{theme.rhyme[0]}<br />{theme.rhyme[1]}</p>}
           <p className="sb-p">{theme.line}</p>
           <div className="sb-buy">
-            <strong className="sb-price">{rupees(priceOf(product))}</strong>
-            {wasPriceOf(product) && <span className="sb-mrp">{rupees(wasPriceOf(product))}</span>}
+            <div className="sb-buy__price">
+              <strong className="sb-price">{rupees(priceOf(product))}</strong>
+              {wasPriceOf(product) && <span className="sb-mrp">{rupees(wasPriceOf(product))}</span>}
+            </div>
             <button type="button" className="sb-tab" style={{ background: theme.button }} disabled={soldOut} onClick={() => addAndPause(product)}>{soldOut ? 'Out of stock' : 'Add to cart'}</button>
             <Link className="sb-tab sb-more" to={productPath(product)}>Meet this friend</Link>
           </div>

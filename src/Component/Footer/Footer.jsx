@@ -12,8 +12,7 @@ const Footer = () => (
       <img src="/assets/img/logo-dark.png" alt="Toynique" width={170} />
       <p className='tn-foot-line'>Soft friends with stories to tell.</p>
       <p className='tn-foot-contact'>
-        <a href="mailto:happiness@toyniquetoys.com">happiness@toyniquetoys.com</a>
-        <a href="tel:+917011397408">+91 70113 97408</a>
+        <a href="mailto:care@toyniquetoys.com">care@toyniquetoys.com</a>
       </p>
       <nav aria-label='Footer'>
         <Link to="/">Home</Link>

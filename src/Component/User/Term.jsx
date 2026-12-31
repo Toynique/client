@@ -18,7 +18,7 @@ const Term = () => {
     <p>Opt Out Procedure: We provide 3 easy ways to opt out of from future solicitations.</p>
     <ol>
       <li> You may use the opt out link found in any email solicitation that you may receive.</li>
-      <li> You may also choose to opt out, via sending your email address to: communications@toyniquetoys.com</li>
+      <li> You may also choose to opt out, via sending your email address to: care@toyniquetoys.com</li>
       <li> You may send a written remove request to Rudved Enterprises (OPC) Private Limited</li>
     </ol>
     {/* <p>Proprietary Rights. Rudved Enterprises (OPC) Private Limited has proprietary rights and trade secrets in the Products. You may not copy, reproduce, resell or redistribute any Product manufactured and/or distributed by PIKOLI DESIGN CONSULTANCY LLP. THINK CMYK STUDIOS also has rights to all trademarks and trade dress and specific layouts of this webpage, including calls to action, text placement, images and other information.</p> */}
