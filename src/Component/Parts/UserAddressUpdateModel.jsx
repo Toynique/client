@@ -16,25 +16,26 @@ const UserAddressUpdateModel = ({ show, handleClose, showAddAddress  }) => {
     const addressAllData = useSelector(store=>store.address.data)
 
      
-    const updateAddressFunc = async()=>{ 
-      const response = localStorage.getItem('userdata') 
-        // const findAdd = await addressAllData.find(data=> data._id === user.address) 
-        if(response.address){
-        const findAdd = await addressAllData.find(data=> data._id === response.address) 
-        setAddress(findAdd)
-        }
+    const updateAddressFunc = () => {
+      try {
+        const storedUser = JSON.parse(localStorage.getItem('userdata') || 'null');
+        setAddress((Array.isArray(addressAllData) ? addressAllData : []).find(data => data._id === storedUser?.address));
+      } catch { setAddress(undefined); }
     }
-    const changeAddressFunc = async(addressValue)=>{ 
-        setAddress(addressValue)  
-        const userResponce = await axios.post(`${Url}/user/updateAddress`, {userId: user._id, addressId:addressValue._id}, { headers: { Authorization: `Bearer ${localStorage.getItem('usertoken') || ''}` } }) 
-        const {status, data} = userResponce
-        if(status && status == 200){ 
-            let userStr = JSON.stringify(data);
-            localStorage.setItem("userdata", userStr);
-            dispatch(adduser(data))
-            toast.success("Address Changed",  {autoClose: 1500,})
-            handleClose()
-        }
+    const changeAddressFunc = async(addressValue) => {
+      try {
+        const token = localStorage.getItem('usertoken');
+        if (!token || !user?._id) throw new Error('Please sign in again to continue.');
+        const { status, data } = await axios.post(`${Url}/user/updateAddress`, { userId: user._id, addressId: addressValue._id }, { headers: { Authorization: `Bearer ${token}` } });
+        if (status !== 200 || !data?._id) throw new Error('Address change not confirmed.');
+        localStorage.setItem('userdata', JSON.stringify(data));
+        dispatch(adduser(data));
+        setAddress(addressValue);
+        toast.success('Address Changed', { autoClose: 1500 });
+        handleClose();
+      } catch (error) {
+        toast.error(error?.response?.data?.message || error.message || 'Unable to update address.');
+      }
     }
 
     useEffect(()=>{ 
@@ -65,7 +66,7 @@ const UserAddressUpdateModel = ({ show, handleClose, showAddAddress  }) => {
           <div className=" position-relative">
             {/* <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary pointer " onClick={()=>setAddressDisplay(false)}>X </span> */}
             <div className='border p-2 rounded shadow-sm overflow-auto my-3 '>
-            {addressAllData.length > 0 && addressAllData.map((addressValue)=>{
+            {Array.isArray(addressAllData) && addressAllData.length > 0 && addressAllData.map((addressValue)=>{
                 return( 
                     <div className="d-flex align-items-center gap-3 py-1 border-bottom border-bottom-not-last border-1" key={addressValue._id}>
                         <input type="radio" name="addressSelect" checked={address ? address._id === addressValue._id : false}  onChange={e=>changeAddressFunc(addressValue)} />

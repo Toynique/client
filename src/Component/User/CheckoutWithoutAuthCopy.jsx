@@ -221,7 +221,7 @@ export default function CheckoutWithoutAuth() {
         } catch (error) {
             setSHowOTP(false)
             setLoadingVerify(false)
-            console.log(error);
+            console.error('Checkout request failed:', { status: error?.response?.status || error?.status || 'unknown' });
         }
     }
     const checkOTPFunc = async (e) => {
@@ -254,7 +254,7 @@ export default function CheckoutWithoutAuth() {
         } catch (error) {
             setOTPError('')
             setOTP('')
-            console.log(error);
+            console.error('Checkout request failed:', { status: error?.response?.status || error?.status || 'unknown' });
             console.log("error status", error.status);
         }
 
@@ -307,7 +307,7 @@ export default function CheckoutWithoutAuth() {
     }
 
     const changeAddressFunc = (addressValue) => {
-        console.log("onchange Address", addressValue);
+
         
         setAddress(addressValue)
         setGuestAddress(addressValue)
