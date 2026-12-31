@@ -7,7 +7,7 @@ import { productQuantityCart } from '../../Api/api'
 import { cartdata } from '../../redux/slice/cart'
 import Photo from './Photo'
 import { CART_EVENT, isSignedIn, priceOf, readGuestCart, rupees } from './useAddToCart'
-import { shortName } from './themes'
+import { shortName, themeFor } from './themes'
 import './storybook.css'
 
 // Every toy in whichever cart the shopper is using, in the order they were added.
@@ -80,7 +80,7 @@ export default function AddedPanel({ product, onClose }) {
         <div className="sb-items">
           {lines.map(line => (
             <div className="sb-ci" key={line.product._id}>
-              <Photo src={line.product.images?.[0]} width={256} />
+              <span className="sb-ci-pic" style={{ background: themeFor(line.product).tint }}><Photo src={line.product.images?.[0]} width={256} /></span>
               <div>
                 <strong>{line.product.productName}</strong>
                 {line.product._id === product._id && <span className="sb-just">Just added</span>}

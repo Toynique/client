@@ -204,3 +204,11 @@ div.swal2-actions button.swal2-cancel{background:#9C3B2E !important}
 :root:root .Toastify__progress-bar,:root:root .Toastify__progress-bar--wrp{display:none}
 :root:root .Toastify__close-button{color:#4A2312;opacity:.55;align-self:center}
 @media (max-width:480px){:root:root .Toastify__toast-container{width:auto;left:12px;right:12px;padding:0;top:12px}:root:root .Toastify__toast{margin-bottom:8px}}
+
+/* Log in / Log out sits with search and cart on wide screens; phones keep it in the menu. */
+.tn-bar>.tn-account{display:none}
+@media (min-width:992px){
+  .tn-bar .tn-nav .tn-nav-auth{display:none}
+  .tn-bar>.tn-account{display:inline-flex;order:2;flex:none;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:2px solid var(--tn-stitch);border-radius:999px;background:#FFFFFF;color:var(--tn-ink);font:800 15px 'Nunito',sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
+  .tn-bar>.tn-account:hover{border-color:var(--tn-gold);color:var(--tn-ink)}
+}

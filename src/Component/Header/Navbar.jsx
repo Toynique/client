@@ -128,14 +128,17 @@ const Navbar = () => {
             <NavLink to="/wishlist" onClick={closeMenu}>Wishlist{wishCount > 0 ? ` (${wishCount})` : ''}</NavLink>
             {isLogin ? <>
               <NavLink to="/profile" onClick={closeMenu}>My orders</NavLink>
-              <button type='button' onClick={() => { closeMenu(); logout() }}>Log out</button>
-            </> : <NavLink to="/login" onClick={closeMenu}>Log in</NavLink>}
+              <button type='button' className='tn-nav-auth' onClick={() => { closeMenu(); logout() }}>Log out</button>
+            </> : <NavLink to="/login" className='tn-nav-auth' onClick={closeMenu}>Log in</NavLink>}
           </nav>
           {active && <div className='tn-veil' onClick={closeMenu} />}
           <Link to={isLogin ? '/cart' : '/my-cart'} className='tn-icon tn-cart' aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'toy' : 'toys'}`}>
             <img src={cartIcon} alt="" />
             {cartCount > 0 && <span className='tn-count'>{cartCount}</span>}
           </Link>
+          {isLogin
+            ? <button type='button' className='tn-account' onClick={logout}><Icon d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4.5 4.5-6 8-6s7 1.5 8 6" />Log out</button>
+            : <Link to="/login" className='tn-account'><Icon d="M12 12a4 4 0 100-8 4 4 0 000 8zM4 21c1-4.5 4.5-6 8-6s7 1.5 8 6" />Log in</Link>}
           <button type='button' className='tn-icon tn-search-btn' aria-label='Search' aria-expanded={searchOpen} onClick={openSearch}><Icon d={searchOpen ? "M6 6l12 12M18 6L6 18" : "M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"} /></button>
           <div className={`tn-search ${searchOpen ? 'tn-search-open' : ''}`}>
             <Icon d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" />
