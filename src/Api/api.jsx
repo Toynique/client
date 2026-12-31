@@ -75,14 +75,7 @@ export const loginUser = async(data) =>{
 
         const response = await axios.post(`${Url}/user/login`, data)  
         return {"data" :response.data, "status" :response.status} 
-    } catch (error) { 
-        Swal.fire({
-            position: 'top-end',
-            icon: 'error',
-            title: 'something went wrong',
-            showConfirmButton: false,
-            timer: 1500
-        }) 
+    } catch (error) {
         return error
     }
 }

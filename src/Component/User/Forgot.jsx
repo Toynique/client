@@ -1,9 +1,10 @@
-import { passwordRule, passwordError } from '../../utils/customerPassword';
+import { passwordError } from '../../utils/customerPassword';
 import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { Url } from '../../url/url';
 import sideBanner from '/assets/img/sidebanner.jpg';
+import PasswordChecks from './PasswordChecks';
 import logoImg from '/assets/img/logo-dark.png';
 import './Forgot.css';
 
@@ -125,9 +126,10 @@ export default function Forgot() {
               <input id="recovery-code" className="tn-recovery__code" type="text" inputMode="numeric" autoComplete="one-time-code" autoFocus pattern="[0-9]{6}" maxLength={6} required value={code} disabled={busy} onChange={event => setCode(event.target.value.replace(/\D/g, '').slice(0, 6))} placeholder="000000" />
               <label htmlFor="recovery-new">New password</label>
               <input id="recovery-new" type={visible ? 'text' : 'password'} autoComplete="new-password" required value={password} disabled={busy} onChange={event => setPassword(event.target.value)} aria-describedby="recovery-password-rule" />
-              <p id="recovery-password-rule" className="tn-recovery__hint">{passwordRule}</p>
+              <PasswordChecks id="recovery-password-rule" password={password} />
               <label htmlFor="recovery-confirm">Confirm new password</label>
               <input id="recovery-confirm" type={visible ? 'text' : 'password'} autoComplete="new-password" required value={confirm} disabled={busy} onChange={event => setConfirm(event.target.value)} />
+              {confirm && <p className={password === confirm ? 'tn-checks__match is-met' : 'tn-checks__match'} aria-live="polite">{password === confirm ? '✓ Passwords match' : 'Passwords do not match yet'}</p>}
               <label className="tn-recovery__show"><input type="checkbox" checked={visible} disabled={busy} onChange={event => setVisible(event.target.checked)} /> Show passwords</label>
               {error && <p className="tn-recovery__error" role="alert">{error}</p>}
               <button className="tn-recovery__primary" disabled={busy} type="submit">{busy ? 'Please wait…' : 'Reset password'}</button>

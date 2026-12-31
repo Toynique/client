@@ -22,6 +22,7 @@ import { adduser } from '../../redux/slice/user';
 // import image/icons 
 import sideBanner from '/assets/img/sidebanner.jpg'
 import './Forgot.css';
+import './passwordChecks.css';
 import logoImg from '/assets/img/logo-dark.png'
 import { Url } from '../../url/url';
 import axios from 'axios';
@@ -75,6 +76,11 @@ export default function LogIn() {
 
 
       if (!loginWithOTP) {
+        const missing = !String(logindata.email || '').trim() ? 'Please enter your email address.' : !logindata.password ? 'Please enter your password.' : ''
+        if (missing) {
+          setIsLoading(false)
+          return setErrMsg(missing)
+        }
         const resp = await loginUser(logindata)
         if (resp) {
           const status = resp?.status
@@ -96,10 +102,7 @@ export default function LogIn() {
           }
           else {
             setIsLoading(false)
-            if (resp?.response?.status === 401) {
-              const message = resp?.response?.data?.message || ''
-              setErrMsg(message)
-            }
+            setErrMsg(resp?.response?.data?.message || 'Unable to sign in. Please try again.')
           }
         }
         else {
@@ -203,7 +206,7 @@ export default function LogIn() {
                     <Box component="form"  onSubmit={event => handleSubmit(event)} noValidate sx={{ mt: 1 }}>
                       {/* <Box component="form" noValidate sx={{ mt: 1 }}> */}
                       <small className='fs-12 text-muted mb-1'>{userMsg}</small>
-                      <small className='fs-12 text-danger'>{errMsg}</small>
+                      {errMsg && <p role="alert" className="tn-auth-error">{errMsg}</p>}
                       <TextField
                         margin="normal"
                         required

@@ -1,4 +1,4 @@
-import { passwordRule, passwordError } from '../../utils/customerPassword';
+import { passwordError } from '../../utils/customerPassword';
 import React, {useEffect, useState} from "react"; 
 import Button from "@mui/material/Button";
 import CssBaseline from "@mui/material/CssBaseline";
@@ -20,6 +20,7 @@ import { Url } from "../../url/url" ;
 
 import sideBanner from '/assets/img/sidebanner.jpg'  
 import './Forgot.css';
+import PasswordChecks from './PasswordChecks';
 import logoImg from '/assets/img/logo-dark.png'
 
 
@@ -27,6 +28,7 @@ const SignUp = ()=>{
   const navigate = useNavigate()
   const [errMsg, setErrMsg] = useState('')
 
+  const [typed, setTyped] = useState('')
   const handleSubmit = async(event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -164,11 +166,12 @@ const SignUp = ()=>{
                             required
                             fullWidth
                             name="password"
-                            label="Password" helperText={passwordRule}
+                            label="Password" onChange={event => setTyped(event.target.value)}
                             type="password"
                             id="password"
                             autoComplete="new-password"
                           />
+                          <PasswordChecks password={typed} />
                         </Grid>
                       </Grid>
                       <Button
