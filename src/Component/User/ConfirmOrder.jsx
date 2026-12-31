@@ -1,23 +1,73 @@
+import { orderNotice } from '../../utils/orderNotice';
 import axios from 'axios';
 import React, { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Url } from '../../url/url';
 import { useSelector } from 'react-redux';
+import { clearCheckoutIdempotencyKeyForOrder } from '../../utils/checkoutIdempotency';
 
 const ConfirmOrder = () => {
     const { orderId } = useParams() 
     const productAllData = useSelector(store => store.product.data)
     const [order, setOrder] = useState()
+    const [refreshingPayment, setRefreshingPayment] = useState(false)
+    const [paymentRefreshMessage, setPaymentRefreshMessage] = useState('')
 
+    const [loadError, setLoadError] = useState('');
     const orderFunc = async () => {
-        if (orderId) { 
-            const data = await axios.get(`${Url}/api/order/${orderId}`) 
-            setOrder(data.data);
+        setLoadError('');
+        try {
+            if (orderId) {
+                const token = localStorage.getItem("usertoken");
+                if (!token) throw new Error("Please sign in to view this order.");
+                const data = await axios.get(`${Url}/api/order/${orderId}`, { headers: { Authorization: `Bearer ${token}` } })
+                if (data.data.paymentType === 'cod' || data.data.paymentStatus === 'success') {
+                    clearCheckoutIdempotencyKeyForOrder(orderId);
+                }
+                setOrder(data.data);
+            } else setLoadError('Order reference missing.');
+        } catch (error) {
+            setLoadError(!localStorage.getItem('usertoken') || error.response?.status === 401
+                ? 'Please sign in to view this order.'
+                : 'Unable to load your order. Please retry before placing another order.');
         }
     }
+    const refreshPaymentStatus = async () => {
+        if (!orderId || refreshingPayment) return;
+        setRefreshingPayment(true);
+        setPaymentRefreshMessage('');
+        try {
+            const token = localStorage.getItem("usertoken");
+            if (!token) throw new Error("Please sign in to check this order.");
+            const response = await axios.get(`${Url}/api/order/paymentStatus/${orderId}`, {
+                headers: { Authorization: `Bearer ${token}` }
+            });
+            if (response.data?.status === 'paid') {
+                setPaymentRefreshMessage('Refresh complete. If payment still shows as pending, please check again shortly.');
+            } else {
+                setPaymentRefreshMessage(response.data?.message || 'Payment is still awaiting confirmation. Please check again shortly.');
+            }
+        } catch (error) {
+            setPaymentRefreshMessage(error?.response?.data?.message || error?.message || 'Unable to refresh payment status right now.');
+        } finally {
+            await orderFunc();
+            setRefreshingPayment(false);
+        }
+    }
+
     useEffect(() => {
         orderFunc()
     }, [])
+    const notice = orderNotice(order);
+    const paymentPending = notice.refresh;
+    if (loadError) return (
+        <section className="container py-5">
+            <p role="alert">{loadError}</p>
+            <button type="button" className="btn btn-primary" onClick={orderFunc}>Retry</button>
+            <Link className="ms-3" to="/profile">My profile</Link>
+        </section>
+    );
+
     return (
         order ?
             <>
@@ -27,9 +77,8 @@ const ConfirmOrder = () => {
                             <div className="row align-items-center">
                                 <div className="col-lg-6  col-12 px-lg-3 px-0 mb-lg-0 mb-3">
                                     <div className=''>
-                                        <h2 className='fs-42 fs-sm-32 fs-xs-24 textPrimary'>Thank you for your Purchase!</h2>
-                                        <p className='fs-14'>Your order will be processed within 24 hours during working days. We will
-                                            notify you by Email and Phone once your order has been shipped.</p>
+                                        <h2 className='fs-42 fs-sm-32 fs-xs-24 textPrimary'>{notice.title}</h2>
+                                        <p className='fs-14'>{notice.message}</p>
                                         <div className='mb-4'>
                                             <h3>Billing Address</h3>
                                             <table>
@@ -38,19 +87,19 @@ const ConfirmOrder = () => {
                                                         <th className='me-5 align-top'>
                                                             <p className='fs-14 fw-bold mb-0 pe-lg-5 pe-3'>Name</p>
                                                         </th>
-                                                        <td className='text-capitalize pb-2'>{order.address.receiver}</td>
+                                                        <td className='text-capitalize pb-2'>{order.address?.receiver}</td>
                                                     </tr>
                                                     <tr>
                                                         <th className='me-5 align-top' >
                                                             <p className='fs-14 fw-bold mb-0 pe-lg-5 pe-3'>Phone</p>
                                                         </th>
-                                                        <td className='pb-2'> {order.address.country.code}  {order.address.primaryNumber}</td>
+                                                        <td className='pb-2'> {order.address?.country?.code}  {order.address?.primaryNumber}</td>
                                                     </tr>
                                                     <tr>
                                                         <th className='me-5 align-top'>
                                                             <p className='fs-14 fw-bold mb-0 pe-lg-5 pe-3'>Address</p>
                                                         </th>
-                                                        <td className='pb-2'>{order.address.address} </td>
+                                                        <td className='pb-2'>{order.address?.address} </td>
                                                     </tr>
 
                                                     {/* <tr>
@@ -63,6 +112,14 @@ const ConfirmOrder = () => {
                                             </table>
                                         </div>
                                         <div className="text-center">
+                                            {paymentPending ? (
+                                                <>
+                                                    <button type="button" className="btn btn-primary px-4 py-1 rounded-pill text-light mb-2" onClick={refreshPaymentStatus} disabled={refreshingPayment}>
+                                                        {refreshingPayment ? 'Checking payment…' : 'Refresh Payment Status'}
+                                                    </button>
+                                                    {paymentRefreshMessage ? <p className="fs-14 mb-2" role="status">{paymentRefreshMessage}</p> : null}
+                                                </>
+                                            ) : null}
                                             <Link className='btn btn-primary px-4 py-1 rounded-pill text-light' to={'/profile'}>Track Your Order</Link>
                                         </div>
                                     </div>
@@ -118,7 +175,7 @@ const ConfirmOrder = () => {
                         </div>
                     </div>
                 </section>
-            </> : null
+            </> : <p role="status">Loading order…</p>
     )
 }
 

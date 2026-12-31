@@ -52,27 +52,32 @@ const Navbar = () => {
   const navigate = useNavigate()
   const dispatch = useDispatch()
 
-  const searchProduct = async (e) => {
-    e.preventDefault();
-    let value = e.target.value
-    setSearchValue(value)
-    try {
-      if (value) {
-        const response = await axios.get(`${Url}/product/search/${value}`)
-        if (response?.status === 200) {
-          setSearchData(response?.data)
-        }
-        else {
-          throw new Error("Search Data Not Found");
-        }
-      }
-      else {
-        setSearchData([])
-      }
-    } catch (error) {
-      console.log(error);
-    }
+  const searchProduct = (e) => {
+    setSearchValue(e.target.value)
   }
+
+  useEffect(() => {
+    const value = searchValue.trim()
+    if (!value) {
+      setSearchData([])
+      return
+    }
+
+    const controller = new AbortController()
+    const timer = setTimeout(async () => {
+      try {
+        const response = await axios.get(Url + '/product/search/' + encodeURIComponent(value), { signal: controller.signal })
+        if (!controller.signal.aborted) setSearchData(Array.isArray(response.data) ? response.data : [])
+      } catch (error) {
+        if (error.name !== 'CanceledError' && error.name !== 'AbortError') setSearchData([])
+      }
+    }, 300)
+
+    return () => {
+      clearTimeout(timer)
+      controller.abort()
+    }
+  }, [searchValue])
 
   const removeSearchFunc = () => {
     setSearchValue('')
