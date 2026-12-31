@@ -218,8 +218,10 @@ export default function Storybook({ products }) {
               <Link to={productPath(product)} className="sb-item">
                 <span style={{ background: theme.tint }}><span><Photo src={product.images?.[0]} width={640} alt={product.altTag || product.productName} loading="lazy" /></span></span>
                 <strong>{shortName(product)}</strong>{theme.animal && <em>the {theme.animal}</em>}<b>{rupees(priceOf(product))}</b>
-                {!(product.totalProduct > 0) && <em>Out of stock</em>}
               </Link>
+              <button type="button" className="sb-tab sb-go sb-quick" disabled={!(product.totalProduct > 0)} onClick={() => addAndPause(product)}>
+                {product.totalProduct > 0 ? <>Add to cart<span className="sb-sr"> {shortName(product)}</span></> : 'Out of stock'}
+              </button>
               <Heart saved={wishlist.isSaved(product._id)} name={shortName(product)} disabled={wishlist.busy} onClick={() => wishlist.toggle(product._id)} />
               </div>
             )
