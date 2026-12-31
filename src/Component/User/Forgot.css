@@ -55,3 +55,4 @@
   .tn-lux .tn-recovery__panel{min-height:0;padding:30px 20px 44px}
   .tn-lux .tn-recovery__content{padding:30px 20px 26px}
 }
+.tn-lux .tn-recovery__content .MuiButton-contained,.tn-lux .tn-recovery__primary{border-radius:3px !important}
