@@ -6,9 +6,9 @@
 .tn-recovery__brand{display:inline-block;margin-bottom:30px}.tn-recovery__brand img{display:block;width:166px;max-width:100%;height:auto}
 .tn-recovery h1{font-size:clamp(26px,3vw,34px);line-height:1.15;font-family:'Young Serif',Georgia,serif;font-weight:400;margin:0 0 14px;color:#4A2312}
 .tn-recovery__intro{font-size:15px;line-height:1.65;color:#80583F;margin:0 0 24px;overflow-wrap:anywhere}
-.tn-recovery form label{display:block;font-size:14px;font-weight:600;margin:16px 0 7px;color:#4A2312}
-.tn-recovery form input:not([type=checkbox]){display:block;width:100%;height:50px;padding:12px 14px;background:#fff;border:1px solid #E3C58E;border-radius:8px;font:inherit;font-size:16px;color:#4A2312;box-sizing:border-box}
-.tn-recovery form input:focus-visible,.tn-recovery button:focus-visible,.tn-recovery a:focus-visible{outline:3px solid #3D6890;outline-offset:3px}
+.tn-recovery form label:not(.MuiInputLabel-root){display:block;font-size:14px;font-weight:600;margin:16px 0 7px;color:#4A2312}
+.tn-recovery form input:not([type=checkbox]):not(.MuiInputBase-input){display:block;width:100%;height:50px;padding:12px 14px;background:#fff;border:1px solid #E3C58E;border-radius:8px;font:inherit;font-size:16px;color:#4A2312;box-sizing:border-box}
+.tn-recovery form input:not(.MuiInputBase-input):focus-visible,.tn-recovery button:focus-visible,.tn-recovery a:focus-visible{outline:3px solid #3D6890;outline-offset:3px}
 .tn-recovery__code{letter-spacing:.24em;font-variant-numeric:tabular-nums}
 .tn-recovery__hint{font-size:12px;color:#80583F;line-height:1.45;margin:6px 0 0}
 .tn-recovery form .tn-recovery__show{display:flex;gap:8px;align-items:center;font-weight:400;margin:14px 0}
@@ -25,7 +25,7 @@
 /* Gift-box look shared by log in, sign up and password reset: ivory, cocoa and a fine gold line */
 .tn-lux.tn-recovery{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:#FBF6EC;color:#3B1C0E;overflow-x:clip}
 .tn-lux .tn-recovery__visual{margin:0;background:#E9D6AE}
-.tn-lux .tn-recovery__visual img{object-position:40% center}
+.tn-lux .tn-recovery__visual img{object-position:center}
 .tn-lux .tn-recovery__visual p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:80px 24px 30px;text-align:center;font:600 italic 30px/1.2 'Cormorant Garamond',Georgia,serif;color:#FBF0D6;background:linear-gradient(transparent,rgba(45,20,8,.82))}
 .tn-lux .tn-recovery__panel{padding:44px 28px}
 .tn-lux .tn-recovery__content{position:relative;box-sizing:border-box;max-width:468px;padding:46px 40px 38px;background:#FFFDF8;border:1px solid #C9A45C;border-radius:4px;box-shadow:0 30px 70px rgba(72,42,10,.12);outline:1px solid rgba(201,164,92,.55);outline-offset:7px}
@@ -39,7 +39,7 @@
 .tn-lux .MuiOutlinedInput-notchedOutline,.tn-lux form input:not([type=checkbox]):not(.MuiInputBase-input){border-color:#DCC795}
 .tn-lux .Mui-focused .MuiOutlinedInput-notchedOutline{border-color:#8A6A2F !important;border-width:1px}
 .tn-lux .MuiInputLabel-root.Mui-focused{color:#8A6A2F}
-.tn-lux .MuiOutlinedInput-root input.MuiInputBase-input{height:1.4375em;border:0;margin:0;background:transparent}
+.tn-lux .MuiOutlinedInput-root input.MuiInputBase-input{background:transparent}
 .tn-lux .tn-recovery__content .MuiButton-contained,.tn-lux .main-side-form .MuiButton-contained.bgPrimary,.tn-lux .tn-recovery__primary{min-height:52px;background:#3B1C0E !important;color:#F6DFA6 !important;border:1px solid #C9A45C;border-radius:3px;box-shadow:inset 0 0 0 3px #3B1C0E,inset 0 0 0 4px rgba(201,164,92,.55);font-size:16px;letter-spacing:.04em;text-transform:none}
 .tn-lux .tn-recovery__content .MuiButton-contained:hover,.tn-lux .tn-recovery__primary:hover:not(:disabled){background:#54291A !important}
 .tn-lux .tn-recovery__content a:not(.tn-recovery__primary):not(.tn-recovery__brand),.tn-lux .tn-lux-switch,.tn-lux .tn-recovery__actions button{color:#7A5A22;font:600 14px 'Nunito',sans-serif;text-decoration:underline;text-underline-offset:3px}
