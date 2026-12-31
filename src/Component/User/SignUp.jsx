@@ -26,6 +26,11 @@ import PasswordChecks from './PasswordChecks';
 import logoImg from '/assets/img/logo-dark.png'
 
 
+const takenText = {
+  email: 'This email is already registered. Please sign in, or use Forgot password.',
+  phone: 'This mobile number is already registered. Please sign in to that account.'
+}
+
 const SignUp = ()=>{  
   const navigate = useNavigate()
   const [errMsg, setErrMsg] = useState('')
@@ -35,9 +40,31 @@ const SignUp = ()=>{
   const sending = useRef(false)
   const [entered, setEntered] = useState({ email: '', phone: '' })
   const [left, setLeft] = useState({})
-  // a field turns red once you leave it, or at once for a comma or space in the email
-  const emailError = entered.email && (left.email || /[^A-Za-z0-9@._+-]/.test(entered.email.trim())) ? emailProblem(entered.email) : ''
-  const phoneError = entered.phone && (left.phone || /[^\d+\s-]/.test(entered.phone)) ? phoneProblem(entered.phone) : ''
+  const [taken, setTaken] = useState({})
+  // once a box holds a well-formed value, ask the server whether it is already registered
+  const askTaken = async (name, value) => {
+    try {
+      const { data } = await axios.post(`${Url}/user/add/check`, { [name]: value })
+      setTaken(found => ({ ...found, [name]: data[name] ? value : '' }))
+    } catch { /* Sign Up still checks on the server */ }
+  }
+  useEffect(() => {
+    if (!entered.email || emailProblem(entered.email)) return
+    const timer = setTimeout(() => askTaken('email', entered.email), 600)
+    return () => clearTimeout(timer)
+  }, [entered.email])
+  useEffect(() => {
+    if (!entered.phone || phoneProblem(entered.phone)) return
+    const timer = setTimeout(() => askTaken('phone', entered.phone), 600)
+    return () => clearTimeout(timer)
+  }, [entered.phone])
+  // a field turns red once you leave it, or at once for a character no address or number has
+  const formatError = {
+    email: entered.email && (left.email || /[^A-Za-z0-9@._+-]/.test(entered.email.trim())) ? emailProblem(entered.email) : '',
+    phone: entered.phone && (left.phone || /[^\d+\s-]/.test(entered.phone)) ? phoneProblem(entered.phone) : ''
+  }
+  const emailError = formatError.email || (taken.email && taken.email === entered.email ? takenText.email : '')
+  const phoneError = formatError.phone || (taken.phone && taken.phone === entered.phone ? takenText.phone : '')
   const watch = name => ({
     onChange: event => setEntered(value => ({ ...value, [name]: event.target.value })),
     onBlur: () => setLeft(value => ({ ...value, [name]: true }))
@@ -56,7 +83,7 @@ const SignUp = ()=>{
     if (sending.current) return;
     setErrMsg('')
     const issue = !(name && email && phone && password) ? 'Please fill in all four fields.'
-      : emailProblem(email) || phoneProblem(phone) || passwordError(password);
+      : emailProblem(email) || phoneProblem(phone) || emailError || phoneError || passwordError(password);
     if (issue) return setErrMsg(issue);
     sending.current = true
     setBusy(true)
@@ -122,9 +149,6 @@ const SignUp = ()=>{
                     >
                       <Grid container spacing={2}> 
                         <Grid item xs={12}>
-                          {errMsg && <p role="alert" className="tn-auth-error">{errMsg}</p>}
-                        </Grid>
-                        <Grid item xs={12}>
                           <TextField
                             autoComplete="given-name"
                             name="name"
@@ -172,6 +196,7 @@ const SignUp = ()=>{
                           <PasswordChecks password={typed} />
                         </Grid>
                       </Grid>
+                      {errMsg && <p role="alert" className="tn-auth-error" style={{ marginTop: 16 }}>{errMsg}</p>}
                       <Button
                         type="submit"
                         fullWidth
