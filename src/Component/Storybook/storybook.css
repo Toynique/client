@@ -117,7 +117,7 @@
 .sb-toy{font-family:Nunito,sans-serif;color:#4A2312;background:#FDF3E0}
 .sb-toywrap{max-width:1160px;margin:0 auto;padding:24px 20px 56px}
 .sb-back-link{font-weight:700;text-decoration:underline;margin:0 0 16px !important}
-.sb-top{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(440px,100%),1fr));gap:36px;align-items:start}
+.sb-top{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:36px;align-items:start}
 .sb-scenebox{position:relative;aspect-ratio:4/5;border-radius:32px;overflow:hidden;border:10px solid #D9A73E}
 .sb-scenebox .sb-pop{transition:none}
 .sb-holder{position:absolute;left:8%;right:8%;top:22%}
@@ -149,3 +149,6 @@
 .sb-sticky div{display:flex;flex-direction:column;line-height:1.25} .sb-sticky strong{font-size:20px}
 .sb-sticky .sb-tab{min-width:150px;min-height:48px}
 }
+
+@media (min-width:701px){.sb-stage{max-width:min(1100px,max(640px,calc((100svh - 270px) * 1.6)))}}
+@media (max-width:700px){.sb-top{grid-template-columns:minmax(0,1fr)} .sb-top>div:first-child{width:100%;max-width:max(300px,56svh);margin:0 auto}}

@@ -126,7 +126,7 @@ export default function Storybook({ products }) {
         </svg>
         <div className="sb-lamp" /><div className="sb-rug" />
         <div className="sb-skip"><a className="sb-tab sb-more" href="#shop-all">Shop all toys</a></div>
-        <div className="sb-wrap" onTouchStart={event => { touchX.current = event.changedTouches[0].clientX }}
+        <div className="sb-wrap" onTouchStart={event => { touchX.current = event.changedTouches[0].clientX; setPlaying(false) }} onFocus={() => setPlaying(false)}
           onTouchEnd={event => { const moved = event.changedTouches[0].clientX - touchX.current; if (Math.abs(moved) > 45) to(at + (moved < 0 ? 1 : -1)) }}>
           <div className="sb-stage" onMouseEnter={() => { hovering.current = true }} onMouseLeave={() => { hovering.current = false }}>
             <div className="sb-book" style={{ transform: `translateX(${at === 0 ? '-25%' : '0%'})` }}>
