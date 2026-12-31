@@ -22,6 +22,7 @@ export default function CartWithoutAuth() {
 
   const dispatch = useDispatch()
   const navigate = useNavigate(); 
+  const productAllData = useSelector(store => store.product.data)
 
   const [cartAllData, setCartAllData] = useState([])
   const [mrp, setMrp] = useState(0)
@@ -35,7 +36,11 @@ export default function CartWithoutAuth() {
     const products = localStorage.getItem('cartProducts')
     if (products) {
       const productsArr = await JSON.parse(products)
-      setCartAllData(productsArr)
+      // Saved carts hold old product details; show today's catalogue prices.
+      setCartAllData(productsArr.map(item => {
+        const current = productAllData?.find(data => data._id === item._id)
+        return current ? { ...current, quantity: item.quantity || 1 } : item
+      }))
       priceUpdateFunc()
     }
   }
@@ -79,7 +84,7 @@ export default function CartWithoutAuth() {
   useEffect(() => {
     findCartData()
 
-  }, [])
+  }, [productAllData])
   useEffect(() => {
     priceUpdateFunc()
   }, [cartAllData])
