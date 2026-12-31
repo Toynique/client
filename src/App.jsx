@@ -40,6 +40,7 @@ import { blogdata } from './redux/slice/blog';
 const BlogView = lazy(() => import('./Component/User/BlogView'));
 const StoryView = lazy(() => import('./Component/Journal/StoryView'));
 const ShipingPolicy = lazy(() => import('./Component/User/ShippingPolicy'));
+const OurStory = lazy(() => import('./Component/User/OurStory'));
 import { addressdata } from './redux/slice/address';
 import { characterdata } from './redux/slice/character';
 import { subcharacterdata } from './redux/slice/subcharacter';
@@ -149,6 +150,7 @@ function App() {
       <Route path="/term" element={<Term/>} />
       <Route path="/refund-cancellation" element={<Refund/>} />
       <Route path="/shipping-policy" element={<ShipingPolicy/>} /> 
+      <Route path="/our-story" element={<OurStory/>} />
       <Route path="/blog" element={<Blog/>} />
       <Route path="/blog/:storySlug" element={<StoryView/>} />
       <Route path="/blog/:blogSlug/:blogId" element={<BlogView/>} />

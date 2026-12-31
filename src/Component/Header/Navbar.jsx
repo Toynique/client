@@ -124,7 +124,7 @@ const Navbar = () => {
             {isLogin && <Link to="/profile" className='tn-menu-hello' onClick={closeMenu}><b>{accountLabel}</b><span>Account and orders</span></Link>}
             <NavLink to="/" end onClick={closeMenu}>Home</NavLink>
             <NavLink to="/products" onClick={closeMenu}>Shop all toys</NavLink>
-            <NavLink to="/blog" onClick={closeMenu}>Stories</NavLink>
+            <NavLink to="/our-story" onClick={closeMenu}>Our Story</NavLink>
             <NavLink to="/wishlist" onClick={closeMenu}>Wishlist{wishCount > 0 ? ` (${wishCount})` : ''}</NavLink>
             {isLogin ? <>
               <NavLink to="/profile" onClick={closeMenu}>My orders</NavLink>

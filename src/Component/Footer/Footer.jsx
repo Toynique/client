@@ -17,7 +17,8 @@ const Footer = () => (
       <nav aria-label='Footer'>
         <Link to="/">Home</Link>
         <Link to="/products">Shop all toys</Link>
-        <Link to="/blog">Stories</Link>
+        <Link to="/our-story">Our Story</Link>
+        <Link to="/blog">Story corner</Link>
         <Link to="/privacy-policy">Privacy Policy</Link>
         <Link to="/term">Terms of Service</Link>
         <Link to="/refund-cancellation">Cancellation &amp; Refund Policy</Link>
