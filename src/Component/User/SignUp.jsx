@@ -19,6 +19,7 @@ import Swal from 'sweetalert2/dist/sweetalert2.all.js';
 import { Url } from "../../url/url" ;
 
 import sideBanner from '/assets/img/sidebanner.jpg'  
+import './Forgot.css';
 import logoImg from '/assets/img/logo-dark.png'
 
 
@@ -85,20 +86,11 @@ const SignUp = ()=>{
   return (
     <>
     {!auth ?
-      <section>
-        <div className="row min-vh-100">
-          <div className="col-md-6 col-12 sm-none">
-            <div className="h-100">
-              <img
-                src={ sideBanner }
-                className="overflow-hidden h-100 img-fluid"
-                alt="image"
-              />
-            </div>
-          </div>
-          <div className="col-md-6 col-12  bg-white ">
-            <div className="h-100 d-flex align-items-center">
-              <ThemeProvider theme={defaultTheme}>
+      <main className="tn-recovery tn-lux">
+        <aside className="tn-recovery__visual"><img src={sideBanner} alt="Toynique Cradle Cuddlers gift boxes" /><p>Soft friends with stories to tell.</p></aside>
+        <section className="tn-recovery__panel">
+          <div className="tn-recovery__content">
+            <ThemeProvider theme={defaultTheme}>
                 <Container
                   component="main"
                   maxWidth="xs"
@@ -187,16 +179,12 @@ const SignUp = ()=>{
                       >
                         Sign Up
                       </Button>
-                      <div className="d-flex justify-content-between mb-2">
-                        <Link className="btn btn-secondary d-flex align-items-center" onClick={
+                      <div className="d-flex justify-content-center mb-2">
+                        <Link className="btn tn-lux-google d-flex align-items-center" onClick={
                           ()=>googleSignup()}> 
                         <i className="fa-brands fa-google pe-2 fa-sm"></i>
                         <span className="fs-12"> Sign up with google </span>
                         </Link>
-                        <Link className="btn btn-secondary d-flex align-items-center"> 
-                        <i className="fa-brands fa-facebook-f pe-2 fa-sm"></i>
-                        <span className="fs-12"> Sign up with Facebook</span>
-                        </Link> 
                       </div>
                       <Grid container justifyContent="flex-end">
                         <Grid item>
@@ -213,10 +201,9 @@ const SignUp = ()=>{
                   </Box>
                 </Container>
               </ThemeProvider>
-            </div>
           </div>
-        </div>
-      </section> 
+        </section>
+      </main> 
       : null }
     </>
   );

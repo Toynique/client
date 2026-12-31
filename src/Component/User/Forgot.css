@@ -20,3 +20,38 @@
 .tn-recovery__back{display:inline-block;margin-top:22px}.tn-recovery__error{padding:10px 12px;border-radius:8px;background:#fff1f0;color:#982f32;font-size:14px;margin:16px 0 0;line-height:1.5}
 @media(max-width:767px){.tn-recovery{display:block;min-height:100vh}.tn-recovery__visual{display:none}.tn-recovery__panel{padding:32px 20px;min-height:100vh}.tn-recovery__content{padding:28px 22px;border-radius:16px}}
 @media(prefers-reduced-motion:reduce){.tn-recovery *{scroll-behavior:auto}}
+
+
+/* Gift-box look shared by log in, sign up and password reset: ivory, cocoa and a fine gold line */
+.tn-lux.tn-recovery{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);background:#FBF6EC;color:#3B1C0E;overflow-x:clip}
+.tn-lux .tn-recovery__visual{margin:0;background:#E9D6AE}
+.tn-lux .tn-recovery__visual img{object-position:40% center}
+.tn-lux .tn-recovery__visual p{position:absolute;left:0;right:0;bottom:0;margin:0;padding:80px 24px 30px;text-align:center;font:600 italic 30px/1.2 'Cormorant Garamond',Georgia,serif;color:#FBF0D6;background:linear-gradient(transparent,rgba(45,20,8,.82))}
+.tn-lux .tn-recovery__panel{padding:44px 28px}
+.tn-lux .tn-recovery__content{position:relative;box-sizing:border-box;max-width:468px;padding:46px 40px 38px;background:#FFFDF8;border:1px solid #C9A45C;border-radius:4px;box-shadow:0 30px 70px rgba(72,42,10,.12);outline:1px solid rgba(201,164,92,.55);outline-offset:7px}
+.tn-lux .tn-recovery__content .main-side-form{box-shadow:none;padding:0;max-width:none}
+.tn-lux .tn-recovery__content .MuiBox-root:first-of-type{margin-top:0;margin-bottom:0}
+.tn-lux .tn-recovery__brand{display:block;margin:0 0 18px;text-align:center}
+.tn-lux .tn-recovery__brand img{margin:0 auto}
+.tn-lux h1{margin:0;text-align:center;font:600 38px/1.15 'Cormorant Garamond',Georgia,serif !important;color:#3B1C0E}
+.tn-lux h1::after{content:"";display:block;width:74px;height:9px;margin:12px auto 8px;background:linear-gradient(45deg,transparent 35%,#B08A3E 35% 65%,transparent 65%) center/9px 9px no-repeat,linear-gradient(#C9A45C,#C9A45C) left center/28px 1px no-repeat,linear-gradient(#C9A45C,#C9A45C) right center/28px 1px no-repeat}
+.tn-lux .MuiOutlinedInput-root,.tn-lux .main-side-form .MuiOutlinedInput-root,.tn-lux form input:not([type=checkbox]):not(.MuiInputBase-input){border-radius:3px;background:#FFFFFF}
+.tn-lux .MuiOutlinedInput-notchedOutline,.tn-lux form input:not([type=checkbox]):not(.MuiInputBase-input){border-color:#DCC795}
+.tn-lux .Mui-focused .MuiOutlinedInput-notchedOutline{border-color:#8A6A2F !important;border-width:1px}
+.tn-lux .MuiInputLabel-root.Mui-focused{color:#8A6A2F}
+.tn-lux .MuiOutlinedInput-root input.MuiInputBase-input{height:1.4375em;border:0;margin:0;background:transparent}
+.tn-lux .tn-recovery__content .MuiButton-contained,.tn-lux .main-side-form .MuiButton-contained.bgPrimary,.tn-lux .tn-recovery__primary{min-height:52px;background:#3B1C0E !important;color:#F6DFA6 !important;border:1px solid #C9A45C;border-radius:3px;box-shadow:inset 0 0 0 3px #3B1C0E,inset 0 0 0 4px rgba(201,164,92,.55);font-size:16px;letter-spacing:.04em;text-transform:none}
+.tn-lux .tn-recovery__content .MuiButton-contained:hover,.tn-lux .tn-recovery__primary:hover:not(:disabled){background:#54291A !important}
+.tn-lux .tn-recovery__content a:not(.tn-recovery__primary):not(.tn-recovery__brand),.tn-lux .tn-lux-switch,.tn-lux .tn-recovery__actions button{color:#7A5A22;font:600 14px 'Nunito',sans-serif;text-decoration:underline;text-underline-offset:3px}
+.tn-lux .tn-recovery__content a span{color:inherit}
+.tn-lux .tn-lux-switch{min-height:36px;padding:0;border:0;background:none;cursor:pointer}
+.tn-lux a.tn-lux-google{min-height:46px;padding:0 18px;border:1px solid #DCC795;border-radius:3px;background:#FFFFFF;text-decoration:none !important}
+.tn-lux .MuiGrid-container>.MuiGrid-item:first-of-type:last-of-type{text-align:center}
+.tn-lux button:focus-visible,.tn-lux a:focus-visible{outline:2px solid #3D6890;outline-offset:3px}
+@media(max-width:767px){
+  .tn-lux .tn-recovery__visual{display:block;min-height:0;height:190px}
+  .tn-lux .tn-recovery__visual img{object-position:center 45%}
+  .tn-lux .tn-recovery__visual p{padding:30px 16px 12px;font-size:21px}
+  .tn-lux .tn-recovery__panel{min-height:0;padding:30px 20px 44px}
+  .tn-lux .tn-recovery__content{padding:30px 20px 26px}
+}

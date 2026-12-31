@@ -21,6 +21,7 @@ import { adduser } from '../../redux/slice/user';
 
 // import image/icons 
 import sideBanner from '/assets/img/sidebanner.jpg'
+import './Forgot.css';
 import logoImg from '/assets/img/logo-dark.png'
 import { Url } from '../../url/url';
 import axios from 'axios';
@@ -170,17 +171,11 @@ export default function LogIn() {
 
     <>
       <ToastContainer />
-      <section>
-        <div className="row min-vh-100">
-          <div className="col-md-6 col-12 sm-none">
-            <div className='h-100'>
-              <img src={sideBanner} className='overflow-hidden h-100 img-fluid ' alt="image" />
-            </div>
-          </div>
-          <div className="col-md-6 col-12 bg-white">
-            <div className='h-100 d-flex align-items-center'>
-
-              <ThemeProvider theme={defaultTheme}>
+      <main className="tn-recovery tn-lux">
+        <aside className="tn-recovery__visual"><img src={sideBanner} alt="Toynique Cradle Cuddlers gift boxes" /><p>Soft friends with stories to tell.</p></aside>
+        <section className="tn-recovery__panel">
+          <div className="tn-recovery__content">
+            <ThemeProvider theme={defaultTheme}>
                 <Container component="main" maxWidth="xs" className='main-side-form'>
                   <CssBaseline />
                   <Box
@@ -268,8 +263,8 @@ export default function LogIn() {
                       </Button>
                       <div className='text-end mb-2'>
                         {!loginWithOTP ?
-                          <span className='fs-14 text-primary pointer' onClick={() => setLoginWithOTP(!loginWithOTP)}>Login with OTP</span> :
-                          <span className='fs-14 text-primary pointer' onClick={() => setLoginWithOTP(!loginWithOTP)}>Login with Password</span>}
+                          <button type='button' className='tn-lux-switch' onClick={() => setLoginWithOTP(!loginWithOTP)}>Login with OTP</button> :
+                          <button type='button' className='tn-lux-switch' onClick={() => setLoginWithOTP(!loginWithOTP)}>Login with Password</button>}
                       </div>
                       <Grid container>
                         <Grid item xs>
@@ -279,7 +274,7 @@ export default function LogIn() {
                         </Grid>
                         <Grid item>
                           <Link to="/signup" variant="body2" className='link-design'>
-                            Don't have an account? <span className='text-primary'>Sign Up </span>
+                            Don't have an account? <span>Sign up</span>
                           </Link>
                         </Grid>
                       </Grid>
@@ -287,10 +282,9 @@ export default function LogIn() {
                   </Box>
                 </Container>
               </ThemeProvider>
-            </div>
           </div>
-        </div>
-      </section>
+        </section>
+      </main>
     </>
   );
 }

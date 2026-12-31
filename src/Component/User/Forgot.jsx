@@ -103,8 +103,8 @@ export default function Forgot() {
   }
 
   return (
-    <main className="tn-recovery">
-      <aside className="tn-recovery__visual" aria-hidden="true"><img src={sideBanner} alt="" /></aside>
+    <main className="tn-recovery tn-lux">
+      <aside className="tn-recovery__visual"><img src={sideBanner} alt="Toynique Cradle Cuddlers gift boxes" /><p>Soft friends with stories to tell.</p></aside>
       <section className="tn-recovery__panel" aria-labelledby="recovery-title">
         <div className="tn-recovery__content">
           <Link to="/" className="tn-recovery__brand"><img src={logoImg} alt="Toynique" /></Link>
