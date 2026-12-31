@@ -192,3 +192,8 @@ div.swal2-popup .swal2-title,div.swal2-popup .swal2-html-container{color:var(--t
 div.swal2-actions button.swal2-styled{min-height:44px;border-radius:999px;font-family:'Nunito',sans-serif;font-weight:800}
 div.swal2-actions button.swal2-confirm{background:var(--tn-blue) !important}
 div.swal2-actions button.swal2-cancel{background:#9C3B2E !important}
+
+/* top strip in the same meadow green as the footer */
+.tn-strip{background:#DCE8C2;color:#4A2312;border-bottom:1px solid #C9DBA8}
+.tn-strip li+li{border-left-color:rgba(74,35,18,.28)}
+.tn-strip .tn-hello a{color:#4A2312;text-decoration:underline}

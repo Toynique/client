@@ -260,3 +260,8 @@
 .sb-heart{position:absolute;top:8px;right:8px;z-index:1;display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border:2px solid #E3C58E;border-radius:50%;background:#FFF8E8;color:#4A2312;cursor:pointer}
 .sb-heart:hover{transform:scale(1.08)}
 @media (min-width:992px){.sb-root .sb-bar.sb-controls{margin-top:28px}}
+
+/* controls sit lower under the book; the page name is only read out, not shown */
+.sb-root .sb-bar.sb-controls{margin-top:8px}
+@media (min-width:992px){.sb-root .sb-bar.sb-controls{margin-top:40px}}
+.sb-root .sb-progress .sb-label{position:absolute;width:1px;height:1px;min-width:0;overflow:hidden;clip-path:inset(50%)}
