@@ -59,3 +59,5 @@
 @media(min-width:768px){.tn-lux .tn-recovery__visual{position:sticky;top:0;align-self:start;min-height:0;height:100vh}}
 .tn-lux .Mui-error .MuiOutlinedInput-notchedOutline,.tn-lux .Mui-error.MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline{border-color:#B4232F !important;border-width:2px}
 .tn-lux .MuiFormHelperText-root.Mui-error{color:#B4232F;font-weight:700}
+.tn-lux .tn-recovery__content{position:relative}
+.tn-lux .tn-recovery__content a.tn-lux-back{position:absolute;top:14px;left:18px;text-decoration:none}

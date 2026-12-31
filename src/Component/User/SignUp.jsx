@@ -113,6 +113,7 @@ const SignUp = ()=>{
         <aside className="tn-recovery__visual"><img src={sideBanner} alt="Toynique Cradle Cuddlers gift boxes" /><p>Soft friends with stories to tell.</p></aside>
         <section className="tn-recovery__panel">
           <div className="tn-recovery__content">
+            <Link to="/" className="tn-lux-back">← Back to shop</Link>
             <ThemeProvider theme={defaultTheme}>
                 <Container
                   component="main"
@@ -130,7 +131,7 @@ const SignUp = ()=>{
                     }}
                   >
                     <div className="text-center mb-4">
-                      <Link>
+                      <Link to="/">
                         <img
                           src={logoImg}
                           style={{ width: "185px" }}

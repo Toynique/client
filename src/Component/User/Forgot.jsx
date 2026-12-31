@@ -108,6 +108,7 @@ export default function Forgot() {
       <aside className="tn-recovery__visual"><img src={sideBanner} alt="Toynique Cradle Cuddlers gift boxes" /><p>Soft friends with stories to tell.</p></aside>
       <section className="tn-recovery__panel" aria-labelledby="recovery-title">
         <div className="tn-recovery__content">
+          <Link to="/" className="tn-lux-back">← Back to shop</Link>
           <Link to="/" className="tn-recovery__brand"><img src={logoImg} alt="Toynique" /></Link>
           <h1 id="recovery-title">{stage === 'success' ? 'Password updated' : stage === 'code' ? 'Reset your password' : 'Forgot your password?'}</h1>
           {stage === 'email' && <>

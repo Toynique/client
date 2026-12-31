@@ -179,6 +179,7 @@ export default function LogIn() {
         <aside className="tn-recovery__visual"><img src={sideBanner} alt="Toynique Cradle Cuddlers gift boxes" /><p>Soft friends with stories to tell.</p></aside>
         <section className="tn-recovery__panel">
           <div className="tn-recovery__content">
+            <Link to="/" className="tn-lux-back">← Back to shop</Link>
             <ThemeProvider theme={defaultTheme}>
                 <Container component="main" maxWidth="xs" className='main-side-form'>
                   <CssBaseline />
