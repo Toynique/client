@@ -115,7 +115,6 @@ const ProductView = () => {
                   </div>
                 )}
                 {theme.rhyme.length > 0 && <p className="sb-rhyme">{theme.rhyme[0]}<br />{theme.rhyme[1]}</p>}
-                <p>{product.shortDescription}</p>
                 <div className="sb-priceline">
                   <strong>{rupees(priceOf(product))}</strong>
                   {wasPriceOf(product) && <s>{rupees(wasPriceOf(product))}</s>}
@@ -126,6 +125,7 @@ const ProductView = () => {
                 </div>
                 {!soldOut && product.totalProduct < 10 && <p>Limited stock: {product.totalProduct} left</p>}
                 <p className="sb-note"><strong>Cash on delivery</strong> or pay online with Razorpay. <Link to="/shipping-policy">Delivery</Link> and <Link to="/refund-cancellation">returns</Link>.</p>
+                <p>{product.shortDescription}</p>
               </div>
             </div>
 
