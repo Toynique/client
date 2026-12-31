@@ -22,7 +22,7 @@ const Index = () => {
       <main className="toy-home">
         {products.length > 0
           ? <Storybook products={products} />
-          : <div className="d-flex align-items-center justify-content-center py-5" style={{ minHeight: '60vh' }} role="status">Opening the storybook…</div>}
+          : <div style={{ minHeight: '60vh' }} aria-busy="true" />}
         <div className="sb-home">
           <section className="sb-about">
             <img src="/assets/img/toynique-cta.png" alt="" loading="lazy" />

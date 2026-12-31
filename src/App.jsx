@@ -74,13 +74,8 @@ axios.interceptors.response.use(response => response, error => {
   return Promise.reject(error);
 });
 
-// Header stays in place while a page's code is fetched, so the screen never goes blank.
-const PageLoading = () => (
-  <div className="tn-loading">
-    <div className="tn-loading-bar"><img src="/assets/img/logo-dark.png" alt="Toynique" /></div>
-    <p role="status">Opening the page…</p>
-  </div>
-)
+// Plain cream page, with no message, for the moment a page's code is being fetched.
+const PageLoading = () => <div className="tn-loading" aria-busy="true" />
 
 // Fetch the pages people tap most once the first screen has settled.
 const warmPages = () => {

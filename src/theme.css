@@ -47,9 +47,6 @@ hr{border-color:var(--tn-stitch);border-top-style:dashed;border-top-width:2px;op
 
 /* loading */
 .tn-loading{min-height:100vh}
-.tn-loading-bar{padding:12px;background:var(--tn-paper);border-bottom:2px dashed var(--tn-stitch)}
-.tn-loading-bar img{width:128px;display:block;margin:0 auto}
-.tn-loading p{padding:80px 16px;text-align:center;font:400 22px 'Young Serif',Georgia,serif}
 
 /* footer: a light meadow */
 .tn-footer{margin-top:40px;text-align:center;color:var(--tn-ink)}
