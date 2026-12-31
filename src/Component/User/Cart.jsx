@@ -1,7 +1,6 @@
 import { payOnline } from '../../utils/razorpay';
-import { MDBBtn, MDBCard, MDBCardBody, MDBCardImage, MDBCol, MDBContainer, MDBIcon, MDBInput, MDBRow, MDBTypography } from "mdb-react-ui-kit";
 import React, { useEffect, useState } from "react";
-import { Link, useNavigate } from "react-router-dom";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { useDispatch, useSelector } from "react-redux";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
@@ -12,13 +11,11 @@ import { cartdata } from "../../redux/slice/cart";
 import { productQuantityCart, removeCartProduct } from "../../Api/api";
 import axios from "axios";
 import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey, associateCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency';
-import favIcon from '/assets/icon/favicon.png'
-import CheckOutPopUp from "../Parts/CheckOutPopUp";
-import { Modal, Button } from 'react-bootstrap';
-import { CSSTransition } from 'react-transition-group';
 import AddAddressModel from "../Parts/AddAddressModel";
-
-
+import Bag from "../Cart/Bag";
+import CheckoutPage from "../Cart/CheckoutPage";
+import { cartTotals } from "../Cart/totals";
+import { priceOf } from "../Storybook/useAddToCart";
 
 export default function Cart() {
 
@@ -28,16 +25,9 @@ export default function Cart() {
   const navigate = useNavigate();
   const auth = localStorage.getItem("usertoken");
   const userdata = localStorage.getItem("userdata")
-  const [checkoutProductList, setCheckoutProductList] = useState()
-  const [showCheckOutPopup, setShowCheckOutPopup] = useState(false);
+  const [params, setParams] = useSearchParams()
 
   const [showAddressModel, setShowAddressModel] = useState(false);
-
-  const handleShowAddressModel = () => {
-    setShowCheckOutPopup(false)
-    setShowAddressModel(true)
-  };
-  const handleCloseCheckOutPopup = () => setShowCheckOutPopup(false)
 
   const handleCloseAddressModel = () => setShowAddressModel(false)
 
@@ -75,48 +65,25 @@ export default function Cart() {
 
   const safeCartData = Array.isArray(cartAllData) ? cartAllData : [];
   const safeProducts = Array.isArray(productAllData) ? productAllData : [];
-  let totalMrp = 0;
-  let totalDiscount = 0;
-  let totalSalePrice = 0;
-  let totalCheckOut = 0;
-  let offerDiscount = 0;
-  let gst = 0;
-  let diliveryCharge = 0;
-
-  safeCartData.map(cartItem => {
-    const productInCart = safeProducts.find(p => p._id === cartItem.productId);
-    if (productInCart) {
-      totalMrp += (productInCart.mrp) * (cartItem.quantity);
-      totalDiscount += (productInCart.mrp - productInCart.salePrice) * (cartItem.quantity);
-      totalSalePrice += (productInCart.salePrice) * (cartItem.quantity)
-      offerDiscount += Math.ceil(productInCart.salePrice * (productInCart.discount || 0) / 100) * (cartItem.quantity)
-      totalCheckOut = totalSalePrice + diliveryCharge - offerDiscount
-    }
-    return null;
-  });
-  const checkoutModel = async () => {
-    const userId = await JSON.parse(userdata)._id
-    let productArr = []
-    safeCartData.forEach(cartValue => {
-      const filterValue = safeProducts.find(d => d._id === cartValue.productId)
-      if (filterValue) {
-        productArr.push({ productName: filterValue.productName, productId: cartValue.productId, productQuantity: Number(cartValue.quantity), price: filterValue.salePrice - Math.ceil(filterValue.salePrice * (filterValue.discount || 0) / 100) })
-      }
-    })
-    if (productArr.length === 0) return
-    const productObj = {
-      product: productArr, paymentStatus: "pending", totalproductPrice: totalSalePrice,
-      totalDiscount,
-      userId,
-      totalCheckOut,
-      offerDiscount,
-      totalGst: Math.floor(totalSalePrice * gst / 100),
-      diliveryCharge: diliveryCharge,
-    }
-    setCheckoutProductList(productObj)
-    setShowAddressModel(false)
-    setShowCheckOutPopup(true)
-  }
+  const lines = safeCartData.flatMap(item => {
+    const product = safeProducts.find(p => p._id === item.productId)
+    return product ? [{ id: item._id, product, quantity: Number(item.quantity) }] : []
+  })
+  const totals = cartTotals(lines)
+  const checkoutProductList = lines.length ? {
+    product: lines.map(({ product, quantity }) => ({ productName: product.productName, productId: product._id, productQuantity: quantity, price: priceOf(product) })),
+    paymentStatus: "pending",
+    totalproductPrice: totals.sale,
+    totalDiscount: totals.mrp - totals.sale,
+    userId: userdata ? JSON.parse(userdata)?._id : undefined,
+    totalCheckOut: totals.total,
+    offerDiscount: totals.offer,
+    totalGst: 0,
+    diliveryCharge: totals.delivery,
+  } : null
+  // The checkout step lives in the address bar, so the browser's Back button returns to the cart.
+  const atCheckout = params.get('step') === 'checkout' && lines.length > 0
+  const goTo = step => { setParams(step ? { step } : {}); window.scrollTo(0, 0) }
 
   const checkoutHandle = async (address, paymentType) => {
     if (!address || !paymentType) {
@@ -185,204 +152,15 @@ export default function Cart() {
     <>
       <ToastContainer />
       <Navbar />
-      {checkoutProductList ?
-        <CheckOutPopUp show={showCheckOutPopup} handleClose={handleCloseCheckOutPopup} showAddAddress={handleShowAddressModel} cartData={checkoutProductList} checkoutHandle={checkoutHandle} /> : null}
       <AddAddressModel show={showAddressModel} handleClose={handleCloseAddressModel} />
-      {safeCartData.length > 0 ?
-        <section className="h-100 h-custom tn-cart">
-          <MDBContainer className="py-5 h-100">
-            <MDBRow className="justify-content-center align-items-center h-100">
-              <MDBCol>
-                <MDBCard>
-                  <MDBCardBody className="p-4">
-                    <MDBRow>
-                      <MDBCol lg="7">
-                        <MDBTypography tag="h5">
-                          <Link to="/" className="text-body">
-                            <MDBIcon fas icon="long-arrow-alt-left me-2" />{" "}
-                            Continue Shopping
-                          </Link>
-                        </MDBTypography>
-
-                        <hr />
-
-                        <div className="d-flex justify-content-between align-items-center mb-4">
-                          <div>
-                            <h1 className="tn-h1">Your cart</h1>
-                          </div>
-                        </div>
-
-                        <MDBCard className="mb-3">
-                          <MDBCardBody>
-                            {safeCartData.map((cv, i) => {
-                              const product = safeProducts.find(data => data._id === cv.productId)
-                              return (
-                                <div key={i}>
-                                  {product && product !== undefined ?
-                                    <div className="d-lg-flex d-block justify-content-between border-bottom mb-2 pb-2" >
-                                      <div className="d-flex flex-row align-items-center">
-                                        <div>
-                                          <Link to={`/productview/${product.slug}/${product._id}`}>
-                                            <img src={`${product.thumbnailImage}`} alt={product.altTag} style={{ width: "120px" }} />
-                                          </Link>
-                                        </div>
-                                        <div className="ms-3 me-3">
-                                          <MDBTypography tag="h6" className="cl-blue">
-                                            <Link to={`/productview/${product.slug}/${product._id}`}>
-                                              {product.productName}
-                                            </Link>
-                                          </MDBTypography>
-                                          {/* <p className="small mb-0">256GB, Navy Blue</p> */}
-                                        </div>
-                                      </div>
-                                      <div className="d-flex flex-row align-items-center justify-content-center">
-                                        <div className="d-flex align-items-center me-3">
-                                          <button className="btn  btn-sm btn-primary btn-outline-primary me-2" disabled={Number(cv.quantity) <= 1} onClick={() => quantitychange(cv._id, Number(cv.quantity) - 1)}>
-                                            <i className="fa-solid fa-minus "></i>
-                                          </button>
-                                          <h5 className="px-2">{cv.quantity}</h5>
-                                          <button className="btn  btn-sm btn-primary btn-outline-primary ms-2" disabled={Number(cv.quantity) >= 50} onClick={() => quantitychange(cv._id, Number(cv.quantity) + 1)}>
-                                            <i className="fa-solid fa-plus "></i>
-                                          </button>
-                                        </div>
-                                        <div style={{ width: "80px" }}>
-                                          <MDBTypography tag="h5" className="mb-0">
-                                            <i className="fa-solid fa-indian-rupee-sign"></i>{" "}
-                                            <span className="text-muted"> {Math.floor(product.salePrice - ((product.salePrice * product.discount) / 100)) * cv.quantity} </span>
-                                          </MDBTypography>
-                                        </div>
-                                        <a href="#!" style={{ color: "#cecece" }} onClick={() => { removeCart(cv._id) }}>
-                                          <MDBIcon
-                                            fas
-                                            icon="trash-alt"
-                                            className="textPrimary"
-                                          />
-                                        </a>
-                                      </div>
-                                    </div>
-                                    : null}
-                                </div>
-                              )
-                            })}
-                          </MDBCardBody>
-                        </MDBCard>
-                      </MDBCol>
-
-                      <MDBCol lg="5">
-                        <MDBCard className="bg-primar bg-lightgra bg-white rounded-3">
-                          <MDBCardBody>
-                            <div className="d-flex justify-content-between align-items-center mb-4">
-                              <MDBTypography tag="h5" className="mb-0 textPrimary">
-                                Your order ({safeCartData.length} {safeCartData.length === 1 ? "toy" : "toys"})
-                              </MDBTypography>
-                            </div>
-
-                            <hr />
-
-                            <div className="d-flex justify-content-between">
-                              <p className="mb-2">Product Price</p>
-                              <p className="mb-2">
-
-                                {(totalMrp > totalSalePrice) ? <p className="text-decoration-line-through"><i className="fa-solid fa-indian-rupee-sign fa-sm"></i> {totalMrp}</p> : null}
-                                <p ><i className="fa-solid fa-indian-rupee-sign fa-sm"></i> {totalSalePrice}</p>
-                              </p>
-                            </div>
-
-
-                            {totalDiscount ?
-                              <div className="d-flex justify-content-between">
-                                <p className="mb-2">Discount</p>
-                                <p className="mb-2">
-                                  - <i className="fa-solid fa-indian-rupee-sign fa-sm"></i> {totalDiscount}
-                                </p>
-                              </div> : null}
-
-                            {offerDiscount ?
-                              <div className="d-flex justify-content-between">
-                                <p className="mb-2">Extra Offer </p>
-                                <p className="mb-2">
-                                  - <i className="fa-solid fa-indian-rupee-sign fa-sm"></i> {offerDiscount}
-                                </p>
-                              </div> : null}
-
-
-                            <div className="d-flex justify-content-between">
-                              <p className="mb-2">Delivery</p>
-                              <p className="mb-2">
-                                {diliveryCharge ? diliveryCharge : "Free"}
-                              </p>
-                            </div>
-                            <hr />
-
-                            <div className="d-flex justify-content-between">
-                              <p className="mb-2">Total Amount (Incl. all taxes)</p>
-                              <p className="mb-2  "><i className="fa-solid fa-indian-rupee-sign fa-sm"></i> {totalCheckOut} </p>
-                            </div>
-                            <hr />
-                            <div className="mb-2">
-                              <button className="btn btn-blue btn-outline-blue  px-2 me-3 py-1" onClick={e => checkoutModel()}>Checkout <i className="fa-solid fa-arrow-right-long"></i></button>
-                            </div>
-
-
-
-                            <p className="tn-paynote">Pay online through Razorpay, or cash on delivery.</p>
-                          </MDBCardBody>
-                        </MDBCard>
-                      </MDBCol>
-                    </MDBRow>
-                  </MDBCardBody>
-                </MDBCard>
-              </MDBCol>
-            </MDBRow>
-          </MDBContainer>
-        </section> :
-        <section>
-          <div className="container">
-            <div className="min-h-400 d-flex align-items-center justify-content-center">
-              <div className='text-center'>
-                <h2 className='pb-2'>Your cart is empty</h2>
-                <div className="row mb-3">
-                  <div className="offset-lg-2 offset-md-1 col-lg-8 col-md-10 col-12">
-                    <p >Add a toy and it will wait for you here.</p>
-                  </div>
-                </div>
-                <Link to="/" className="emptyWishlistbtn bgPrimarySecond text-white rounded-pill px-3 py-2 border-0">
-                  Continue shopping
-                </Link>
-              </div>
-            </div>
-          </div>
-        </section>
-      }
-
+      {params.get('payment') && <p className="co-notice" role="status">{params.get('payment') === 'failed' ? 'That payment did not go through.' : 'Payment was not completed.'} If money left your account, check My orders before paying again.</p>}
+      {atCheckout
+        ? <CheckoutPage lines={lines} totals={totals} onBack={() => goTo()} onAddAddress={() => setShowAddressModel(true)} onPlace={checkoutHandle} />
+        : <Bag lines={lines} totals={totals} onQuantity={quantitychange} onRemove={removeCart}>
+            <button type="button" className="co-btn" onClick={() => goTo('checkout')}>Checkout</button>
+            <p className="co-paynote">Pay online through Razorpay, or cash on delivery.</p>
+          </Bag>}
       <Footer />
     </>
   );
 }
-
-const CheckOutPop = ({ show, handleClose, }) => {
-  return (
-    <CSSTransition
-      in={show}
-      timeout={500}
-      classNames="popup"
-      unmountOnExit
-    >
-      <Modal show={show} onHide={handleClose} animation={true}>
-        <Modal.Header closeButton>
-          <Modal.Title>CheckOut</Modal.Title>
-        </Modal.Header>
-        <Modal.Body>
-          <p>Your popup content goes here.</p>
-        </Modal.Body>
-        <Modal.Footer>
-          <Button variant="secondary">
-            Place Order
-          </Button>
-          {/* Add additional buttons or actions here */}
-        </Modal.Footer>
-      </Modal>
-    </CSSTransition>
-  );
-};
-

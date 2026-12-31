@@ -1,0 +1,89 @@
+import React, { useState } from 'react'
+import { useSelector } from 'react-redux'
+import { rupees } from '../Storybook/useAddToCart'
+import { Art, Steps, Summary } from './Bag'
+import './checkout.css'
+
+const PAYMENTS = [
+  { value: 'prepaid', title: 'Pay online', note: 'UPI, cards, netbanking and wallets on Razorpay’s secure page' },
+  { value: 'cod', title: 'Cash on Delivery', note: 'Pay when your toy reaches you' }
+]
+
+export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onPlace }) {
+  const user = useSelector(store => store.user[0])
+  const addresses = useSelector(store => store.address.data)
+  const list = Array.isArray(addresses) ? addresses : []
+  const [chosen, setChosen] = useState()
+  const [payment, setPayment] = useState('cod')
+  const [error, setError] = useState('')
+  const [busy, setBusy] = useState(false)
+  const address = list.find(item => item._id === (chosen || user?.address))
+
+  const place = async () => {
+    if (!address) {
+      setError('Choose a delivery address to continue.')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
+    setError('')
+    setBusy(true)
+    try { await onPlace(address, payment) } finally { setBusy(false) }
+  }
+
+  return (
+    <main className="co">
+      <Steps at={1} />
+      <div className="co-grid">
+        <div>
+          <button type="button" className="co-link" onClick={onBack}>← Back to cart</button>
+          <section className="co-panel" aria-labelledby="co-address-title">
+            <h1 id="co-address-title">Delivery address</h1>
+            {error && <p className="co-error" role="alert">{error}</p>}
+            <div className="co-options" role="radiogroup" aria-labelledby="co-address-title">
+              {list.map(item => (
+                <label key={item._id} className="co-option">
+                  <input type="radio" name="address" checked={address?._id === item._id} onChange={() => { setChosen(item._id); setError('') }} />
+                  <span>
+                    <b>{item.receiver}</b>
+                    <span>{[item.address, item.city, item.state, item.pincode].filter(Boolean).join(', ')}</span>
+                    <span>Phone {[item.primaryNumber, item.secondaryNumber].filter(Boolean).join(', ')}</span>
+                  </span>
+                </label>
+              ))}
+            </div>
+            <button type="button" className="co-add" onClick={onAddAddress}>+ Add a new address</button>
+          </section>
+
+          <section className="co-panel" aria-labelledby="co-pay-title">
+            <h2 id="co-pay-title">Payment</h2>
+            <div className="co-options" role="radiogroup" aria-labelledby="co-pay-title">
+              {PAYMENTS.map(option => (
+                <label key={option.value} className="co-option">
+                  <input type="radio" name="payment" checked={payment === option.value} onChange={() => setPayment(option.value)} />
+                  <span><b>{option.title}</b><span>{option.note}</span></span>
+                </label>
+              ))}
+            </div>
+          </section>
+
+          <section className="co-panel" aria-labelledby="co-items-title">
+            <h2 id="co-items-title">In this order</h2>
+            <ul className="co-mini">
+              {lines.map(line => (
+                <li key={line.id}>
+                  <Art product={line.product} />
+                  <span><b>{line.product.productName}</b>Quantity {line.quantity}</span>
+                </li>
+              ))}
+            </ul>
+          </section>
+        </div>
+        <Summary totals={totals} count={lines.reduce((sum, line) => sum + line.quantity, 0)}>
+          <button type="button" className="co-btn" onClick={place} disabled={busy || !lines.length}>
+            {busy ? 'Please wait…' : payment === 'prepaid' ? `Pay ${rupees(totals.total)}` : 'Place order'}
+          </button>
+        </Summary>
+      </div>
+    </main>
+  )
+}

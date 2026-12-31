@@ -108,7 +108,7 @@ const AddAddressModel = ({ show, handleClose }) => {
 
   return (
     <CSSTransition in={show} timeout={900} classNames="popup" unmountOnExit>
-      <Modal show={show} onHide={handleClose} animation={true}>
+      <Modal show={show} onHide={handleClose} animation={true} className="tn-address">
         <Modal.Header closeButton>
           <Modal.Title>Add New Address</Modal.Title>
         </Modal.Header>

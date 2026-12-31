@@ -1,3 +1,5 @@
+import { Url } from '../url/url.js';
+
 let loading;
 const active = new Map();
 
@@ -25,6 +27,36 @@ function loadCheckout() {
     return loading;
 }
 
+// Razorpay's full-page checkout: the customer leaves for its page and is sent back by our server.
+export function hostedFields({ razorpay, orderID }, site, path) {
+    const query = 'from=' + encodeURIComponent(site);
+    return {
+        key_id: razorpay.keyId, order_id: razorpay.id, amount: razorpay.amount, currency: 'INR',
+        name: 'Toynique Toys',
+        'prefill[name]': razorpay.hosted.name, 'prefill[email]': razorpay.hosted.email, 'prefill[contact]': razorpay.hosted.contact,
+        callback_url: `${Url}/api/order/razorpay/return/${orderID}?${query}`,
+        cancel_url: `${Url}/api/order/razorpay/cancel?${query}&back=${encodeURIComponent(path)}`
+    };
+}
+
+function goToRazorpay(data) {
+    const form = document.createElement('form');
+    form.method = 'POST';
+    form.action = 'https://api.razorpay.com/v1/checkout/embedded';
+    for (const [name, value] of Object.entries(hostedFields(data, window.location.origin, window.location.pathname))) {
+        const input = document.createElement('input');
+        input.type = 'hidden';
+        input.name = name;
+        input.value = value;
+        form.appendChild(input);
+    }
+    document.body.appendChild(form);
+    // Settles only if the browser restores this page with Back; otherwise the page is gone.
+    const left = new Promise(resolve => window.addEventListener('pageshow', () => { form.remove(); resolve('closed'); }, { once: true }));
+    form.submit();
+    return left;
+}
+
 export function payOnline(data, displayedTotal, verify) {
     const { razorpay, orderID } = data;
     if (!Number.isSafeInteger(orderID) || !/^order_[a-zA-Z0-9]+$/.test(razorpay?.id) ||
@@ -34,6 +66,11 @@ export function payOnline(data, displayedTotal, verify) {
         throw new Error('Payment details have changed. Refresh the order before paying.');
     }
     if (active.has(orderID)) return active.get(orderID);
+    if (razorpay.hosted) {
+        const leaving = goToRazorpay(data).finally(() => active.delete(orderID));
+        active.set(orderID, leaving);
+        return leaving;
+    }
     const payment = loadCheckout().then(() => new Promise((resolve) => {
         let finished = false;
         const checkout = new window.Razorpay({
