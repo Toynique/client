@@ -1,6 +1,5 @@
 import React from 'react'
 import { Link } from 'react-router-dom' 
-import Cta from '../Parts/Cta'; 
 import Footer from '../Footer/Footer';
 import Navbar from '../Header/Navbar';
 import {  useSelector } from 'react-redux';
@@ -57,7 +56,6 @@ const Blog = () => {
             </div>
         </div>
     </section>
-    <Cta/> 
     <Footer/>
     </>
   )

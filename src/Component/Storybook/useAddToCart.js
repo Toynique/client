@@ -14,7 +14,7 @@ export const wasPriceOf = product => {
 }
 export const rupees = value => '₹' + Number(value).toLocaleString('en-IN', { minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 })
 
-const readGuestCart = () => {
+export const readGuestCart = () => {
   try {
     const items = JSON.parse(localStorage.getItem('cartProducts') || '[]')
     return Array.isArray(items) ? items : []

@@ -1,5 +1,4 @@
 import React, { useEffect, useMemo, useState } from 'react'
-import Cta from '../Parts/Cta'
 import Footer from '../Footer/Footer'
 import Navbar from '../Header/Navbar'
 import { useSelector } from 'react-redux'
@@ -102,7 +101,6 @@ const ProductsPage = () => {
           )}
         </div>
       </main>
-      <Cta />
       <Footer />
     </>
   )

@@ -189,7 +189,7 @@ export default function Cart() {
         <CheckOutPopUp show={showCheckOutPopup} handleClose={handleCloseCheckOutPopup} showAddAddress={handleShowAddressModel} cartData={checkoutProductList} checkoutHandle={checkoutHandle} /> : null}
       <AddAddressModel show={showAddressModel} handleClose={handleCloseAddressModel} />
       {safeCartData.length > 0 ?
-        <section className="h-100 h-custom" style={{ backgroundColor: "#eee" }}>
+        <section className="h-100 h-custom tn-cart">
           <MDBContainer className="py-5 h-100">
             <MDBRow className="justify-content-center align-items-center h-100">
               <MDBCol>
@@ -208,7 +208,7 @@ export default function Cart() {
 
                         <div className="d-flex justify-content-between align-items-center mb-4">
                           <div>
-                            <p className="mb-1">Shopping cart</p>
+                            <h1 className="tn-h1">Your cart</h1>
                           </div>
                         </div>
 
@@ -273,7 +273,7 @@ export default function Cart() {
                           <MDBCardBody>
                             <div className="d-flex justify-content-between align-items-center mb-4">
                               <MDBTypography tag="h5" className="mb-0 textPrimary">
-                                Checkout ({safeCartData.length} Items)
+                                Your order ({safeCartData.length} {safeCartData.length === 1 ? "toy" : "toys"})
                               </MDBTypography>
                             </div>
 
@@ -307,7 +307,7 @@ export default function Cart() {
 
 
                             <div className="d-flex justify-content-between">
-                              <p className="mb-2">Shipping</p>
+                              <p className="mb-2">Delivery</p>
                               <p className="mb-2">
                                 {diliveryCharge ? diliveryCharge : "Free"}
                               </p>
@@ -325,19 +325,7 @@ export default function Cart() {
 
 
 
-                            <p className="small">Card Type</p>
-                            <a href="#!" type="submit" className="">
-                              <MDBIcon fab icon="cc-mastercard fa-2x me-2" />
-                            </a>
-                            <a href="#!" type="submit" className="">
-                              <MDBIcon fab icon="cc-visa fa-2x me-2" />
-                            </a>
-                            <a href="#!" type="submit" className="">
-                              <MDBIcon fab icon="cc-amex fa-2x me-2" />
-                            </a>
-                            <a href="#!" type="submit" className="">
-                              <MDBIcon fab icon="cc-paypal fa-2x me-2" />
-                            </a>
+                            <p className="tn-paynote">Pay online through Razorpay, or cash on delivery.</p>
                           </MDBCardBody>
                         </MDBCard>
                       </MDBCol>
@@ -352,14 +340,14 @@ export default function Cart() {
           <div className="container">
             <div className="min-h-400 d-flex align-items-center justify-content-center">
               <div className='text-center'>
-                <h2 className='text-uppercase pb-2 border-bottom'>YOUR Cart IS EMPTY</h2>
+                <h2 className='pb-2'>Your cart is empty</h2>
                 <div className="row mb-3">
                   <div className="offset-lg-2 offset-md-1 col-lg-8 col-md-10 col-12">
-                    <p >Add your favourite items to your Cart to review and add them to your cart anytime!</p>
+                    <p >Add a toy and it will wait for you here.</p>
                   </div>
                 </div>
-                <Link to="/" className="emptyWishlistbtn text-uppercase bgPrimarySecond text-white rounded-pill px-3 py-2 border-0">
-                  CONTINUE SHOPPING
+                <Link to="/" className="emptyWishlistbtn bgPrimarySecond text-white rounded-pill px-3 py-2 border-0">
+                  Continue shopping
                 </Link>
               </div>
             </div>

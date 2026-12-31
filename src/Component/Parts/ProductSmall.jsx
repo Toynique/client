@@ -4,11 +4,11 @@ import Rating from '@mui/material/Rating';
 import { Modal, Button } from 'react-bootstrap'; 
 import { CSSTransition } from 'react-transition-group'; 
 import { Link, useNavigate } from 'react-router-dom'  
-import { addCartApi, addWishlistApi, removeWishlist } from '../../Api/api'
+import { addWishlistApi, removeWishlist } from '../../Api/api'
 import { wishlistdata } from '../../redux/slice/wishlist';
-import { cartdata } from '../../redux/slice/cart';
 import UserAddressUpdateModel from './UserAddressUpdateModel';
-import cartIcon from '/assets/icon/cart_icon.svg'
+import AddedPanel from '../Storybook/AddedPanel';
+import useAddToCart, { priceOf, rupees } from '../Storybook/useAddToCart';
 import { toast } from 'react-toastify';
 import Slider from 'react-slick';
 
@@ -28,6 +28,7 @@ const ProductSmall = (props) => {
     const saved = auth && wishlist.find(item => item.productId === productData._id)
     const pending = useRef(false)
     const [busy, setBusy] = useState(false)
+    const { add, added, close } = useAddToCart()
 
     var settings = {
       autoplay: true,
@@ -82,26 +83,6 @@ const ProductSmall = (props) => {
             setBusy(false)
         }
     }
-    const addtocart = async(product)=>{ 
-        const productId = product._id 
-        const userdata = localStorage.getItem('userdata') 
-        const usertoken = localStorage.getItem('usertoken')
-        
-        if(product.totalProduct > 0){
-        if(userdata && usertoken){  
-            const userdataobj = JSON.parse(userdata) 
-            const userId = userdataobj._id   
-            await addCartApi(userId, productId).then(()=>{ 
-                dispatch(cartdata(userId))
-            })
-        }
-        else{
-            handleShow()
-        }}
-        else{
-          toast.warning("Product Out Of Stock",  {autoClose: 1500,})
-        }
-    } 
     const handleShow = (reason = 'cart') =>{
         setLoginReason(reason) 
         setShowModal(true)
@@ -112,43 +93,12 @@ const ProductSmall = (props) => {
         navigation('/login')
     }
 
-    const addMyCart = async(product)=>{ 
-      const userdata = localStorage.getItem('userdata') 
-        const usertoken = localStorage.getItem('usertoken')
-      if(product){
-      if(!userdata && !usertoken){
-        const products= localStorage.getItem('cartProducts')
-        if(products ){
-          const allProducts = await JSON.parse(products) 
-          const isAlready = await allProducts.find(d=>d._id === product._id) 
-          if(!isAlready){ 
-            allProducts.push({...product, quantity : 1})
-            localStorage.setItem('cartProducts',JSON.stringify(allProducts) ) 
-            toast.success("Product Added to cart",  {autoClose: 1500,})
-          }
-          else{
-            console.log("already axist");
-            toast.warning("Product already in cart",  {autoClose: 1500,})
-          }
-        }
-        else{
-          let productArr = [{...product, quantity: 1}]
-          productArr = await JSON.stringify(productArr) 
-          localStorage.setItem('cartProducts',productArr ) 
-          toast.success("Product Added to cart",  {autoClose: 1500,})
-        } 
-      }
-      else{
-        addtocart(product)
-      }
-    } 
-    }
-    
     const ratingData = ratingAllData.find(data=>data.productId === productData._id)
 
    
   return (
-    <div className=" p-2 "> 
+    <div className="toy-card p-2">
+        <AddedPanel product={added} onClose={close} />
         <div className='text-center d-block product-img-box'>
             <Link to={`/productview/${productData.slug}/${productData._id}`} onMouseEnter={productMouseEnter} onMouseLeave={productMouseExist} > 
                 <Slider {...settings} className='w-100' >
@@ -185,24 +135,20 @@ const ProductSmall = (props) => {
             <div className="position-absolute bottom-0 start-50 translate-middle-x bgPrimarySecond text-white px-3 text-uppercase max-width">out of stock</div>:null}
         </div>
         <div className='category-name-box '> 
-            <Link to={`/productview/${productData.slug}/${productData._id}`} className='pt-2 d-block text-center fs-xs-10 fw-bold'>{productData.productName}</Link>
+            <Link to={`/productview/${productData.slug}/${productData._id}`} className='pt-2 d-block text-center'>{productData.productName}</Link>
         </div>
         <div className='category-name-box'> 
-            <Link to={`/productview/${productData.slug}/${productData._id}`} className='pt-lg-2 pt-1 d-block mb-lg-2 mb-1 fs-xs-10 text-ellipsis'>{productData.shortDescription}</Link>
+            <Link to={`/productview/${productData.slug}/${productData._id}`} className='pt-lg-2 pt-1 d-block mb-lg-2 mb-1 text-ellipsis'>{productData.shortDescription}</Link>
         </div>
         
-        <div className='d-flex align-items-end justify-content-center gap-2 mb-2'>
-            
-            {productData.discount > 0 && <p className='text-decoration-line-through mb-0 fw-normal fs-14 fs-xs-10'>Rs. {productData.salePrice}</p>   } 
-
-            <p className='mb-0 fs-xs-10 fw-bold'>  Rs.  {productData.discount > 0 ? productData.salePrice - Math.ceil(productData.salePrice * productData.discount/100) : productData.salePrice}</p>
-
-            {productData.discount > 0 && <p className='mb-0 fw-normal textPrimarySecond fs-14 fs-xs-10'>({productData.discount} % off)</p>   } 
-        </div>
-        <div className='text-end gap-lg-3 gap-1 d-flex justify-content-between align-items-center'> 
-          <button className="rounded-pill btn btnPrimary py-1 px-3 fs-14 fs-sm-8 flex-grow-1" onClick={()=>addMyCart(productData)} >Add to Cart</button>
+        <p className='toy-card-price'>
+            <b>{rupees(priceOf(productData))}</b>
+            {productData.discount > 0 && <><s>{rupees(productData.salePrice)}</s> <span>{productData.discount}% off</span></>}
+        </p>
+        <div className='toy-card-actions'>
+          <button type="button" className="rounded-pill btn btnPrimary" onClick={()=>add(productData)}>Add to cart</button>
           {/* <Link className="rounded-pill btn btnPrimary py-1 px-3 fs-14 fs-sm-8 flex-grow-1" to={`/checkout?productId=${productData._id}`} >Quick Buy</Link> */}
-          <Link className="rounded-pill btn btnPrimary py-1 px-3 fs-14 fs-sm-8 flex-grow-1" to={`${auth ? `/quick-buy/${productData._id}` :  `/checkout?productId=${productData._id}` }`} >Quick Buy</Link>
+          <Link className="rounded-pill btn toy-card-buy" to={`${auth ? `/quick-buy/${productData._id}` :  `/checkout?productId=${productData._id}` }`} >Buy now</Link>
         </div>
 
         {ratingData &&

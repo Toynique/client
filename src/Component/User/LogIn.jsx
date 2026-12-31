@@ -10,7 +10,8 @@ import Grid from '@mui/material/Grid';
 import Box from '@mui/material/Box';
 import Typography from '@mui/material/Typography';
 import Container from '@mui/material/Container';
-import { createTheme, ThemeProvider } from '@mui/material/styles';
+import { ThemeProvider } from '@mui/material/styles';
+import defaultTheme from '../../muiTheme';
 import { Link } from 'react-router-dom';
 import { loginUser } from '../../Api/api';
 import { useDispatch } from 'react-redux';
@@ -27,7 +28,6 @@ import { toast, ToastContainer } from 'react-toastify';
 import { addressdata } from '../../redux/slice/address';
 
 
-const defaultTheme = createTheme();
 
 export default function LogIn() {
 

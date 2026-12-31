@@ -196,3 +196,7 @@
 .sb-post div{padding:16px 18px 20px}
 .sb-post h3{margin:0 0 8px;font:400 19px/1.35 'Young Serif',Georgia,serif;color:#4A2312}
 .sb-post p{margin:0;font-size:14px;line-height:1.6}
+.sb-qty button:disabled{opacity:.35;cursor:default}
+.sb-qty b{min-width:24px;text-align:center;font-size:19px;font-weight:800}
+.sb-ci{display:flex;align-items:flex-start}
+.sb-ci img{flex:none}

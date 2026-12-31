@@ -1,6 +1,7 @@
 import { recoverSession } from './utils/checkoutSession';
 
 import './App.css'
+import './theme.css'
 import axios from 'axios'
 import { Url } from './url/url' 
 import { BrowserRouter, Routes, Route } from "react-router-dom"; 
@@ -72,6 +73,23 @@ axios.interceptors.response.use(response => response, error => {
   return Promise.reject(error);
 });
 
+// Header stays in place while a page's code is fetched, so the screen never goes blank.
+const PageLoading = () => (
+  <div className="tn-loading">
+    <div className="tn-loading-bar"><img src="/assets/img/logo-dark.png" alt="Toynique" /></div>
+    <p role="status">Opening the page…</p>
+  </div>
+)
+
+// Fetch the pages people tap most once the first screen has settled.
+const warmPages = () => {
+  import('./Component/User/ProductsPage')
+  import('./Component/User/ProductView')
+  import('./Component/User/Blog')
+  import('./Component/User/CartWithoutAuth')
+  import('./Component/User/CheckoutWithoutAuth')
+}
+
 function App() {
   const dispatch = useDispatch()
   const userData = localStorage.getItem('userdata')
@@ -88,6 +106,11 @@ function App() {
       UpdateUser()
     }
   }
+
+  useEffect(() => {
+    const timer = setTimeout(warmPages, 2500)
+    return () => clearTimeout(timer)
+  }, [])
 
   useEffect(()=>{
     
@@ -108,7 +131,7 @@ function App() {
     <>
       <BrowserRouter>
       <ScrollToTop/> 
-      <Suspense fallback={<div className="min-vh-100 d-flex align-items-center justify-content-center" role="status">Loading Toynique…</div>}>
+      <Suspense fallback={<PageLoading />}>
       <Routes>
       <Route path="/" element={<PrivateComponenet/>} >
         <Route index element={<Index/>} /> 
