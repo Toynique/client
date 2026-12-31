@@ -137,7 +137,15 @@ export default function Storybook({ products }) {
         <div className="sb-wrap" onTouchStart={event => { touchX.current = event.changedTouches[0].clientX; setPlaying(false) }} onFocus={() => setPlaying(false)}
           onTouchEnd={event => { const moved = event.changedTouches[0].clientX - touchX.current; if (Math.abs(moved) > 45) to(at + (moved < 0 ? 1 : -1)) }}>
           <div className="sb-stage" onMouseEnter={() => { hovering.current = true }} onMouseLeave={() => { hovering.current = false }}>
-            <div className="sb-book" style={{ transform: `translateX(${at === 0 ? '-25%' : '0%'})` }}>
+            <div className={`sb-intro ${at === 0 ? '' : 'sb-intro-off'}`} {...(at === 0 ? {} : { inert: INERT })}>
+              <h1>Soft friends with stories to tell</h1>
+              <p>Plush toys your little one can hug, name and grow up with. Made in India, for ages 12 months and up.</p>
+              <div>
+                <a className="sb-tab sb-go" href="#shop-all">Shop all toys</a>
+                <button type="button" className="sb-tab sb-more" onClick={() => to(1)}>Meet the friends</button>
+              </div>
+            </div>
+            <div className={`sb-book ${at === 0 ? 'sb-closed' : ''}`} style={{ transform: `translateX(${at === 0 ? '-25%' : '0%'})` }}>
               <div className="sb-cover-edge" style={{ left: at === 0 ? '49%' : '-1.4%', width: at === 0 ? '52.4%' : '102.8%' }} />
               <div className="sb-base">
                 <div className="sb-paper sb-on" {...(at === last ? {} : { inert: INERT })}>

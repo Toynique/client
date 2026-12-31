@@ -11,6 +11,11 @@ import axios from 'axios'
 
 
 
+// Drawn here so the header never waits for an icon font.
+const Icon = ({ d }) => (
+  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.2" strokeLinecap="round" aria-hidden="true"><path d={d} /></svg>
+)
+
 const Navbar = () => {
   const cartAlldata = useSelector(store => store.cart.data)
   const wishlistalldata = useSelector(store => store.wishlist.data)
@@ -28,6 +33,8 @@ const Navbar = () => {
   const [searchData, setSearchData] = useState([])
   const [searchValue, setSearchValue] = useState('')
   const [cartProducts, setCartProducts] = useState([])
+  const [searchOpen, setSearchOpen] = useState(false)
+  const searchInput = useRef(null)
   const navigate = useNavigate()
   const dispatch = useDispatch()
 
@@ -109,16 +116,26 @@ const Navbar = () => {
   }, [])
 
   const closeMenu = () => { setActive(false); setActiveClass(" ") }
+  const openSearch = () => {
+    setSearchOpen(open => !open)
+    removeSearchFunc()
+    setTimeout(() => searchInput.current?.focus(), 50)
+  }
   const cartCount = isLogin ? cartAlldata.length : cartProducts?.length || 0
 
   return (
     <>
+      <ul className='tn-strip' aria-label='Why shop with us'>
+        <li>Free delivery</li>
+        <li>Cash on delivery</li>
+        <li>BIS certified</li>
+      </ul>
       <header className='tn-header'>
         <div className='tn-bar'>
-          <button type='button' className='tn-icon tn-menu-btn' aria-label='Menu' aria-expanded={active} onClick={activesidebar}><i className="fa-solid fa-bars"></i></button>
+          <button type='button' className='tn-icon tn-menu-btn' aria-label='Menu' aria-expanded={active} onClick={activesidebar}><Icon d="M4 6h16M4 12h16M4 18h16" /></button>
           <Link to="/" className='tn-logo' onClick={closeMenu}><img src={logo} alt="Toynique" /></Link>
           <nav className={`tn-nav ${activeClass}`} aria-label='Main'>
-            <button type='button' className='tn-icon tn-close' aria-label='Close menu' onClick={closeMenu}><i className="fa-solid fa-xmark"></i></button>
+            <button type='button' className='tn-icon tn-close' aria-label='Close menu' onClick={closeMenu}><Icon d="M6 6l12 12M18 6L6 18" /></button>
             <NavLink to="/" end onClick={closeMenu}>Home</NavLink>
             <NavLink to="/products" onClick={closeMenu}>Shop all toys</NavLink>
             <NavLink to="/blog" onClick={closeMenu}>Blog</NavLink>
@@ -133,9 +150,10 @@ const Navbar = () => {
             <img src={cartIcon} alt="" />
             {cartCount > 0 && <span className='tn-count'>{cartCount}</span>}
           </Link>
-          <div className='tn-search'>
-            <i className="fa-solid fa-magnifying-glass" aria-hidden="true"></i>
-            <input type="search" aria-label='Search toys' placeholder='Search toys' value={searchValue} onChange={searchProduct} />
+          <button type='button' className='tn-icon tn-search-btn' aria-label='Search' aria-expanded={searchOpen} onClick={openSearch}><Icon d={searchOpen ? "M6 6l12 12M18 6L6 18" : "M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4"} /></button>
+          <div className={`tn-search ${searchOpen ? 'tn-search-open' : ''}`}>
+            <Icon d="M11 4a7 7 0 100 14 7 7 0 000-14zM20 20l-4-4" />
+            <input ref={searchInput} type="search" aria-label='Search toys' placeholder='Search toys' value={searchValue} onChange={searchProduct} />
             {searchData?.length > 0 &&
               <ul className='tn-results'>
                 {searchData.map(productValue => (
