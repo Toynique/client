@@ -40,7 +40,11 @@ hr{border-color:var(--tn-stitch);border-top-style:dashed;border-top-width:2px;op
   .tn-nav{position:static;width:auto;flex:1;flex-direction:row;align-items:center;gap:22px;padding:0;overflow:visible;background:none;box-shadow:none;transform:none;visibility:visible;transition:none}
   .tn-nav a,.tn-nav button:not(.tn-close){width:auto;padding:10px 0;border:0;font-size:17px;white-space:nowrap}
   .tn-nav a.active{box-shadow:0 3px 0 var(--tn-gold)}
-  .tn-search{order:0;display:flex;width:clamp(180px,20vw,300px)}
+  .tn-search{order:0;display:flex;width:clamp(160px,13vw,210px);min-height:38px;padding:0 12px;gap:6px}
+  .tn-search input{font-size:14px}
+  .tn-search svg{width:18px;height:18px}
+  .tn-results{left:auto;width:320px}
+  .tn-bar>.tn-cart{order:1}
 }
 
 @media (max-width:379px){.tn-logo{padding-left:0;justify-content:flex-start}.tn-logo img{width:min(30vw,112px)}}
