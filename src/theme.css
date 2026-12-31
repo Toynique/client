@@ -212,3 +212,16 @@ div.swal2-actions button.swal2-cancel{background:#9C3B2E !important}
   .tn-bar>.tn-account{display:inline-flex;order:2;flex:none;align-items:center;gap:8px;min-height:44px;padding:0 16px;border:2px solid var(--tn-stitch);border-radius:999px;background:#FFFFFF;color:var(--tn-ink);font:800 15px 'Nunito',sans-serif;text-decoration:none;white-space:nowrap;cursor:pointer}
   .tn-bar>.tn-account:hover{border-color:var(--tn-gold);color:var(--tn-ink)}
 }
+
+/* Signed-in shoppers have five links: let the search box give way before anything is pushed off screen. */
+@media (min-width:992px){
+  .tn-bar>.tn-search{flex:0 1 clamp(160px,13vw,210px);width:auto;min-width:96px}
+}
+@media (min-width:992px) and (max-width:1399px){
+  .tn-bar{gap:12px;padding-left:14px;padding-right:14px}
+  .tn-bar>.tn-logo{margin-right:0}.tn-bar>.tn-logo img{width:136px}
+  .tn-bar .tn-nav{gap:14px}.tn-bar .tn-nav a{font-size:16px}
+}
+@media (min-width:992px) and (max-width:1199px){
+  .tn-bar>.tn-account{width:44px;justify-content:center;gap:0;padding:0;font-size:0}
+}
