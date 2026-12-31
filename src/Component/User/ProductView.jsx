@@ -58,7 +58,8 @@ const ProductView = () => {
 
   const { add, added, close } = useAddToCart();
   const [view, setView] = useState(0);
-  useEffect(() => { setView(0); close(); }, [productId]);
+  const [readMore, setReadMore] = useState(false);
+  useEffect(() => { setView(0); setReadMore(false); close(); }, [productId]);
 
   useEffect(() => {
     if (!product) return undefined;
@@ -125,7 +126,8 @@ const ProductView = () => {
                 </div>
                 {!soldOut && product.totalProduct < 10 && <p>Limited stock: {product.totalProduct} left</p>}
                 <p className="sb-note"><strong>Cash on delivery</strong> or pay online with Razorpay. <Link to="/shipping-policy">Delivery</Link> and <Link to="/refund-cancellation">returns</Link>.</p>
-                <p>{product.shortDescription}</p>
+                <p className={readMore ? undefined : "sb-clamp"}>{product.shortDescription}</p>
+                {product.shortDescription?.length > 160 && <button type="button" className="sb-readmore" aria-expanded={readMore} onClick={() => setReadMore(!readMore)}>{readMore ? "Show less" : "Read more"}</button>}
               </div>
             </div>
 

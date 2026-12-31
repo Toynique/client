@@ -41,6 +41,7 @@ export default function Storybook({ products }) {
   const hovering = useRef(false)
   const touchX = useRef(0)
   const { add, added, close } = useAddToCart()
+  const minis = useRef(null)
 
   const ordered = [...products].sort((a, b) => themeFor(a).index - themeFor(b).index)
   const count = ordered.length
@@ -55,6 +56,13 @@ export default function Storybook({ products }) {
     }, 5000)
     return () => clearInterval(timer)
   }, [playing, added, last])
+
+  // On phones the toy buttons are one scrolling row: keep the open one in view.
+  useEffect(() => {
+    const row = minis.current
+    const button = row?.children[at - 1]
+    if (button) row.scrollTo?.({ left: button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2, behavior: 'smooth' })
+  }, [at])
 
   const addAndPause = product => { setPlaying(false); add(product) }
   // Only fetch photos for the pages near the open one.
@@ -162,7 +170,7 @@ export default function Storybook({ products }) {
             </div>
           </div>
         </div>
-        <div className="sb-minis">
+        <div className="sb-minis" ref={minis}>
           {ordered.map((product, i) => (
             <button type="button" key={product._id} className="sb-mini" aria-label={`Turn to ${shortName(product)}`} onClick={() => to(i + 1)}
               style={{ borderColor: themeFor(product).button, transform: at === i + 1 ? 'translateY(-14px) scale(1.2)' : 'none' }}>

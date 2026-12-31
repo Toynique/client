@@ -25,12 +25,32 @@ function findToy(url) {
         if (hits > 2) { top = Math.min(top, y); bottom = Math.max(bottom, y) }
       }
       if (bottom - top < height * 0.3 || right <= left) reject(new Error('Toy not found in photo'))
-      else resolve({ src: image.src, width, height, left, right, top, bottom })
+      else resolve({ src: onWhite(image) || image.src, width, height, left, right, top, bottom })
     }
     image.onerror = reject
     // The resized copy is served from this site, so its pixels can be read.
     image.src = resized(url, 640)
   })
+}
+
+// Turns the photo's pale backdrop pure white, so that it disappears into the card.
+function onWhite(image) {
+  try {
+    const width = Math.min(480, image.naturalWidth)
+    const height = Math.round(width * image.naturalHeight / image.naturalWidth)
+    const canvas = Object.assign(document.createElement('canvas'), { width, height })
+    const context = canvas.getContext('2d')
+    context.drawImage(image, 0, 0, width, height)
+    const pixels = context.getImageData(0, 0, width, height)
+    const data = pixels.data
+    const corners = [0, width - 1, (height - 1) * width, height * width - 1].map(i => i * 4)
+    const white = [0, 1, 2].map(c => Math.max(200, Math.min(...corners.map(i => data[i + c])) - 8))
+    for (let i = 0; i < data.length; i += 4) for (let c = 0; c < 3; c++) data[i + c] = data[i + c] * 255 / white[c]
+    context.putImageData(pixels, 0, 0)
+    return canvas.toDataURL('image/png')
+  } catch {
+    return null
+  }
 }
 
 export default function SizeGuide({ name, photo, centimetres }) {
@@ -52,7 +72,16 @@ export default function SizeGuide({ name, photo, centimetres }) {
         <path d={`M6 ${floor}H144`} stroke="#C99B5F" strokeWidth=".8" />
         <g fill="#A9C6DA"><circle cx="42" cy="16" r="11" /><path d="M36 28h12c6 0 9 4 10 9l5 22c1 5-5 6-6 2l-5-18v22l-2 33c0 3-7 3-7 0l-1-28-1 28c0 3-7 3-7 0l-2-33V43l-5 18c-1 4-7 3-6-2l5-22c1-5 4-9 10-9Z" /></g>
         {toy
-          ? <image href={toy.src} x={98 - ((toy.left + toy.right) / 2) * scale} y={floor - toy.bottom * scale} width={toy.width * scale} height={toy.height * scale} style={{ mixBlendMode: 'multiply', filter: 'brightness(1.08)' }} />
+          ? <>
+              {/* A soft edge, so that no shadow in the backdrop shows as a box. */}
+              <radialGradient id="sb-soft"><stop offset=".74" stopColor="#FFFFFF" /><stop offset="1" stopColor="#000000" /></radialGradient>
+              <mask id="sb-softmask" maskUnits="userSpaceOnUse" x="0" y="0" width="150" height="112">
+                <ellipse cx="98" cy={floor - centimetres / 2} rx={(toy.right - toy.left) * scale * .72} ry={centimetres * .72} fill="url(#sb-soft)" />
+              </mask>
+              <g mask="url(#sb-softmask)" style={{ mixBlendMode: 'multiply' }}>
+                <image href={toy.src} x={98 - ((toy.left + toy.right) / 2) * scale} y={floor - toy.bottom * scale} width={toy.width * scale} height={toy.height * scale} />
+              </g>
+            </>
           : <rect x="88" y={floor - centimetres} width="20" height={centimetres} rx="10" fill="#E8B7A4" />}
         <path d={`M84 ${floor - centimetres}H122`} stroke="#B5813F" strokeWidth=".5" strokeDasharray="2 1.5" />
         <path d={`M122 ${floor}V${floor - centimetres}`} stroke="#4A2312" strokeWidth=".6" />

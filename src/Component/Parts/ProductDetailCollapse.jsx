@@ -15,11 +15,11 @@ const ProductDetailCollapse = (props) => {
 
                     {product.description !== '<p><br></p>' && product.description !== null && product.description &&
                         <div className='collapse-item-box'>
-                            <div className='collapse-item d-flex align-items-center justify-content-between ' data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="true" aria-controls="collapseOne" >
+                            <div className='collapse-item d-flex align-items-center justify-content-between collapsed' data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne" >
                                 <h3 className='mb-0'>Description</h3>
                                 <span>{!description ? <><h3 className='fw-bold mb-0'>+</h3></> : <><h3 className='fw-bold mb-0'>-</h3></>}</span>
                             </div>
-                            <div id="collapseOne" className="accordion-collapse collapse show" data-bs-parent="#accordionExample">
+                            <div id="collapseOne" className="accordion-collapse collapse" data-bs-parent="#accordionExample">
                                 {parse(product && product.description)}
                             </div>
                         </div>}
@@ -147,4 +147,4 @@ const ProductDetailCollapse = (props) => {
     )
 }
 
-export default ProductDetailCollapse
+export default ProductDetailCollapse
