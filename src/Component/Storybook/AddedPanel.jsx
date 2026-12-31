@@ -10,34 +10,40 @@ import { CART_EVENT, isSignedIn, priceOf, readGuestCart, rupees } from './useAdd
 import { shortName } from './themes'
 import './storybook.css'
 
-// Quantity of one toy, read from and written to whichever cart the shopper is using.
-function useQuantity(product) {
+// Every toy in whichever cart the shopper is using, with the one just added at the top.
+function useCartLines(added) {
   const dispatch = useDispatch()
   const accountCart = useSelector(store => store.cart.data)
-  const [guest, setGuest] = useState(1)
+  const products = useSelector(store => store.product?.data)
+  const [guest, setGuest] = useState([])
   const [busy, setBusy] = useState(false)
   const signedIn = isSignedIn()
-  const line = signedIn && Array.isArray(accountCart) ? accountCart.find(item => item.productId === product?._id) : null
 
-  useEffect(() => {
-    if (product && !signedIn) setGuest(Number(readGuestCart().find(item => item._id === product._id)?.quantity) || 1)
-  }, [product])
+  useEffect(() => { if (added && !signedIn) setGuest(readGuestCart()) }, [added])
 
-  const quantity = signedIn ? Number(line?.quantity) || 1 : guest
-  const max = Math.min(50, Number(product?.totalProduct) || 50)
+  const lines = !added ? [] : signedIn
+    ? (Array.isArray(accountCart) ? accountCart : []).map(line => ({
+      lineId: line._id,
+      quantity: Number(line.quantity) || 1,
+      product: line.productId === added._id ? added : (Array.isArray(products) ? products : []).find(item => item._id === line.productId)
+    })).filter(line => line.product)
+    : guest.map(item => ({ lineId: item._id, quantity: Number(item.quantity) || 1, product: item }))
+  // the account cart can take a moment to come back after adding
+  if (added && !lines.some(line => line.product._id === added._id)) lines.push({ lineId: null, quantity: 1, product: added })
+  lines.sort((a, b) => (b.product._id === added?._id) - (a.product._id === added?._id))
 
-  const change = async next => {
-    if (next < 1 || next > max || busy) return
+  const change = async (line, next) => {
+    if (next < 1 || next > maxOf(line.product) || busy || !line.lineId) return
     if (!signedIn) {
-      localStorage.setItem('cartProducts', JSON.stringify(readGuestCart().map(item => item._id === product._id ? { ...item, quantity: next } : item)))
-      setGuest(next)
+      const items = readGuestCart().map(item => item._id === line.lineId ? { ...item, quantity: next } : item)
+      localStorage.setItem('cartProducts', JSON.stringify(items))
+      setGuest(items)
       window.dispatchEvent(new Event(CART_EVENT))
       return
     }
-    if (!line) return
     setBusy(true)
     try {
-      await productQuantityCart(line._id, next)
+      await productQuantityCart(line.lineId, next)
       await dispatch(cartdata(JSON.parse(localStorage.getItem('userdata'))._id))
     } catch (error) {
       toast.error(error?.response?.data?.message || 'Could not update quantity. Please try again.', { autoClose: 2000 })
@@ -46,12 +52,14 @@ function useQuantity(product) {
     }
   }
 
-  return { quantity, change, max, ready: !signedIn || Boolean(line), busy }
+  return { lines, change, busy }
 }
+
+const maxOf = product => Math.min(50, Number(product?.totalProduct) || 50)
 
 export default function AddedPanel({ product, onClose }) {
   const closeButton = useRef(null)
-  const { quantity, change, max, ready, busy } = useQuantity(product)
+  const { lines, change, busy } = useCartLines(product)
   useEffect(() => {
     if (!product) return undefined
     closeButton.current?.focus()
@@ -61,26 +69,30 @@ export default function AddedPanel({ product, onClose }) {
   }, [product])
 
   if (!product) return null
+  const count = lines.reduce((sum, line) => sum + line.quantity, 0)
+  const subtotal = lines.reduce((sum, line) => sum + priceOf(line.product) * line.quantity, 0)
   return createPortal(
     <>
       <div className="sb-veil" onClick={onClose} />
-      <aside className="sb-drawer" role="dialog" aria-label="Added to your cart">
+      <aside className="sb-drawer" role="dialog" aria-label="Your cart">
         <h2 className="sb-drawer-title">{shortName(product)} is in your cart</h2>
         <div className="sb-items">
-          <div className="sb-ci">
-            <Photo src={product.images?.[0]} width={256} />
-            <div>
-              <strong>{product.productName}</strong>
-              <div>{rupees(priceOf(product))} each</div>
-              <div className="sb-qty">
-                <button type="button" aria-label="One less" disabled={!ready || busy || quantity <= 1} onClick={() => change(quantity - 1)}>−</button>
-                <b aria-live="polite" aria-label="Quantity">{quantity}</b>
-                <button type="button" aria-label="One more" disabled={!ready || busy || quantity >= max} onClick={() => change(quantity + 1)}>+</button>
+          {lines.map(line => (
+            <div className="sb-ci" key={line.product._id}>
+              <Photo src={line.product.images?.[0]} width={256} />
+              <div>
+                <strong>{line.product.productName}</strong>
+                <div>{rupees(priceOf(line.product))} each</div>
+                <div className="sb-qty">
+                  <button type="button" aria-label={`One less ${shortName(line.product)}`} disabled={!line.lineId || busy || line.quantity <= 1} onClick={() => change(line, line.quantity - 1)}>−</button>
+                  <b aria-live="polite">{line.quantity}</b>
+                  <button type="button" aria-label={`One more ${shortName(line.product)}`} disabled={!line.lineId || busy || line.quantity >= maxOf(line.product)} onClick={() => change(line, line.quantity + 1)}>+</button>
+                </div>
               </div>
             </div>
-          </div>
+          ))}
         </div>
-        <div className="sb-tot"><span>Subtotal</span><span>{rupees(priceOf(product) * quantity)}</span></div>
+        <div className="sb-tot"><span>Subtotal ({count} {count === 1 ? 'toy' : 'toys'})</span><span>{rupees(subtotal)}</span></div>
         <Link className="sb-tab sb-go" to={isSignedIn() ? '/cart' : '/my-cart'}>View cart and check out</Link>
         <button type="button" className="sb-tab sb-more" ref={closeButton} onClick={onClose}>Keep looking</button>
       </aside>
