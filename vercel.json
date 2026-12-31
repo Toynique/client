@@ -1,8 +1,25 @@
 {
-    "rewrites": [
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ],
+  "images": {
+    "sizes": [
+      256,
+      640,
+      1080
+    ],
+    "remotePatterns": [
       {
-        "source": "/(.*)",
-        "destination": "/index.html"
+        "protocol": "https",
+        "hostname": "toynique.s3.ap-south-1.amazonaws.com"
       }
-    ]
+    ],
+    "formats": [
+      "image/webp"
+    ],
+    "minimumCacheTTL": 86400
   }
+}

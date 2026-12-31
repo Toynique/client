@@ -139,6 +139,9 @@ const Navbar = () => {
   })
   useEffect(() => {
     localCartFunc()
+    // Keep the header count current when a toy is added without leaving the page.
+    window.addEventListener('toynique:cart', localCartFunc)
+    return () => window.removeEventListener('toynique:cart', localCartFunc)
   }, [])
 
   return (

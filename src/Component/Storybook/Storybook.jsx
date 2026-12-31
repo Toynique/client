@@ -1,0 +1,199 @@
+import React, { useEffect, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
+import Photo from './Photo'
+import useAddToCart, { priceOf, wasPriceOf, rupees } from './useAddToCart'
+import AddedPanel from './AddedPanel'
+import { themeFor, shortName } from './themes'
+import { CLOUD, SCENES } from './scenes'
+import './storybook.css'
+
+const Scene = ({ index, mirrored }) => (
+  <div className={mirrored ? 'sb-mirror' : undefined}>
+    <svg className="sb-scene" viewBox="0 0 400 500" preserveAspectRatio="xMidYMax slice" aria-hidden="true" dangerouslySetInnerHTML={{ __html: SCENES[index] }} />
+  </div>
+)
+
+export const CloudClip = () => (
+  <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
+    <clipPath id="sb-cloud" clipPathUnits="objectBoundingBox"><path transform="scale(.01)" d={CLOUD} /></clipPath>
+  </svg>
+)
+
+export const Window = ({ product, className = '', width = 640, load = true, alt }) => (
+  <div className={`sb-win ${className}`}>
+    <div className="sb-wm">{load && <Photo className="sb-pic" src={product.images?.[0]} width={width} alt={alt ?? product.productName} />}</div>
+    <svg viewBox="-3 -3 106 106" preserveAspectRatio="none" aria-hidden="true">
+      <path d={CLOUD} fill="none" stroke="#FFF7E2" strokeWidth="4.4" />
+      <path d={CLOUD} fill="none" stroke="#B5813F" strokeWidth=".7" strokeDasharray="2.2 1.8" />
+    </svg>
+  </div>
+)
+
+// React 18 needs a string here; React 19 needs a boolean.
+const INERT = React.version.startsWith('18') ? '' : true
+const productPath = product => `/productview/${product.slug}/${product._id}`
+const prefersStill = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+const FLAGS = ['#F2B632', '#7FA9C4', '#E8907C', '#A9C47F', '#FFF3D6', '#B39DDB']
+
+export default function Storybook({ products }) {
+  const [page, setPage] = useState(0)
+  const [playing, setPlaying] = useState(() => !prefersStill())
+  const hovering = useRef(false)
+  const touchX = useRef(0)
+  const { add, added, close } = useAddToCart()
+
+  const ordered = [...products].sort((a, b) => themeFor(a).index - themeFor(b).index)
+  const count = ordered.length
+  const last = count + 1
+  const at = Math.min(page, last)
+  const to = next => { setPage(Math.max(0, Math.min(last, next))); setPlaying(false) }
+
+  useEffect(() => {
+    if (!playing || added) return undefined
+    const timer = setInterval(() => {
+      if (!hovering.current && !document.hidden) setPage(current => current >= last ? 0 : current + 1)
+    }, 5000)
+    return () => clearInterval(timer)
+  }, [playing, added, last])
+
+  const addAndPause = product => { setPlaying(false); add(product) }
+  // Only fetch photos for the pages near the open one.
+  const near = leaf => Math.abs(leaf - at) <= 2
+
+  const cover = (
+    <div className="sb-paper sb-coverface">
+      <div className="sb-stitch" />
+      <img src="/assets/img/logo-dark.png" alt="Toynique, thoughtfully crafted toys" style={{ position: 'absolute', left: '24%', top: '9%', width: '52%' }} />
+      <h1 className="sb-title">A little world<br />of big cuddles</h1>
+      <div className="sb-peekbox"><Window product={ordered[Math.min(5, count - 1)]} className="sb-full" alt="" /></div>
+      <svg className="sb-hill" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
+        <path d="M0 55C70 10 140 30 200 62S330 22 400 44V120H0Z" fill="#A9C47F" />
+        <path d="M0 92C90 55 160 80 230 94S340 64 400 80V120H0Z" fill="#8FB06A" />
+      </svg>
+      <button type="button" className="sb-tab sb-big sb-openbtn" onClick={() => to(1)}>Open the book</button>
+    </div>
+  )
+
+  const leftPage = leaf => {
+    const product = ordered[leaf]
+    const theme = themeFor(product)
+    return (
+      <div className="sb-paper">
+        <Scene index={theme.index} />
+        <div className="sb-winwrap"><Window product={product} className="sb-full" load={near(leaf)} /></div>
+        <div className="sb-nametag">{shortName(product)}{theme.animal && ` the ${theme.animal}`}</div>
+      </div>
+    )
+  }
+
+  const rightPage = leaf => {
+    const product = ordered[leaf - 1]
+    const theme = themeFor(product)
+    const soldOut = !(product.totalProduct > 0)
+    return (
+      <div className="sb-paper">
+        <Scene index={theme.index} mirrored />
+        <div className="sb-card">
+          <Window product={product} className="sb-phonewin" load={near(leaf)} />
+          <h2 className="sb-h">Meet {shortName(product)}</h2>
+          {theme.rhyme.length > 0 && <p className="sb-rhyme">{theme.rhyme[0]}<br />{theme.rhyme[1]}</p>}
+          <p className="sb-p">{theme.line}</p>
+          <div className="sb-buy">
+            <strong className="sb-price">{rupees(priceOf(product))}</strong>
+            {wasPriceOf(product) && <span className="sb-mrp">{rupees(wasPriceOf(product))}</span>}
+            <button type="button" className="sb-tab" style={{ background: theme.button }} disabled={soldOut} onClick={() => addAndPause(product)}>{soldOut ? 'Out of stock' : 'Add to cart'}</button>
+            <Link className="sb-tab sb-more" to={productPath(product)}>Meet this friend</Link>
+          </div>
+        </div>
+      </div>
+    )
+  }
+
+  const closing = (
+    <div className="sb-paper">
+      <Scene index={0} />
+      <div className="sb-card sb-closing"><h2 className="sb-h">And every little explorer finds a friend</h2><p className="sb-p">Which one will be yours?</p></div>
+    </div>
+  )
+
+  return (
+    <div className="sb-root" onKeyDown={event => { if (event.key === 'ArrowRight') to(at + 1); if (event.key === 'ArrowLeft') to(at - 1) }}>
+      <CloudClip />
+      <div className="sb-room">
+        <svg className="sb-bunting" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M0 8Q600 52 1200 8" stroke="#B5813F" strokeWidth="3" fill="none" />
+          {Array.from({ length: 18 }, (_, i) => { const x = 20 + i * 66; return <path key={x} d={`M${x} ${10 + 22 * (1 - ((x - 600) / 600) ** 2)}l22 46 22-46Z`} fill={FLAGS[i % FLAGS.length]} /> })}
+        </svg>
+        <div className="sb-lamp" /><div className="sb-rug" />
+        <div className="sb-skip"><a className="sb-tab sb-more" href="#shop-all">Shop all toys</a></div>
+        <div className="sb-wrap" onTouchStart={event => { touchX.current = event.changedTouches[0].clientX }}
+          onTouchEnd={event => { const moved = event.changedTouches[0].clientX - touchX.current; if (Math.abs(moved) > 45) to(at + (moved < 0 ? 1 : -1)) }}>
+          <div className="sb-stage" onMouseEnter={() => { hovering.current = true }} onMouseLeave={() => { hovering.current = false }}>
+            <div className="sb-book" style={{ transform: `translateX(${at === 0 ? '-25%' : '0%'})` }}>
+              <div className="sb-cover-edge" style={{ left: at === 0 ? '49%' : '-1.4%', width: at === 0 ? '52.4%' : '102.8%' }} />
+              <div className="sb-base">
+                <div className="sb-paper sb-on" {...(at === last ? {} : { inert: INERT })}>
+                  <h2 className="sb-h sb-gridh">Find your cuddly friend</h2>
+                  <div className="sb-grid">
+                    {ordered.map((product, i) => (
+                      <button type="button" key={product._id} className="sb-pick" style={{ background: themeFor(product).tint }} tabIndex={at === last ? 0 : -1} onClick={() => to(i + 1)}>
+                        <span><Photo src={product.images?.[0]} width={256} /></span>{shortName(product)}
+                      </button>
+                    ))}
+                  </div>
+                  <button type="button" className="sb-tab sb-restart" tabIndex={at === last ? 0 : -1} onClick={() => to(0)}>Back to the beginning</button>
+                </div>
+              </div>
+              {Array.from({ length: count + 1 }, (_, leaf) => {
+                const turned = leaf < at
+                return (
+                  <div key={leaf} className="sb-leaf" style={{ transform: `rotateY(${turned ? '-180deg' : '0deg'})`, zIndex: turned ? leaf + 1 : 100 - leaf }}>
+                    <div className={`sb-face sb-front ${leaf === at ? 'sb-on' : ''}`} {...(leaf === at ? {} : { inert: INERT })}>
+                      {leaf === 0 ? cover : rightPage(leaf)}
+                      <div className="sb-shade" style={{ opacity: turned ? 1 : 0 }} />
+                    </div>
+                    <div className={`sb-face sb-back ${leaf === at - 1 ? 'sb-on' : ''}`} {...(leaf === at - 1 ? {} : { inert: INERT })}>
+                      {leaf < count ? leftPage(leaf) : closing}
+                      <div className="sb-shade" style={{ opacity: turned ? 0 : 1 }} />
+                    </div>
+                  </div>
+                )
+              })}
+            </div>
+          </div>
+        </div>
+        <div className="sb-minis">
+          {ordered.map((product, i) => (
+            <button type="button" key={product._id} className="sb-mini" aria-label={`Turn to ${shortName(product)}`} onClick={() => to(i + 1)}
+              style={{ borderColor: themeFor(product).button, transform: at === i + 1 ? 'translateY(-14px) scale(1.2)' : 'none' }}>
+              <Photo src={product.images?.[0]} width={256} />
+            </button>
+          ))}
+        </div>
+        <div className="sb-bar">
+          <button type="button" className="sb-tab sb-brown" onClick={() => to(at - 1)}>Back</button>
+          <span aria-live="polite" className="sb-label">{at === 0 ? 'Cover' : at === last ? 'All friends' : `${shortName(ordered[at - 1])}, ${at} of ${count}`}</span>
+          <button type="button" className="sb-tab sb-brown" onClick={() => to(at + 1)}>Turn page</button>
+          <button type="button" className="sb-tab sb-go" onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : 'Play'}</button>
+        </div>
+      </div>
+
+      <section className="sb-shop" id="shop-all">
+        <h2 className="sb-shoph">Take a friend home</h2>
+        <div>
+          {ordered.map(product => {
+            const theme = themeFor(product)
+            return (
+              <Link key={product._id} to={productPath(product)} className="sb-item">
+                <span style={{ background: theme.tint }}><span><Photo src={product.images?.[0]} width={640} alt={product.altTag || product.productName} loading="lazy" /></span></span>
+                <strong>{shortName(product)}</strong>{theme.animal && <em>the {theme.animal}</em>}<b>{rupees(priceOf(product))}</b>
+                {!(product.totalProduct > 0) && <em>Out of stock</em>}
+              </Link>
+            )
+          })}
+        </div>
+      </section>
+      <AddedPanel product={added} onClose={close} />
+    </div>
+  )
+}

@@ -1,12 +1,11 @@
-import React from 'react'
+import React, { useEffect } from 'react'
 import { ToastContainer } from 'react-toastify'
 import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
-import HeaderSlider from '../Slider/HeaderSlider'
+import Storybook from '../Storybook/Storybook'
 import Cta from '../Parts/Cta'
 import Navbar from '../Header/Navbar'
 import Footer from '../Footer/Footer'
-import ProductSmall from '../Parts/ProductSmall'
 import 'bootstrap/dist/css/bootstrap.min.css'
 
 const toSlug = (value = '') => value.toLowerCase().trim().replace(/\s+/g, '-').replace(/[^\w-]+/g, '').replace(/--+/g, '-')
@@ -15,32 +14,18 @@ const Index = () => {
   const productAllData = useSelector(store => store.product.data)
   const blogAllData = useSelector(store => store.blog.data)
   const categoryAllData = useSelector(store => store.category.data)
-  const availableProducts = (productAllData || []).filter(product => product.totalProduct > 0)
-  const featuredProducts = availableProducts.slice(0, 8)
+  const products = Array.isArray(productAllData) ? productAllData : []
+
+  useEffect(() => { document.title = 'Toynique | Soft plush toy friends for children' }, [])
 
   return (
     <>
       <ToastContainer />
       <Navbar />
       <main className="toy-home">
-        <HeaderSlider />
-
-        <section className="toy-home-intro py-5">
-          <div className="container">
-            <div className="row align-items-center g-4 g-lg-5">
-              <div className="col-lg-6">
-                <span className="toy-eyebrow">A little joy goes a long way</span>
-                <h1 className="toy-home-heading">Tiny hugs.<br /><span>Big smiles.</span></h1>
-                <p className="toy-home-copy">Meet the soft, lovable companions made for little adventures, cosy cuddles and memories that last. Discover the world of Toynique.</p>
-                <Link to="/products" className="toy-home-primary">Explore the collection <span aria-hidden="true">→</span></Link>
-              </div>
-              <div className="col-lg-6">
-                <img src="/assets/img/aboutSec.png" alt="Discover Toynique's soft and cuddly toys" className="toy-home-intro-image" loading="lazy" />
-              </div>
-            </div>
-          </div>
-        </section>
-
+        {products.length > 0
+          ? <Storybook products={products} />
+          : <div className="d-flex align-items-center justify-content-center py-5" style={{ minHeight: '60vh' }} role="status">Opening the storybook…</div>}
         {categoryAllData && categoryAllData.length > 0 && (
           <section className="toy-category-strip">
             <div className="container py-4">
@@ -53,23 +38,6 @@ const Index = () => {
                   <Link key={category._id} to={`/products/category/${toSlug(category.category)}`} className="toy-category-link">{category.category}<span aria-hidden="true">↗</span></Link>
                 ))}
               </div>
-            </div>
-          </section>
-        )}
-
-        {featuredProducts.length > 0 && (
-          <section className="toy-featured-section py-5">
-            <div className="container">
-              <div className="d-flex align-items-end justify-content-between flex-wrap gap-3 mb-4">
-                <div><span className="toy-eyebrow">Made for playtime and cuddle time</span><h2 className="toy-section-heading mb-0">Meet the cuddle crew</h2></div>
-                <Link to="/products" className="toy-text-link">Explore all products →</Link>
-              </div>
-              <div className="row g-2 g-md-3">
-                {featuredProducts.map(product => (
-                  <div key={product._id} className="col-6 col-md-4 col-lg-3"><ProductSmall productData={product} /></div>
-                ))}
-              </div>
-              <div className="text-center mt-4"><Link to="/products" className="toy-home-secondary">Discover more toys</Link></div>
             </div>
           </section>
         )}
