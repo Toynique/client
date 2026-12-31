@@ -7,6 +7,7 @@ import Navbar from '../Header/Navbar'
 import Footer from '../Footer/Footer'
 import StoryCards from '../Journal/StoryCards'
 import useStories from '../Journal/useStories'
+import Reviews from '../Storybook/Reviews'
 import { themeFor } from '../Storybook/themes'
 
 const Icon = ({ d }) => (
@@ -51,6 +52,7 @@ const Index = () => {
             <header><h2>Story corner</h2><Link to="/blog">Read all stories</Link></header>
             <StoryCards stories={stories.slice(0, 3)} />
           </section>
+          <Reviews />
         </div>
       </main>
       <Footer />

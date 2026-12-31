@@ -287,3 +287,18 @@
 /* Cart panel photos sit on each toy's own soft colour. */
 .sb-ci .sb-ci-pic{flex:none;align-self:flex-start;width:84px;height:84px;box-sizing:border-box;padding:6px;border-radius:20px;border:2px solid #FFFFFF;box-shadow:0 3px 10px rgba(90,50,10,.14);isolation:isolate;overflow:hidden}
 .sb-ci .sb-ci-pic img{width:100%;height:100%;border-radius:14px;background:transparent;mix-blend-mode:multiply}
+
+/* Customer reviews: all quotes share one grid cell so the height never jumps. */
+.sb-reviews{max-width:760px;margin:56px auto;padding:0 16px;text-align:center;color:#4A2312}
+.sb-reviews h2{margin-bottom:20px}
+.sb-reviews__stack{display:grid;background:#FFFFFF;border:2px dashed #E3C58E;border-radius:28px;padding:28px 24px}
+.sb-reviews figure{grid-area:1/1;margin:0;align-self:center;opacity:0;visibility:hidden;transition:opacity .6s,visibility .6s}
+.sb-reviews figure.is-on{opacity:1;visibility:visible}
+.sb-reviews blockquote{margin:0 0 14px;font-size:19px;line-height:1.55;overflow-wrap:anywhere}
+.sb-reviews figcaption span{display:block;font-size:13px;color:#7A5238}
+.sb-reviews__controls{display:flex;flex-wrap:wrap;justify-content:center;align-items:center;margin-top:8px}
+.sb-reviews__dot{width:28px;height:44px;border:0;background:none;padding:0}
+.sb-reviews__dot::before{content:"";display:block;width:10px;height:10px;margin:auto;border-radius:50%;background:#E3C58E}
+.sb-reviews__dot[aria-current="true"]::before{background:#3D6890}
+.sb-reviews__play{min-height:44px;margin-left:10px;padding:0 18px;border:2px solid #E3C58E;border-radius:999px;background:#FFF8E8;color:#4A2312;font-weight:700}
+@media (prefers-reduced-motion:reduce){.sb-reviews figure{transition:none}}
