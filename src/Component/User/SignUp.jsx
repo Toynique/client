@@ -11,6 +11,7 @@ import Container from "@mui/material/Container";
 import { ThemeProvider } from '@mui/material/styles';
 import defaultTheme from '../../muiTheme';
 import { Link } from "react-router-dom"; 
+import GoogleButton from './GoogleButton'
 
 import { useNavigate } from "react-router-dom"; 
 import axios from "axios";
@@ -180,13 +181,7 @@ const SignUp = ()=>{
                       >
                         {busy ? 'Creating your account…' : 'Sign Up'}
                       </Button>
-                      <div className="d-flex justify-content-center mb-2">
-                        <Link className="btn tn-lux-google d-flex align-items-center" onClick={
-                          ()=>googleSignup()}> 
-                        <i className="fa-brands fa-google pe-2 fa-sm"></i>
-                        <span className="fs-12"> Sign up with google </span>
-                        </Link>
-                      </div>
+                      <GoogleButton label="Sign up with Google" />
                       <Grid container justifyContent="flex-end">
                         <Grid item>
                           <Link

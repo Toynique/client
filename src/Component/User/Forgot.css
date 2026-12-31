@@ -45,7 +45,9 @@
 .tn-lux .tn-recovery__content a:not(.tn-recovery__primary):not(.tn-recovery__brand),.tn-lux .tn-lux-switch,.tn-lux .tn-recovery__actions button{color:#7A5A22;font:600 14px 'Nunito',sans-serif;text-decoration:underline;text-underline-offset:3px}
 .tn-lux .tn-recovery__content a span{color:inherit}
 .tn-lux .tn-lux-switch{min-height:36px;padding:0;border:0;background:none;cursor:pointer}
-.tn-lux a.tn-lux-google{min-height:46px;padding:0 18px;border:1px solid #DCC795;border-radius:3px;background:#FFFFFF;text-decoration:none !important}
+.tn-lux button.tn-lux-google{display:inline-flex;align-items:center;gap:12px;min-height:46px;padding:0 20px;border:1px solid #DADCE0;border-radius:4px;background:#FFFFFF;color:#3C4043;font-weight:700;cursor:pointer}
+.tn-lux button.tn-lux-google:hover{background:#F8F9FA}
+.tn-lux-google-note{margin:8px 0 0;font-size:14px;color:#4A2312}
 .tn-lux .MuiGrid-container>.MuiGrid-item:first-of-type:last-of-type{text-align:center}
 .tn-lux button:focus-visible,.tn-lux a:focus-visible{outline:2px solid #3D6890;outline-offset:3px}
 @media(max-width:767px){

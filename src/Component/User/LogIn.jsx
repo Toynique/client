@@ -1,4 +1,5 @@
 import { checkoutPath } from '../../utils/checkoutSession';
+import GoogleButton from './GoogleButton'
 import React, { useEffect, useState } from 'react';
 import Button from '@mui/material/Button';
 import CssBaseline from '@mui/material/CssBaseline';
@@ -264,6 +265,7 @@ export default function LogIn() {
                       >
                         {isLoading ? "Waiting..." : loginWithOTP && !sendOTP ? 'Send OTP' : "Log In"}
                       </Button>
+                      <GoogleButton label="Sign in with Google" />
                       <div className='text-end mb-2'>
                         {!loginWithOTP ?
                           <button type='button' className='tn-lux-switch' onClick={() => setLoginWithOTP(!loginWithOTP)}>Login with OTP</button> :
