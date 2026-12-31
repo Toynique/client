@@ -57,3 +57,5 @@
 }
 .tn-lux .tn-recovery__content .MuiButton-contained,.tn-lux .tn-recovery__primary{border-radius:3px !important}
 @media(min-width:768px){.tn-lux .tn-recovery__visual{position:sticky;top:0;align-self:start;min-height:0;height:100vh}}
+.tn-lux .Mui-error .MuiOutlinedInput-notchedOutline,.tn-lux .Mui-error.MuiOutlinedInput-root .MuiOutlinedInput-notchedOutline{border-color:#B4232F !important;border-width:2px}
+.tn-lux .MuiFormHelperText-root.Mui-error{color:#B4232F;font-weight:700}

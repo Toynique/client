@@ -32,6 +32,15 @@ const SignUp = ()=>{
   const [typed, setTyped] = useState('')
   const [busy, setBusy] = useState(false)
   const sending = useRef(false)
+  const [entered, setEntered] = useState({ email: '', phone: '' })
+  const [left, setLeft] = useState({})
+  // a field turns red once you leave it, or at once for a comma or space in the email
+  const emailError = entered.email && (left.email || /[,;\s]/.test(entered.email.trim())) ? emailProblem(entered.email) : ''
+  const phoneError = entered.phone && (left.phone || /[^\d+\s-]/.test(entered.phone)) ? phoneProblem(entered.phone) : ''
+  const watch = name => ({
+    onChange: event => setEntered(value => ({ ...value, [name]: event.target.value })),
+    onBlur: () => setLeft(value => ({ ...value, [name]: true }))
+  })
   const handleSubmit = async(event) => {
     event.preventDefault();
     const data = new FormData(event.currentTarget);
@@ -55,9 +64,7 @@ const SignUp = ()=>{
       navigate(`/user-verification-check/${created._id}`)
     }
     catch (error) {
-      setErrMsg(error?.response?.status === 409
-        ? 'An account with this email already exists. Please sign in, or use Forgot password.'
-        : error?.response?.data?.message || 'We could not create your account. Please try again.')
+      setErrMsg(error?.response?.data?.message || 'We could not create your account. Please try again.')
     }
     finally {
       sending.current = false
@@ -129,6 +136,8 @@ const SignUp = ()=>{
                         </Grid> 
                         <Grid item xs={12}>
                           <TextField
+                            {...watch('email')}
+                            error={Boolean(emailError)} helperText={emailError}
                             required
                             fullWidth
                             id="email"
@@ -139,6 +148,8 @@ const SignUp = ()=>{
                         </Grid>
                         <Grid item xs={12}>
                           <TextField
+                            {...watch('phone')}
+                            error={Boolean(phoneError)} helperText={phoneError}
                             required
                             fullWidth
                             id="phone"
