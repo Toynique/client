@@ -265,7 +265,7 @@ export default function LogIn() {
                       >
                         {isLoading ? "Waiting..." : loginWithOTP && !sendOTP ? 'Send OTP' : "Log In"}
                       </Button>
-                      <GoogleButton label="Sign in with Google" />
+                      <GoogleButton text="signin_with" onSuccess={loginSuccess} />
                       <div className='text-end mb-2'>
                         {!loginWithOTP ?
                           <button type='button' className='tn-lux-switch' onClick={() => setLoginWithOTP(!loginWithOTP)}>Login with OTP</button> :

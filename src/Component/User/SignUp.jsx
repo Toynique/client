@@ -206,7 +206,11 @@ const SignUp = ()=>{
                       >
                         {busy ? 'Creating your account…' : 'Sign Up'}
                       </Button>
-                      <GoogleButton label="Sign up with Google" />
+                      <GoogleButton text="signup_with" onSuccess={({ data }) => {
+                        localStorage.setItem('usertoken', data.token)
+                        localStorage.setItem('userdata', JSON.stringify(data.responsedata))
+                        window.location.replace('/')
+                      }} />
                       <Grid container justifyContent="flex-end">
                         <Grid item>
                           <Link
