@@ -11,6 +11,7 @@ import ReactCountryFlag from "react-country-flag";
 import axios from "axios";
 // import { Url } from "src/url/url";
 import { Url } from "../../url/url";
+import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey } from "../../utils/checkoutIdempotency";
 
 const userDefaultValue = { "country": { value: 'IN', label: 'India', code: '+91' } }
 const allStateArr = [
@@ -85,7 +86,7 @@ export default function CheckoutWithoutAuth() {
 
     const authCheckFunc = async () => {
         const userdata = localStorage.getItem('userdata')
-        if (userdata) {
+        if (userdata && localStorage.getItem("usertoken")) {
             const userValue = await JSON.parse(userdata)
             setOTPSuccess(true)
             setSHowOTP(false)
@@ -273,11 +274,15 @@ export default function CheckoutWithoutAuth() {
             if (user && paymentType == 'cod') {
                 const token = localStorage.getItem('usertoken') || localStorage.getItem('guestUserToken');
                 if (!token) { toast.error('Please verify your account again.'); return; }
-                await axios.post(`${Url}/api/address`, { ...guestAddress, userId: user._id })
+                const authConfig = { headers: { Authorization: `Bearer ${token}` } };
+                const checkoutPayload = { ...checkoutProductList, userId: user._id, address: { ...guestAddress, userId: user._id } };
+                const idempotencyKey = getCheckoutIdempotencyKey(checkoutPayload, "guest-cod");
+                await axios.post(`${Url}/api/address`, { ...guestAddress, userId: user._id }, authConfig)
                 const addressString = JSON.stringify(guestAddress);
                 localStorage.setItem("guestUserAddress", addressString);
-                const responseOrder = await axios.post(`${Url}/api/order/checkoutcod`, { ...checkoutProductList, userId: user._id, address: { ...guestAddress, userId: user._id } }, { headers: { Authorization: `Bearer ${token}` } })
-                if (responseOrder?.status == 200) {
+                const responseOrder = await axios.post(`${Url}/api/order/checkoutcod`, checkoutPayload, { headers: { ...authConfig.headers, "Idempotency-Key": idempotencyKey } });
+                if ([200, 201].includes(responseOrder?.status) && responseOrder.data?.orderID && responseOrder.data?.token) {
+                    clearCheckoutIdempotencyKey(idempotencyKey, "guest-cod");
                     toast.success("Order placed successfully", { autoClose: 1500, })
                     
                     const userStr = JSON.stringify(user);
