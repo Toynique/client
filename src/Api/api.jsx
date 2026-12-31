@@ -151,8 +151,6 @@ export const productQuantityCart = async(cartId, quantity)=>{
 export const addWishlistApi = async (userId, productId)=>{
     try {
         const data = await axios.post(`${Url}/wishlist/add`, {productId, userId}, { headers: { Authorization: `Bearer ${localStorage.getItem("usertoken") || ""}` } }) 
-        toast.dismiss("wishlist-status");
-        toast.success("Added to Wishlist", {autoClose: 1500, toastId: "wishlist-status"})
         return data
     } catch (error) { 
 
@@ -163,8 +161,6 @@ export const removeWishlist = async (wishlistId)=>{
      
         try {
             const data = await axios.delete(`${Url}/wishlist/remove/${wishlistId}`, { headers: { Authorization: `Bearer ${localStorage.getItem("usertoken") || ""}` } })
-            toast.dismiss("wishlist-status");
-            toast.info("Removed from wishlist", {autoClose: 1500, toastId: "wishlist-status"});  
             return data 
         } catch (error) {
             console.log("error: ", error);

@@ -265,3 +265,8 @@
 .sb-root .sb-bar.sb-controls{margin-top:8px}
 @media (min-width:992px){.sb-root .sb-bar.sb-controls{margin-top:40px}}
 .sb-root .sb-progress .sb-label{position:absolute;width:1px;height:1px;min-width:0;overflow:hidden;clip-path:inset(50%)}
+
+/* the heart itself confirms the save */
+.sb-heart[aria-pressed="true"] svg,.wishicon[aria-pressed="true"] svg{animation:sb-heart-pop .35s ease}
+@keyframes sb-heart-pop{50%{transform:scale(1.35)}}
+@media (prefers-reduced-motion:reduce){.sb-heart svg,.wishicon svg{animation:none!important}}

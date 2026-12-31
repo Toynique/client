@@ -46,7 +46,6 @@ export default function useWishlist() {
     if (!signedIn) {
       const saved = guest.includes(productId)
       writeGuestWishlist(saved ? guest.filter(id => id !== productId) : [...guest, productId])
-      toast.info(saved ? 'Removed from wishlist' : 'Saved to your wishlist on this device', { autoClose: 1500, toastId: 'wishlist-status' })
       return
     }
     if (busy) return
