@@ -68,6 +68,7 @@ export default function AuthArt() {
         </g>
         </g>
 
+        <g className="pt-ground-place">
         <rect x="-420" y="606" width="1440" height="94" fill="#DCE8C2" />
         <path d="M-420 606h1440" stroke="#B5813F" strokeWidth="5" strokeDasharray="14 8" />
         <g className="pt-train">
@@ -92,6 +93,7 @@ export default function AuthArt() {
             <circle cx="90" cy="596" r="9" fill="#E0A763" stroke="#4A2312" strokeWidth="4" />
             {[0, 1, 2].map(i => <circle key={i} className="pt-puff" style={{ animationDelay: `${-i * 0.9}s` }} cx="84" cy="508" r="11" fill="#FFF8E8" />)}
           </g>
+        </g>
         </g>
       </svg>
     </aside>

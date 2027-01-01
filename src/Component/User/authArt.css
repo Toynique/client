@@ -38,7 +38,11 @@
   .pt-moon{transform:translate(-360px,50px)}
   .pt-balloon-place{transform:translate(-170px,40px) scale(.85)}
   .pt-cloud-place{transform:translate(-250px,0)}
-  .pt-horse-place{transform:translate(-300px,0)}
+  .pt-horse-place{transform:translate(-300px,44px)}
+  /* The track runs low, and the card is kept short enough to sit wholly above it. */
+  .pt-ground-place{transform:translate(0,44px)}
+  .tn-lux.tn-recovery .tn-recovery__panel{padding-top:16px;padding-bottom:16px}
+  .tn-lux.tn-recovery .tn-recovery__content{padding-top:40px;padding-bottom:22px}
   .pt-train{animation-name:pt-ride-wide;animation-duration:30s}
 }
 @keyframes pt-ride-wide{from{transform:translateX(-740px)}to{transform:translateX(1030px)}}
