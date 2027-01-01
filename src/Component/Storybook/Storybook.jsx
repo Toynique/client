@@ -116,8 +116,9 @@ export default function Storybook({ products }) {
   // The tap leaves the pointer over the book; that must not hold the pages still.
   const openBook = () => { hovering.current = false; setPage(1); setPlaying(true); setPaused(false) }
   const addAndPause = product => { setPlaying(false); add(product) }
-  // Naming the child on the cover opens the book at the first friend.
+  // Naming the child opens the book at the first friend.
   const nameChild = name => { saveName(name); setChild(name); if (name) { openBook(); window.scrollTo({ top: 0, behavior: 'smooth' }) } }
+  // The shelf blocks spell the toy on the open page, and the child's name before and after.
   // Only fetch photos for the pages near the open one.
   const near = leaf => Math.abs(leaf - at) <= 2
 
@@ -131,7 +132,7 @@ export default function Storybook({ products }) {
         <path d="M0 55C70 10 140 30 200 62S330 22 400 44V120H0Z" fill="#A9C47F" />
         <path d="M0 92C90 55 160 80 230 94S340 64 400 80V120H0Z" fill="#8FB06A" />
       </svg>
-      <NameForm id="sb-child" name={child} onName={nameChild} onOpen={openBook} />
+      <button type="button" className="sb-tab sb-big sb-openbtn" onClick={openBook}>Open the book</button>
     </div>
   )
 
@@ -198,6 +199,7 @@ export default function Storybook({ products }) {
               <div>
                 <Link className="sb-tab sb-go" to="/products">Shop all toys</Link>
               </div>
+              <NameForm id="sb-name-wide" name={child} onName={nameChild} />
             </div>
             <div className={`sb-book ${at === 0 ? 'sb-closed' : ''}`} style={{ transform: `translateX(${at === 0 ? '-25%' : '0%'})` }}>
               <div className="sb-cover-edge" style={{ left: at === 0 ? '49%' : '-1.4%', width: at === 0 ? '52.4%' : '102.8%' }} />
@@ -257,6 +259,7 @@ export default function Storybook({ products }) {
           <button type="button" className="sb-round sb-play" aria-label={playing ? 'Pause' : 'Play'} onClick={() => { setPaused(playing); setPlaying(!playing) }}><Glyph d={playing ? "M9 6v12M15 6v12" : "M8 5l11 7-11 7z"} /></button>
           <button type="button" className="sb-round sb-next" aria-label="Turn page" onClick={() => to(at + 1)} disabled={at === last}><Glyph d="M9 5l7 7-7 7" /></button>
         </div>
+        <div className="sb-narrowname"><NameForm id="sb-name-narrow" name={child} onName={nameChild} /></div>
         <div className="sb-skip"><Link className="sb-tab sb-more" to="/products">Shop all toys</Link></div>
       </div>
 

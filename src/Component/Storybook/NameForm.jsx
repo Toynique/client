@@ -2,36 +2,28 @@ import React, { useRef, useState } from 'react'
 import { cleanName } from '../../utils/childName'
 import './nameform.css'
 
-// The bookplate on the cover: "This book belongs to ___". One button names the book and opens it.
-export default function NameForm({ id, name, onName, onOpen }) {
+export default function NameForm({ id, name, onName }) {
   const [text, setText] = useState('')
-  const [editing, setEditing] = useState(false)
   const field = useRef(null)
-  const writing = !name || editing
   // Not a <form>: some preview windows block form submission, and then the button would do nothing.
-  const open = () => {
-    const clean = writing ? cleanName(text) : ''
+  const submit = () => {
+    const clean = cleanName(text)
+    if (!clean) return
     setText('')
-    setEditing(false)
-    if (field.current) field.current.blur() // closes the phone keyboard
-    if (clean) onName(clean)
-    else onOpen()
+    field.current.blur() // closes the phone keyboard
+    onName(clean)
   }
   return (
-    <div className="sb-plate">
-      <label htmlFor={id}>This book belongs to</label>
-      {writing
-        ? <input id={id} ref={field} value={text} onChange={event => setText(event.target.value)}
-            onKeyDown={event => { event.stopPropagation(); if (event.key === 'Enter' && !event.nativeEvent.isComposing) open() }} enterKeyHint="go" placeholder="your child’s name" maxLength={12} autoComplete="off" />
-        : <strong>{name}</strong>}
-      <button type="button" className="sb-plate__open" onClick={open}>Open the book</button>
+    <div className="sb-name">
+      <label htmlFor={id}>{name ? `This book is about ${name}` : 'Add your child’s name to the book'}</label>
+      <span className="sb-name__row">
+        <input id={id} ref={field} value={text} onChange={event => setText(event.target.value)}
+          onKeyDown={event => { event.stopPropagation(); if (event.key === 'Enter' && !event.nativeEvent.isComposing) submit() }} enterKeyHint="go" placeholder={name ? 'Another name' : 'First name'} maxLength={12} autoComplete="off" />
+        <button type="button" onClick={submit}>{name ? 'Change' : 'Add'}</button>
+      </span>
       <small>
-        {name
-          ? <>
-              <button type="button" onClick={() => setEditing(!editing)}>{editing ? 'Keep ' + name : 'Change name'}</button>
-              <button type="button" onClick={() => { setEditing(false); onName('') }}>Remove</button>
-            </>
-          : 'The name stays on this device.'}
+        The name stays on this device.
+        {name && <button type="button" className="sb-name__clear" onClick={() => onName('')}>Remove name</button>}
       </small>
     </div>
   )
