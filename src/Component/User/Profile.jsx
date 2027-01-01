@@ -13,7 +13,6 @@ import { wishlistdata } from "../../redux/slice/wishlist";
 import { adduser, removeuser } from "../../redux/slice/user";
 import axios from "axios";
 import { Url } from "../../url/url";
-import UserAddressUpdateModel from "../Parts/UserAddressUpdateModel";
 import { ToastContainer, toast } from 'react-toastify';
 import { addressdata } from "/src/redux/slice/address";
 import AddAddressModel from "../Parts/AddAddressModel";
@@ -28,6 +27,7 @@ import { statusLabel, unpaid } from '../../utils/orderTimeline';
 import { rupees } from "../Storybook/useAddToCart";
 import ClipLoader from "react-spinners/ClipLoader";
 import Photo from '../Storybook/Photo'
+import { notice } from '../../utils/notice'
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -41,7 +41,6 @@ const Profile = () => {
 
   const user = useSelector(store => store.user[0])
   const productAllData = useSelector(store => store.product.data)
-  const [showUpdateAddressModel, setShowUpdateAddressModel] = useState(false);
   const [orderList, setOrderList] = useState([]);
   const [userId, setUserId] = useState();
   const [showAddressModel, setShowAddressModel] = useState(false);
@@ -179,24 +178,17 @@ const Profile = () => {
       );
     }
   };
-  const findAddress = (addId) => {
-    if (user) {
-      const finddata = addressList.find(data => data._id === user.address);
-      return finddata ? <>{finddata.address}, {finddata.city}, {finddata.state}, {finddata.pincode}</> : null
+  const chooseAddress = async (addressId) => {
+    try {
+      const { data } = await axios.post(`${Url}/user/updateAddress`, { userId: user._id, addressId }, { headers: { Authorization: `Bearer ${localStorage.getItem('usertoken') || ''}` } })
+      if (!data?._id) throw new Error('Address change not confirmed.')
+      localStorage.setItem('userdata', JSON.stringify(data))
+      dispatch(adduser(data))
+      notice('Delivery address changed', 'Your next order goes there.')
+    } catch (error) {
+      notice('Could not change the address', 'Please try again.', { kind: 'bad', time: 4000 })
     }
   }
-  const addressUpdate = async (e, addressId) => {
-    const userId = await JSON.parse(userdata)._id;
-    try {
-      const { data } = await axios.post(`${Url}/user/updateAddress`, {
-        addressId,
-        userId,
-      }, { headers: { Authorization: `Bearer ${localStorage.getItem('usertoken') || ''}` } });
-      localStorage.setItem("userdata", JSON.stringify(data));
-    } catch (error) {
-      console.log(error);
-    }
-  };
 
   const removeAddressFunc = async (addressId) => {
 
@@ -281,10 +273,6 @@ const Profile = () => {
     const options = { year: 'numeric', month: 'long', day: 'numeric' };
     return dateObj.toLocaleDateString(undefined, options);
   };
-  const handleShowUpdateAddressModel = () => {
-    setShowUpdateAddressModel(true)
-  };
-  const handleCloseUpdateAddressModel = () => setShowUpdateAddressModel(false)
 
   const cartDispatch = () => {
     const userData = localStorage.getItem('userdata')
@@ -374,7 +362,6 @@ const Profile = () => {
     <>
       <Navbar />
       <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
-      <UserAddressUpdateModel show={showUpdateAddressModel} handleClose={handleCloseUpdateAddressModel} onAddAddress={handleShowAddressModel} onEditAddress={setEditingAddress} />
       <main className="tn-account">
         <header className="tn-account-head">
           <h1>Hello, {user?.name ? user.name.trim().split(/\s+/)[0] : 'there'}</h1>
@@ -387,25 +374,34 @@ const Profile = () => {
             <p className="tn-detail"><b>{user?.name}</b><span>{user?.email}</span><span>{user?.phone}</span></p>
             <div className="tn-row"><EditName user={user} />
             <button type="button" className="tn-link" onClick={() => setResetPasswordModel(true)}>Change password</button></div>
-            <h3>Delivery address</h3>
-            <p className="tn-detail">{findAddress() || <span>No address saved yet.</span>}</p>
+            <h3 id="tn-deliver-title">Delivery address</h3>
+            {!(userId && addressList.length > 0) && <p className="tn-detail"><span>No address saved yet.</span></p>}
+            {userId && addressList.length > 1 && <p className="tn-pick-hint">Tap an address to have your toys delivered there.</p>}
+            {userId && addressList.length > 0 && <div className="tn-pick" role="radiogroup" aria-labelledby="tn-deliver-title">
+              {addressList.map((item) => {
+                const current = item._id === user?.address
+                return (
+                  <div className={`tn-pick-item${current ? ' is-current' : ''}`} key={item._id}>
+                    <label>
+                      <input type="radio" name="deliverTo" checked={current} onChange={() => chooseAddress(item._id)} />
+                      <span>
+                        <b>{item.receiver}</b>
+                        <span>{[item.address, item.city, item.state, item.pincode].filter(Boolean).join(', ')}</span>
+                        <span>{[item.primaryNumber, item.secondaryNumber].filter(Boolean).join(', ')}</span>
+                        {current && <em>Delivering here</em>}
+                      </span>
+                    </label>
+                    <div className="tn-row">
+                      <button type="button" className="tn-link" onClick={() => setEditingAddress(item)}>Edit</button>
+                      <button type="button" className="tn-link tn-danger" onClick={() => removeAddressFunc(item._id)}>Remove</button>
+                    </div>
+                  </div>
+                )
+              })}
+            </div>}
             <div className="tn-row">
-              <button type="button" className="tn-link" onClick={handleShowUpdateAddressModel}>Change</button>
               <button type="button" className="tn-link" onClick={handleShowAddressModel}>Add new</button>
             </div>
-            {userId && addressList.length > 0 && <details className="tn-saved">
-              <summary>Saved addresses ({addressList.length})</summary>
-              {addressList.map((addressValue) => (
-                <div className="tn-saved-item" key={addressValue._id}>
-                  <p>{addressValue.address}, {addressValue.city}, {addressValue.state}, {addressValue.pincode}</p>
-                  <p>{[addressValue.primaryNumber, addressValue.secondaryNumber].filter(Boolean).join(', ')}</p>
-                  <div className="tn-row">
-                    <button type="button" className="tn-link" onClick={() => setEditingAddress(addressValue)}>Edit</button>
-                    <button type="button" className="tn-link tn-danger" onClick={() => removeAddressFunc(addressValue._id)}>Remove</button>
-                  </div>
-                </div>
-              ))}
-            </details>}
           </aside>
 
           <section className="tn-orders" aria-label="Your orders">
