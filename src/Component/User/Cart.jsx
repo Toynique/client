@@ -86,7 +86,7 @@ export default function Cart() {
   const atCheckout = params.get('step') === 'checkout' && lines.length > 0
   const goTo = step => { setParams(step ? { step } : {}); window.scrollTo(0, 0) }
 
-  const checkoutHandle = async (address, paymentType) => {
+  const checkoutHandle = async (address, paymentType, couponCode) => {
     if (!address || !paymentType) {
       return
     }
@@ -97,7 +97,7 @@ export default function Cart() {
           navigate('/login?returnTo=%2Fcart', { replace: true })
           return false
         }
-        const checkoutPayload = { ...checkoutProductList, address, paymentType, source: 'cart' };
+        const checkoutPayload = { ...checkoutProductList, address, paymentType, source: 'cart', ...(couponCode && { couponCode }) };
         const idempotencyKey = getCheckoutIdempotencyKey(checkoutPayload, 'cart');
         const res = await axios.post(`${Url}/api/order`, { ...checkoutPayload, currency: 'INR' }, {
           headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': idempotencyKey }
@@ -113,7 +113,7 @@ export default function Cart() {
         associateCheckoutIdempotencyKey(idempotencyKey, 'cart', orderID);
         let result = status === 'paid' ? 'paid' : 'pending';
         if (razorpay) {
-          result = await payOnline(res.data, checkoutProductList.totalCheckOut, payload =>
+          result = await payOnline(res.data, razorpay.amount / 100, payload =>
             axios.post(`${Url}/api/order/razorpay/verify/${orderID}`, payload, {
               headers: { Authorization: `Bearer ${token}` }, timeout: 35000
             }));
@@ -132,7 +132,10 @@ export default function Cart() {
         return true;
       } catch (error) {
         if (error?.response?.data?.code === 'checkout_attempt_failed') {
-          clearCheckoutIdempotencyKey(getCheckoutIdempotencyKey({ ...checkoutProductList, address, paymentType }, 'cart'), 'cart');
+          clearCheckoutIdempotencyKey(getCheckoutIdempotencyKey({ ...checkoutProductList, address, paymentType, couponCode }, 'cart'), 'cart');
+        }
+        if (error?.response?.data?.code === 'coupon_invalid') {
+          return { couponError: error.response.data.message };
         }
         toast.error(
           error?.response?.data?.message || error?.message || 'Unable to start checkout. Please try again.',

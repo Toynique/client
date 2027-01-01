@@ -25,6 +25,7 @@ export const Summary = ({ totals, count, children }) => (
       <div><dt>Price ({count} {count === 1 ? 'toy' : 'toys'})</dt><dd>{rupees(Math.max(totals.mrp, totals.sale))}</dd></div>
       {totals.mrp > totals.sale && <div className="co-save"><dt>Discount</dt><dd>−{rupees(Math.round((totals.mrp - totals.sale) * 100) / 100)}</dd></div>}
       {totals.offer > 0 && <div className="co-save"><dt>Extra offer</dt><dd>−{rupees(totals.offer)}</dd></div>}
+      {totals.coupon > 0 && <div className="co-save"><dt>Coupon</dt><dd>−{rupees(totals.coupon)}</dd></div>}
       <div><dt>Delivery</dt><dd className="co-save">{totals.delivery ? rupees(totals.delivery) : 'Free'}</dd></div>
       <div className="co-total"><dt>Total<small>Including all taxes</small></dt><dd>{rupees(totals.total)}</dd></div>
     </dl>

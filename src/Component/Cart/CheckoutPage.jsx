@@ -2,6 +2,8 @@ import React, { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { rupees } from '../Storybook/useAddToCart'
 import { Art, Steps, Summary, EarlierNote } from './Bag'
+import CouponBox from './CouponBox'
+import { withCoupon } from '../../utils/coupon'
 import './checkout.css'
 
 const PAYMENTS = [
@@ -17,6 +19,9 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEd
   const [payment, setPayment] = useState('cod')
   const [error, setError] = useState('')
   const [busy, setBusy] = useState(false)
+  const [coupon, setCoupon] = useState(null)
+  const [couponNotice, setCouponNotice] = useState('')
+  const shown = withCoupon(totals, coupon)
   const address = list.find(item => item._id === (chosen || user?.address))
 
   const place = async () => {
@@ -27,7 +32,11 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEd
     }
     setError('')
     setBusy(true)
-    try { await onPlace(address, payment) } finally { setBusy(false) }
+    try {
+      const result = await onPlace(address, payment, coupon?.code)
+      // The server turned the code down (used, or expired since it was applied).
+      if (result?.couponError) { setCoupon(null); setCouponNotice(result.couponError) }
+    } finally { setBusy(false) }
   }
 
   return (
@@ -58,6 +67,9 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEd
             <button type="button" className="co-add" onClick={onAddAddress}>+ Add a new address</button>
           </section>
 
+          <CouponBox applied={coupon} saving={shown.coupon} notice={couponNotice}
+            onApply={value => { setCouponNotice(''); setCoupon(value) }} onRemove={() => setCoupon(null)} />
+
           <section className="co-panel" aria-labelledby="co-pay-title">
             <h2 id="co-pay-title">Payment</h2>
             <div className="co-options" role="radiogroup" aria-labelledby="co-pay-title">
@@ -82,9 +94,9 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEd
             </ul>
           </section>
         </div>
-        <Summary totals={totals} count={lines.reduce((sum, line) => sum + line.quantity, 0)}>
+        <Summary totals={shown} count={lines.reduce((sum, line) => sum + line.quantity, 0)}>
           <button type="button" className="co-btn" onClick={place} disabled={busy || !lines.length}>
-            {busy ? 'Please wait…' : payment === 'prepaid' ? `Pay ${rupees(totals.total)}` : 'Place order'}
+            {busy ? 'Please wait…' : payment === 'prepaid' ? `Pay ${rupees(shown.total)}` : 'Place order'}
           </button>
         </Summary>
       </div>
