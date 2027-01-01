@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { mergeGuestCart } from '../src/utils/guestCart.js'
+import { mergeGuestCart, rememberEarlier, earlierLines } from '../src/utils/guestCart.js'
 
 const store = items => {
   const data = { cartProducts: JSON.stringify(items) }
@@ -28,4 +28,14 @@ test('a toy that could not be saved stays in the browser', async () => {
   const storage = store([{ _id: 'pixie' }, { _id: 'grunty' }])
   await mergeGuestCart(storage, server([], 'grunty'))
   assert.deepEqual(JSON.parse(storage.data.cartProducts), [{ _id: 'grunty' }])
+})
+
+test('reports which saved lines were not just picked', async () => {
+  const api = server([{ _id: 'c-pixie', productId: 'pixie', quantity: '1' }, { _id: 'c-hunk', productId: 'hunk', quantity: '1' }])
+  const earlier = await mergeGuestCart(store([{ _id: 'pixie' }, { _id: 'grunty' }]), api)
+  assert.deepEqual(earlier, ['c-hunk'])
+  const session = store([])
+  rememberEarlier(session, earlier)
+  rememberEarlier(session, undefined)
+  assert.deepEqual([...earlierLines(session)], ['c-hunk'])
 })

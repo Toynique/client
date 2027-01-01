@@ -4,6 +4,7 @@ import Photo from '../Storybook/Photo'
 import { themeFor } from '../Storybook/themes'
 import { priceOf, rupees } from '../Storybook/useAddToCart'
 import './checkout.css'
+import { earlierLines } from '../../utils/guestCart'
 
 export const Steps = ({ at }) => (
   <ol className="co-steps" aria-label="Checkout progress">
@@ -31,8 +32,21 @@ export const Summary = ({ totals, count, children }) => (
   </aside>
 )
 
+// Says why the cart holds more than was just picked, when signing in brought back saved toys.
+export const EarlierNote = ({ lines, children }) => {
+  const earlier = earlierLines(window.sessionStorage)
+  const count = lines.filter(line => earlier.has(line.id)).reduce((sum, line) => sum + line.quantity, 0)
+  if (!count) return null
+  return (
+    <p className="co-earlier" role="status">
+      <b>We kept your earlier picks too.</b> {count === 1 ? '1 toy you saved before is' : `${count} toys you saved before are`} in your cart. {children}
+    </p>
+  )
+}
+
 export default function Bag({ lines, totals, onQuantity, onRemove, children }) {
   const count = lines.reduce((sum, line) => sum + line.quantity, 0)
+  const earlier = earlierLines(window.sessionStorage)
   if (!lines.length) return (
     <main className="co co-empty">
       <h1>Your cart is waiting for a friend</h1>
@@ -46,12 +60,14 @@ export default function Bag({ lines, totals, onQuantity, onRemove, children }) {
       <div className="co-grid">
         <section aria-labelledby="co-bag-title">
           <h1 id="co-bag-title">Your cart</h1>
+          <EarlierNote lines={lines} />
           <ul className="co-lines">
             {lines.map(line => (
               <li key={line.id}>
                 <Link to={`/productview/${line.product.slug}/${line.product._id}`}><Art product={line.product} /></Link>
                 <div className="co-line">
                   <Link className="co-name" to={`/productview/${line.product.slug}/${line.product._id}`}>{line.product.productName}</Link>
+                  {earlier.has(line.id) && <span className="co-tag">Saved earlier</span>}
                   <p className="co-each">{rupees(priceOf(line.product))} each{line.product.mrp > priceOf(line.product) && <s>{rupees(line.product.mrp)}</s>}</p>
                   <div className="co-actions">
                     <div className="co-qty" role="group" aria-label={`Quantity of ${line.product.productName}`}>

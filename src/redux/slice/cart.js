@@ -1,7 +1,7 @@
 import { createSlice, createAsyncThunk } from "@reduxjs/toolkit";
 import axios from 'axios' 
 import {Url} from '../../url/url'
-import {mergeGuestCart} from '../../utils/guestCart'
+import {mergeGuestCart, rememberEarlier} from '../../utils/guestCart'
 
 const auth = () => ({ headers: { Authorization: `Bearer ${localStorage.getItem("usertoken") || ""}` } })
 let merging
@@ -10,7 +10,7 @@ const moveGuestCart = id => {
     list: async () => (await axios.get(`${Url}/cart/${id}`, auth())).data,
     add: productId => axios.post(`${Url}/cart/add`, { productId }, auth()),
     setQuantity: (cartId, quantity) => axios.put(`${Url}/cart/quantity/${cartId}`, { quantity }, auth())
-  }).catch(() => {}).finally(() => { merging = undefined })
+  }).then(earlier => rememberEarlier(sessionStorage, earlier)).catch(() => {}).finally(() => { merging = undefined })
   return merging
 }
 

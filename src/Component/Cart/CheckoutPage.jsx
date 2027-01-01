@@ -1,7 +1,7 @@
 import React, { useState } from 'react'
 import { useSelector } from 'react-redux'
 import { rupees } from '../Storybook/useAddToCart'
-import { Art, Steps, Summary } from './Bag'
+import { Art, Steps, Summary, EarlierNote } from './Bag'
 import './checkout.css'
 
 const PAYMENTS = [
@@ -36,6 +36,7 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEd
       <div className="co-grid">
         <div>
           <button type="button" className="co-link" onClick={onBack}>← Back to cart</button>
+          <EarlierNote lines={lines}><button type="button" className="co-link" onClick={onBack}>Review cart</button></EarlierNote>
           <section className="co-panel" aria-labelledby="co-address-title">
             <h1 id="co-address-title">Delivery address</h1>
             {error && <p className="co-error" role="alert">{error}</p>}
