@@ -4,9 +4,9 @@ import { isBrowsingPage, isFestive } from '../../utils/season'
 import './snow.css'
 
 // Fixed positions, so the snow does not jump about when the page re-renders.
-const FLAKES = Array.from({ length: 36 }, (_, i) => ({
+const FLAKES = Array.from({ length: 60 }, (_, i) => ({
   left: (i * 27.7 + (i % 5) * 3) % 100,
-  size: 11 + (i * 7) % 14,
+  size: 14 + (i * 7) % 15,
   duration: 11 + (i * 5) % 12,
   delay: -((i * 3.3) % 20),
   drift: ((i % 2 ? 1 : -1) * (20 + (i * 11) % 50))
