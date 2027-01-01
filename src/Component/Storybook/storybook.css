@@ -347,3 +347,16 @@
   .sb-root .sb-buy{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
   .sb-root .sb-buy .sb-tab{padding:0 6px;font-size:clamp(12px,1.45cqw,15px)}
 }
+
+/* Liquid glass: balloons keep rising behind the toy card, and show softly through it. */
+.sb-balloons{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+.sb-balloons svg{position:absolute;top:100%;height:auto;animation:sb-rise linear infinite}
+@keyframes sb-rise{from{transform:translateY(0) rotate(-5deg)}50%{transform:translateY(-60cqw) rotate(5deg)}to{transform:translateY(-110cqw) rotate(-5deg)}}
+.sb-root .sb-leaf .sb-card{background:linear-gradient(140deg,rgba(255,255,255,.62),rgba(255,248,232,.34) 45%,rgba(255,248,232,.52));-webkit-backdrop-filter:blur(5px) saturate(170%);backdrop-filter:blur(5px) saturate(170%);border:1px solid rgba(255,255,255,.9);outline:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -8px 18px rgba(255,255,255,.35),0 14px 30px rgba(60,35,5,.2)}
+.sb-root .sb-leaf .sb-card .sb-h,.sb-root .sb-leaf .sb-card .sb-p,.sb-root .sb-leaf .sb-card .sb-price{text-shadow:0 1px 0 rgba(255,255,255,.75)}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sb-root .sb-leaf .sb-card{background:rgba(255,248,232,.88)}}
+.sb-face:not(.sb-on) .sb-balloons{display:none}
+/* The name glows on the cover for a moment after it is added. */
+.sb-newname{border-radius:10px;animation:sb-newname 3.2s ease both}
+@keyframes sb-newname{0%{background:rgba(255,255,255,0);box-shadow:0 0 0 0 rgba(255,255,255,0)}25%,70%{background:rgba(255,255,255,.75);box-shadow:0 0 0 8px rgba(255,255,255,.75),0 0 30px 14px rgba(255,214,102,.9)}100%{background:rgba(255,255,255,0);box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+@media (prefers-reduced-motion:reduce){.sb-balloons svg{animation-duration:26s!important}}

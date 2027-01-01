@@ -20,6 +20,21 @@ const Scene = ({ index, mirrored }) => (
   </div>
 )
 
+// Balloons drifting up behind the glass card.
+const BALLOONS = [['#E8907C', 10, 52, 9, -1], ['#3D6890', 30, 38, 12, -7], ['#F2B632', 52, 60, 10, -4], ['#8FB06A', 72, 44, 11, -9], ['#9A86C8', 86, 34, 13, -2], ['#E8907C', 42, 30, 14, -11]]
+const Balloons = () => (
+  <div className="sb-balloons" aria-hidden="true">
+    {BALLOONS.map(([colour, left, size, time, delay], i) => (
+      <svg key={i} viewBox="0 0 40 70" style={{ left: left + '%', width: size, animationDuration: time + 's', animationDelay: delay + 's' }}>
+        <path d="M20 46q-6 10 1 22" fill="none" stroke="#8A5A2B" strokeWidth="1" />
+        <ellipse cx="20" cy="24" rx="17" ry="21" fill={colour} />
+        <path d="M17 45h6l-3-3z" fill={colour} />
+        <ellipse cx="13" cy="16" rx="4" ry="7" fill="#FFFFFF" opacity=".5" />
+      </svg>
+    ))}
+  </div>
+)
+
 export const CloudClip = () => (
   <svg width="0" height="0" aria-hidden="true" style={{ position: 'absolute' }}>
     <clipPath id="sb-cloud" clipPathUnits="objectBoundingBox"><path transform="scale(.01)" d={CLOUD} /></clipPath>
@@ -77,7 +92,11 @@ export default function Storybook({ products }) {
   const count = ordered.length
   const last = count + 1
   const at = Math.min(page, last)
-  const to = next => { setPage(Math.max(0, Math.min(last, next))); setPlaying(false) }
+  // A new name is shown on the cover for a moment before the book opens.
+  const hold = useRef(null)
+  const stopHold = () => clearTimeout(hold.current)
+  useEffect(() => stopHold, [])
+  const to = next => { stopHold(); setPage(Math.max(0, Math.min(last, next))); setPlaying(false) }
 
   useEffect(() => {
     if (!playing || added) return undefined
@@ -116,10 +135,19 @@ export default function Storybook({ products }) {
   }, [at])
 
   // The tap leaves the pointer over the book; that must not hold the pages still.
-  const openBook = () => { hovering.current = false; setPage(1); setPlaying(true); setPaused(false) }
+  const openBook = () => { stopHold(); hovering.current = false; setPage(1); setPlaying(true); setPaused(false) }
   const addAndPause = product => { setPlaying(false); add(product) }
-  // Naming the child opens the book at the first friend.
-  const nameChild = name => { saveName(name); setChild(name); if (name) { openBook(); window.scrollTo({ top: 0, behavior: 'smooth' }) } }
+  // Naming the child shows the name on the cover, then opens the book at the first friend.
+  const nameChild = name => {
+    stopHold()
+    saveName(name)
+    setChild(name)
+    if (!name) return
+    setPage(0)
+    setPlaying(false)
+    window.scrollTo({ top: 0, behavior: 'smooth' })
+    hold.current = setTimeout(openBook, 3500)
+  }
   // The shelf blocks spell the toy on the open page, and the child's name before and after.
   // Only fetch photos for the pages near the open one.
   const near = leaf => Math.abs(leaf - at) <= 2
@@ -128,7 +156,7 @@ export default function Storybook({ products }) {
     <div className="sb-paper sb-coverface">
       <div className="sb-stitch" />
       <img src="/assets/img/logo-dark.png" alt="Toynique, thoughtfully crafted toys" style={{ position: 'absolute', left: '24%', top: '9%', width: '52%' }} />
-      <h1 className="sb-title">{child ? `${child}’s world` : 'A little world'}<br />of big cuddles</h1>
+      <h1 className="sb-title">{child ? <><span key={child} className="sb-newname">{child}’s</span> world</> : 'A little world'}<br />of big cuddles</h1>
       <div className="sb-peekbox"><Window product={ordered[Math.min(5, count - 1)]} className="sb-full" alt="" /></div>
       <svg className="sb-hill" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 55C70 10 140 30 200 62S330 22 400 44V120H0Z" fill="#A9C47F" />
@@ -158,6 +186,7 @@ export default function Storybook({ products }) {
     return (
       <div className="sb-paper">
         <Scene index={theme.index} mirrored />
+        <Balloons />
         <div className="sb-card">
           <Window product={product} className="sb-phonewin" load={near(leaf)} />
           <h2 className="sb-h">{child ? `${child}, meet ${shortName(product)}` : `Meet ${shortName(product)}`}</h2>
