@@ -209,9 +209,9 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
             </select>
           </label>
           <div className="tn-field tn-full tn-other">
-            <label htmlFor="tn-other"><span>Another phone, any country <small>(optional)</small></span></label>
+            <label htmlFor="tn-other"><span>Alternate contact <small>(optional)</small></span></label>
             <div className="tn-address-phone tn-address-phone--any">
-              <select aria-label="Country code for the other phone" value={otherCountry} onChange={e => setOtherCountry(e.target.value)}>
+              <select aria-label="Country code for the alternate contact" value={otherCountry} onChange={e => setOtherCountry(e.target.value)}>
                 {DIAL.map(([code, , number, name]) => <option key={code} value={code}>+{number} {name}</option>)}
               </select>
               <input id="tn-other" type="tel" inputMode="numeric" minLength={otherCountry === 'IN' ? 10 : 4} maxLength={otherCountry === 'IN' ? 10 : 12} value={otherNumber} onChange={e => setOtherNumber(e.target.value)} />
