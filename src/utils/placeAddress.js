@@ -13,7 +13,11 @@ export function addressFromPlace(place, states) {
         .filter(Boolean)
     // Some areas have no town in Google's parts, only in the written address, just before the state.
     const beforeState = pieces.findIndex(piece => plain(piece) === plain(stateName))
-    const city = find('locality') || (beforeState > 1 ? pieces[beforeState - 1] : '') ||
+    // A village name such as "Chipyana Khurd Urf Tigri" is not what people write as their city: use the
+    // district, or leave the city empty for the PIN code lookup to fill.
+    const locality = find('locality')
+    const village = /\b(urf|khurd|kalan)\b/i.test(locality)
+    const city = village ? find('administrative_area_level_3') : locality || (beforeState > 1 ? pieces[beforeState - 1] : '') ||
         find('administrative_area_level_3') || find('administrative_area_level_2')
     // The street line is what is left once city, state, PIN code and country have their own boxes.
     const drop = [city, stateName, find('country')].filter(Boolean).map(plain)

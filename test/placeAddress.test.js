@@ -27,3 +27,18 @@ test('takes the town from the written address when Google lists only the distric
 test('joins the separate boxes into one line', () => {
     assert.equal(joinStreet(' 11081 ', '', '16th Avenue, Gaur City 2,'), '11081, 16th Avenue, Gaur City 2')
 })
+
+test('a village name is not used as the city', () => {
+    const place = {
+        formattedAddress: '16th Ave, Gaur City 2, Chipyana Khurd Urf Tigri, Uttar Pradesh 201009, India',
+        addressComponents: [
+            { types: ['locality'], longText: 'Chipyana Khurd Urf Tigri' },
+            { types: ['administrative_area_level_1'], longText: 'Uttar Pradesh' },
+            { types: ['postal_code'], longText: '201009' },
+            { types: ['country'], longText: 'India' },
+        ],
+    }
+    assert.equal(addressFromPlace(place, ['Uttar Pradesh']).city, '')
+    place.addressComponents.push({ types: ['administrative_area_level_3'], longText: 'Ghaziabad' })
+    assert.equal(addressFromPlace(place, ['Uttar Pradesh']).city, 'Ghaziabad')
+})
