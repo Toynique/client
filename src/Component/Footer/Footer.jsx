@@ -26,7 +26,7 @@ const Footer = () => (
         <Link to="/refund-cancellation">Cancellation &amp; Refund Policy</Link>
         <Link to="/shipping-policy">Shipping Policy</Link>
       </nav>
-      <p className='tn-foot-note'>© Toynique. All rights reserved.</p>
+      <p className='tn-foot-note'>We currently deliver within India only. © Toynique. All rights reserved.</p>
     </div>
   </footer>
 )

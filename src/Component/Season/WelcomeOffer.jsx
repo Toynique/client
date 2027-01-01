@@ -53,7 +53,7 @@ export default function WelcomeOffer() {
           <b>{offer.code}</b>
           <button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy code'}</button>
         </div>
-        <p className="tn-offer-small">Enter it at cart checkout, just above Payment. On your first order only, until {offer.untilText}. Delivery is free.</p>
+        <p className="tn-offer-small">Enter it at cart checkout, just above Payment. On your first order only, until {offer.untilText}. Free delivery within India.</p>
         <Link className="tn-offer-go" to="/products" onClick={close}>Meet the toys</Link>
       </div>
     </dialog>

@@ -112,7 +112,7 @@ const Navbar = () => {
     <>
       <ul className={`tn-strip ${isLogin ? 'tn-strip-in' : ''}`} aria-label='Why shop with us'>
         {isLogin && <li className='tn-hello'><Link to="/profile">{accountLabel}</Link></li>}
-        <li>Free delivery</li>
+        <li>Free delivery in India</li>
         <li>Cash on delivery</li>
         <li>BIS certified</li>
       </ul>
