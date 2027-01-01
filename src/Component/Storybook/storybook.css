@@ -309,3 +309,7 @@
 
 /* remove a toy from the cart panel */
 .sb-qty button.sb-bin{margin-left:auto;display:grid;place-items:center;border-color:#E3C58E;color:#A3281C}
+
+.sb-root .sb-tune{position:relative;z-index:5;display:flex;justify-content:center;padding-top:12px}
+.sb-root .sb-tunebtn{display:inline-flex;align-items:center;gap:8px;min-height:44px;padding:0 20px;border:2px dashed #E3C58E;border-radius:999px;background:#FFF8E8;color:#4A2312;font-weight:700;font-size:14px;cursor:pointer}
+.sb-root .sb-tunebtn[aria-pressed="true"]{border-style:solid;border-color:#D9A73E}

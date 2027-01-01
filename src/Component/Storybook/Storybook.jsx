@@ -7,6 +7,7 @@ import Heart from './Heart'
 import useWishlist from './useWishlist'
 import { themeFor, shortName } from './themes'
 import { CLOUD, SCENES } from './scenes'
+import createTune from './music'
 import './storybook.css'
 
 const Scene = ({ index, mirrored }) => (
@@ -48,6 +49,18 @@ export default function Storybook({ products }) {
   const { add, added, close } = useAddToCart()
   const wishlist = useWishlist()
   const minis = useRef(null)
+  const room = useRef(null)
+  const [music, setMusic] = useState(false)
+  const [inView, setInView] = useState(true)
+  const tune = useRef(null)
+  if (!tune.current) tune.current = createTune()
+  const quiet = () => localStorage.getItem('toynique-music') === 'off'
+  // Called straight from a tap, which is what lets a phone play sound.
+  const playMusic = () => { if (tune.current.start()) setMusic(true) }
+  const toggleMusic = () => {
+    localStorage.setItem('toynique-music', music ? 'off' : 'on')
+    if (music) { tune.current.stop(); setMusic(false) } else playMusic()
+  }
 
   const ordered = [...products].sort((a, b) => themeFor(a).index - themeFor(b).index)
   const count = ordered.length
@@ -62,6 +75,21 @@ export default function Storybook({ products }) {
     }, 5000)
     return () => clearInterval(timer)
   }, [playing, added, last])
+
+  // The tune is heard only while the book is on screen and the tab is open.
+  useEffect(() => {
+    const watcher = window.IntersectionObserver && new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.2 })
+    if (watcher && room.current) watcher.observe(room.current)
+    return () => { watcher?.disconnect(); tune.current.close() }
+  }, [])
+  useEffect(() => {
+    if (!music) return undefined
+    const sync = () => { if (inView && !document.hidden) tune.current.start(); else tune.current.stop() }
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    return () => document.removeEventListener('visibilitychange', sync)
+  }, [music, inView])
+  useEffect(() => { tune.current.turn() }, [at])
 
   // On phones the toy buttons are one scrolling row: keep the open one in view.
   useEffect(() => {
@@ -84,7 +112,7 @@ export default function Storybook({ products }) {
         <path d="M0 55C70 10 140 30 200 62S330 22 400 44V120H0Z" fill="#A9C47F" />
         <path d="M0 92C90 55 160 80 230 94S340 64 400 80V120H0Z" fill="#8FB06A" />
       </svg>
-      <button type="button" className="sb-tab sb-big sb-openbtn" onClick={() => to(1)}>Open the book</button>
+      <button type="button" className="sb-tab sb-big sb-openbtn" onClick={() => { if (!quiet()) playMusic(); to(1) }}>Open the book</button>
     </div>
   )
 
@@ -135,7 +163,7 @@ export default function Storybook({ products }) {
   return (
     <div className="sb-root" onKeyDown={event => { if (event.key === 'ArrowRight') to(at + 1); if (event.key === 'ArrowLeft') to(at - 1) }}>
       <CloudClip />
-      <div className="sb-room">
+      <div className="sb-room" ref={room}>
         <svg className="sb-bunting" viewBox="0 0 1200 90" preserveAspectRatio="none" aria-hidden="true">
           <path d="M0 8Q600 52 1200 8" stroke="#B5813F" strokeWidth="3" fill="none" />
           {Array.from({ length: 18 }, (_, i) => { const x = 20 + i * 66; return <path key={x} d={`M${x} ${10 + 22 * (1 - ((x - 600) / 600) ** 2)}l22 46 22-46Z`} fill={FLAGS[i % FLAGS.length]} /> })}
@@ -149,7 +177,7 @@ export default function Storybook({ products }) {
               <p>Plush toys your little one can hug, name and grow up with. Made in India, for ages 12 months and up.</p>
               <div>
                 <Link className="sb-tab sb-go" to="/products">Shop all toys</Link>
-                <button type="button" className="sb-tab sb-more" onClick={() => to(1)}>Meet the friends</button>
+                <button type="button" className="sb-tab sb-more" onClick={() => { if (!quiet()) playMusic(); to(1) }}>Meet the friends</button>
               </div>
             </div>
             <div className={`sb-book ${at === 0 ? 'sb-closed' : ''}`} style={{ transform: `translateX(${at === 0 ? '-25%' : '0%'})` }}>
@@ -203,8 +231,14 @@ export default function Storybook({ products }) {
               ))}
             </div>
           </div>
-          <button type="button" className="sb-round sb-play" aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying(!playing)}><Glyph d={playing ? "M9 6v12M15 6v12" : "M8 5l11 7-11 7z"} /></button>
+          <button type="button" className="sb-round sb-play" aria-label={playing ? 'Pause' : 'Play'} onClick={() => {
+            if (playing) { tune.current.stop(); setMusic(false) } else if (!quiet()) playMusic()
+            setPlaying(!playing)
+          }}><Glyph d={playing ? "M9 6v12M15 6v12" : "M8 5l11 7-11 7z"} /></button>
           <button type="button" className="sb-round sb-next" aria-label="Turn page" onClick={() => to(at + 1)} disabled={at === last}><Glyph d="M9 5l7 7-7 7" /></button>
+        </div>
+        <div className="sb-tune">
+          <button type="button" className="sb-tunebtn" aria-pressed={music} onClick={toggleMusic}><span aria-hidden="true">{music ? '🔊' : '🎵'}</span> {music ? 'Stop music' : 'Play music'}</button>
         </div>
         <div className="sb-skip"><Link className="sb-tab sb-more" to="/products">Shop all toys</Link></div>
       </div>
