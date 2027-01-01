@@ -48,6 +48,8 @@ const ProductsPage = () => {
     }
   }, [baseProducts, sortBy])
 
+  const hasDeals = baseProducts.some(item => Number(item.salePrice) < Number(item.mrp) || Number(item.discount) > 0)
+
   const characterBanners = (characterAllData || []).filter(item => categoryImg[String(item.character || '').toLowerCase()])
 
   useEffect(() => {
@@ -75,7 +77,7 @@ const ProductsPage = () => {
               <label htmlFor='toy-product-sort' className='small mb-0'>Sort by</label>
               <select id='toy-product-sort' value={sortBy} onChange={event => setSortBy(event.target.value)} className='border rounded px-2 py-2 sort-select'>
                 <option value=''>Recommended</option>
-                <option value='bestDeal'>Best deals</option>
+                {hasDeals && <option value='bestDeal'>Best deals</option>}
                 <option value='newArrival'>New arrivals</option>
                 <option value='inStock'>In stock</option>
                 <option value='lowToHigh'>Price: low to high</option>
@@ -96,7 +98,7 @@ const ProductsPage = () => {
             <div className='text-center py-5'>
               <h2 className='toy-section-heading'>No toys found just yet</h2>
               <p className='text-muted'>Please explore our full collection for more cuddly companions.</p>
-              <Link to='/products' className='toy-home-primary'>Explore all toys</Link>
+              <Link to='/products' className='toy-home-primary' onClick={() => setSortBy('')}>Explore all toys</Link>
             </div>
           )}
         </div>
