@@ -42,15 +42,6 @@ const Blocks = ({ word, width, floor, middle }) => {
   })
 }
 
-const Rings = () => (
-  <g>
-    {[['#3D6890', 76], ['#A9C47F', 62], ['#F2B632', 50], ['#E8907C', 38]].map(([colour, w], i) => (
-      <rect key={colour} className="sb-ring" style={{ animationDelay: `${i * 0.18}s` }} x={-w / 2} y={-17 * (i + 1)} width={w} height="17" rx="8.5" fill={colour} />
-    ))}
-    <circle className="sb-ring" style={{ animationDelay: '.72s' }} cy="-77" r="9" fill="#B39DDB" />
-  </g>
-)
-
 const Plank = ({ y }) => <rect x="5" y={y} width="320" height="14" rx="5" fill="#C99555" />
 
 export function RoomWindow({ width }) {
@@ -85,27 +76,9 @@ export function RoomWindow({ width }) {
   )
 }
 
-const BULBS = ['#FFD66B', '#E8907C', '#7FA9C4', '#A9C47F', '#B39DDB']
-
 export function RoomShelf({ word, width }) {
   return (
-    <svg className="sb-side sb-shelf" style={{ width }} viewBox="0 0 330 390" aria-hidden="true">
-      {/* A string of fairy lights */}
-      <path d="M8 12Q87 44 165 14T322 12" stroke="#8A5A2B" strokeWidth="1.5" fill="none" />
-      {[[30, 22], [70, 30], [112, 27], [152, 17], [196, 24], [238, 29], [282, 22]].map(([x, y], i) => (
-        <circle key={x} className="sb-bulb" style={{ animationDelay: `${-i * 0.35}s`, color: BULBS[i % BULBS.length] }} cx={x} cy={y + 5} r="6" fill="currentColor" />
-      ))}
-      <g transform="translate(72 66)">
-        <g className="sb-rocket">
-          <path d="M0 0c22 18 26 52 16 78h-32c-10-26-6-60 16-78z" fill="#FFF7E2" stroke="#8A5A2B" strokeWidth="2.5" />
-          <circle cy="34" r="9" fill="#7FA9C4" />
-          <path d="M-16 55l-16 28h18zM16 55l16 28H14z" fill="#E8907C" />
-          <path className="sb-flame" d="M-9 80q9 34 18 0z" fill="#F2B632" />
-        </g>
-      </g>
-      <path className="sb-spin" d="M165 80l8 17 18 2-13 13 3 18-16-9-16 9 3-18-13-13 18-2z" fill="#F2B632" />
-      <g transform="translate(258 166)"><Rings /></g>
-      <Plank y={166} />
+    <svg className="sb-side sb-shelf" style={{ width }} viewBox="0 200 330 190" aria-hidden="true">
       <Blocks word={word} width={310} floor={272} middle={165} />
       <Plank y={272} />
       {/* A toy train chugging along the bottom shelf */}
