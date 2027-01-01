@@ -8,6 +8,8 @@ import useWishlist from './useWishlist'
 import { themeFor, shortName } from './themes'
 import { CLOUD, SCENES } from './scenes'
 import createTune from './music'
+import NameForm from './NameForm'
+import { loadName, rhymeFor, saveName } from '../../utils/childName'
 import { RoomShelf, RoomWindow, useSides } from './Room'
 import './storybook.css'
 
@@ -52,6 +54,7 @@ export default function Storybook({ products }) {
   const minis = useRef(null)
   const room = useRef(null)
   const stage = useRef(null)
+  const [child, setChild] = useState(loadName)
   const sides = useSides(room, stage)
   const [muted, setMuted] = useState(() => localStorage.getItem('toynique-music') === 'off')
   const [paused, setPaused] = useState(false)
@@ -115,8 +118,10 @@ export default function Storybook({ products }) {
   // The tap leaves the pointer over the book; that must not hold the pages still.
   const openBook = () => { hovering.current = false; setPage(1); setPlaying(true); setPaused(false) }
   const addAndPause = product => { setPlaying(false); add(product) }
-  // The shelf blocks spell the name of the toy on the open page.
-  const word = at > 0 && at < last ? shortName(ordered[at - 1]) : 'Toy'
+  // Naming the child opens the book at the first friend.
+  const nameChild = name => { saveName(name); setChild(name); if (name) { openBook(); window.scrollTo({ top: 0, behavior: 'smooth' }) } }
+  // The shelf blocks spell the toy on the open page, and the child's name before and after.
+  const word = at > 0 && at < last ? shortName(ordered[at - 1]) : child || 'Toy'
   // Only fetch photos for the pages near the open one.
   const near = leaf => Math.abs(leaf - at) <= 2
 
@@ -124,7 +129,7 @@ export default function Storybook({ products }) {
     <div className="sb-paper sb-coverface">
       <div className="sb-stitch" />
       <img src="/assets/img/logo-dark.png" alt="Toynique, thoughtfully crafted toys" style={{ position: 'absolute', left: '24%', top: '9%', width: '52%' }} />
-      <h1 className="sb-title">A little world<br />of big cuddles</h1>
+      <h1 className="sb-title">{child ? `${child}’s world` : 'A little world'}<br />of big cuddles</h1>
       <div className="sb-peekbox"><Window product={ordered[Math.min(5, count - 1)]} className="sb-full" alt="" /></div>
       <svg className="sb-hill" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 55C70 10 140 30 200 62S330 22 400 44V120H0Z" fill="#A9C47F" />
@@ -150,13 +155,14 @@ export default function Storybook({ products }) {
     const product = ordered[leaf - 1]
     const theme = themeFor(product)
     const soldOut = !(product.totalProduct > 0)
+    const rhyme = rhymeFor(theme, child)
     return (
       <div className="sb-paper">
         <Scene index={theme.index} mirrored />
         <div className="sb-card">
           <Window product={product} className="sb-phonewin" load={near(leaf)} />
           <h2 className="sb-h">Meet {shortName(product)}</h2>
-          {theme.rhyme.length > 0 && <p className="sb-rhyme">{theme.rhyme[0]}<br />{theme.rhyme[1]}</p>}
+          {theme.rhyme.length > 0 && <p className="sb-rhyme">{rhyme[0]}<br />{rhyme[1]}</p>}
           <p className="sb-p">{theme.line}</p>
           <div className="sb-buy">
             <div className="sb-buy__price">
@@ -174,7 +180,7 @@ export default function Storybook({ products }) {
   const closing = (
     <div className="sb-paper">
       <Scene index={0} />
-      <div className="sb-card sb-closing"><h2 className="sb-h">And every little explorer finds a friend</h2><p className="sb-p">Which one will be yours?</p></div>
+      <div className="sb-card sb-closing"><h2 className="sb-h">And every little explorer finds a friend</h2><p className="sb-p">{child ? `Which friend is ${child}’s?` : 'Which one will be yours?'}</p></div>
     </div>
   )
 
@@ -199,12 +205,13 @@ export default function Storybook({ products }) {
                 <Link className="sb-tab sb-go" to="/products">Shop all toys</Link>
                 <button type="button" className="sb-tab sb-more" onClick={openBook}>Meet the friends</button>
               </div>
+              <NameForm id="sb-name-wide" name={child} onName={nameChild} />
             </div>
             <div className={`sb-book ${at === 0 ? 'sb-closed' : ''}`} style={{ transform: `translateX(${at === 0 ? '-25%' : '0%'})` }}>
               <div className="sb-cover-edge" style={{ left: at === 0 ? '49%' : '-1.4%', width: at === 0 ? '52.4%' : '102.8%' }} />
               <div className="sb-base">
                 <div className="sb-paper sb-on" {...(at === last ? {} : { inert: INERT })}>
-                  <h2 className="sb-h sb-gridh">Find your cuddly friend</h2>
+                  <h2 className="sb-h sb-gridh">{child ? `Find ${child}’s cuddly friend` : 'Find your cuddly friend'}</h2>
                   <div className="sb-grid">
                     {ordered.map((product, i) => (
                       <button type="button" key={product._id} className="sb-pick" style={{ background: themeFor(product).tint }} tabIndex={at === last ? 0 : -1} onClick={() => to(i + 1)}>
@@ -258,6 +265,7 @@ export default function Storybook({ products }) {
           <button type="button" className="sb-round sb-play" aria-label={playing ? 'Pause' : 'Play'} onClick={() => { setPaused(playing); setPlaying(!playing) }}><Glyph d={playing ? "M9 6v12M15 6v12" : "M8 5l11 7-11 7z"} /></button>
           <button type="button" className="sb-round sb-next" aria-label="Turn page" onClick={() => to(at + 1)} disabled={at === last}><Glyph d="M9 5l7 7-7 7" /></button>
         </div>
+        <div className="sb-narrowname"><NameForm id="sb-name-narrow" name={child} onName={nameChild} /></div>
         <div className="sb-skip"><Link className="sb-tab sb-more" to="/products">Shop all toys</Link></div>
       </div>
 

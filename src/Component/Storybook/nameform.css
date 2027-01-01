@@ -1,0 +1,14 @@
+/* "Make this book about your child" */
+.sb-root .sb-name{display:flex;flex-direction:column;align-items:flex-start;flex-wrap:nowrap;gap:6px;margin:10px 0 0;font-family:'Nunito',sans-serif;color:#4A2312}
+.sb-name label{margin:0;font:400 19px 'Young Serif',Georgia,serif}
+.sb-name__row{display:flex;align-items:center;width:320px;max-width:100%;padding:4px;background:#FFFFFF;border:2px solid #E3C58E;border-radius:999px;box-shadow:0 6px 14px rgba(60,35,5,.12)}
+.sb-name__row:focus-within{border-color:#3D6890}
+.sb-name__row input{flex:1;min-width:0;border:0;outline:0;background:transparent;padding:0 14px;font:700 16px 'Nunito',sans-serif;color:#4A2312}
+.sb-name__row button{min-height:40px;padding:0 20px;border:0;border-radius:999px;background:#3D6890;color:#FFFFFF;font:800 15px 'Nunito',sans-serif}
+.sb-name small{font-size:12px;opacity:.8}
+.sb-name__clear{margin-left:10px;padding:0;border:0;background:none;color:inherit;text-decoration:underline;font:inherit}
+.sb-narrowname{display:none}
+@media (max-width:991px){
+  .sb-narrowname{display:flex;justify-content:center;position:relative;padding:14px 16px 0}
+  .sb-narrowname .sb-name{align-items:center;width:100%;text-align:center}
+}
