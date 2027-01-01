@@ -3,11 +3,15 @@
 .sb-name label{margin:0;font:700 14px 'Nunito',sans-serif}
 .sb-root .sb-name .sb-name__row{display:flex;flex-wrap:nowrap;align-items:flex-end;gap:10px;width:100%;margin:0;border-bottom:2px solid #D9B36C}
 .sb-root .sb-name .sb-name__row:focus-within{border-color:#3D6890}
-.sb-name__row input{flex:1;min-width:0;border:0;border-radius:0;outline:0;background:transparent;padding:0;height:36px;font:700 18px 'Kalam','Comic Sans MS',cursive;color:#8A4B1E}
+.sb-name__row input{flex:1;min-width:0;border:0;border-radius:0;outline:0;background:transparent;padding:0;height:36px;font:400 19px 'Young Serif',Georgia,serif;color:#4A2312}
 .sb-name__row input::placeholder{color:#A8875F;font:400 15px 'Nunito',sans-serif}
 .sb-name__row button{min-height:36px;padding:0 2px;border:0;background:none;color:#3D6890;font:800 15px 'Nunito',sans-serif;cursor:pointer}
 .sb-name small{font-size:12px;opacity:.75}
-.sb-name__clear{margin-left:10px;padding:0;border:0;background:none;color:inherit;text-decoration:underline;font:inherit}
+.sb-name small button{margin-left:10px;padding:0;border:0;background:none;color:inherit;text-decoration:underline;font:inherit;cursor:pointer}
+.sb-name--done>span{font-size:14px;opacity:.8}
+.sb-name--done strong{font:400 34px/1.25 'Young Serif',Georgia,serif;color:#4A2312;padding:0 2px 4px;border-bottom:2px dashed #C99A52}
+.sb-name--done small{margin-top:4px}
+.sb-name--done small button:first-child{margin-left:0;margin-right:4px}
 .sb-narrowname{display:none}
 @media (max-width:991px){
   .sb-narrowname{display:flex;justify-content:center;position:relative;padding:14px 16px 0}
