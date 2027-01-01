@@ -356,9 +356,9 @@
 .sb-root .sb-leaf .sb-card .sb-h,.sb-root .sb-leaf .sb-card .sb-p,.sb-root .sb-leaf .sb-card .sb-price{text-shadow:0 1px 0 rgba(255,255,255,.75)}
 @supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.sb-root .sb-leaf .sb-card{background:rgba(255,248,232,.88)}}
 .sb-face:not(.sb-on) .sb-balloons{display:none}
-/* The name glows on the cover for a moment after it is added. */
-.sb-newname{border-radius:10px;animation:sb-newname 3.2s ease both}
-@keyframes sb-newname{0%{background:rgba(255,255,255,0);box-shadow:0 0 0 0 rgba(255,255,255,0)}25%,70%{background:rgba(255,255,255,.75);box-shadow:0 0 0 8px rgba(255,255,255,.75),0 0 30px 14px rgba(255,214,102,.9)}100%{background:rgba(255,255,255,0);box-shadow:0 0 0 0 rgba(255,255,255,0)}}
+/* A golden line draws in under the name after it is added. */
+.sb-newname{background:linear-gradient(#E9A93A,#E9A93A) left 92%/100% .09em no-repeat;animation:sb-newname .9s .25s ease both}
+@keyframes sb-newname{from{background-size:0 .09em}to{background-size:100% .09em}}
 @media (prefers-reduced-motion:reduce){.sb-balloons svg{animation-duration:26s!important}}
 
 /* The same card on Shop all toys, categories and characters. */
