@@ -77,7 +77,6 @@ export default function AuthArt() {
           </g>
         </g>
       </svg>
-      <p>Soft friends with stories to tell.</p>
     </aside>
   )
 }

@@ -1,6 +1,5 @@
 .tn-lux .tn-playtime{background:#FDF3E0}
 .tn-lux .tn-playtime svg{position:absolute;inset:0;width:100%;height:100%;display:block}
-.tn-lux .tn-playtime p{padding:0 16px 3.5%;background:none;color:#4A2312}
 .pt-star{animation:pt-twinkle 2.8s ease-in-out infinite}
 .pt-balloon{animation:pt-float 7s ease-in-out infinite}
 .pt-cloud{animation:pt-drift 18s ease-in-out infinite alternate}
@@ -27,5 +26,4 @@
   /* The phone strip shows only the lower part of the scene, so the moon and balloon move down into it. */
   .pt-moon{transform:translate(0,245px)}
   .pt-balloon-place{transform:translate(260px,275px) scale(.45)}
-  .tn-lux .tn-playtime p{padding:0 12px 6px;font-size:19px}
 }
