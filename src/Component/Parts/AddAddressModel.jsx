@@ -7,6 +7,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { addressdata } from "../../redux/slice/address";
 import UpdateUser from "../Utils/UpdateUser";
 import "../Cart/checkout.css";
+import AddressSuggest from "./AddressSuggest";
 import { placeFromPin } from "../../utils/pinLookup";
 import { fullNumber, splitNumber } from "../../utils/dialCodes";
 import { DIAL } from "../../utils/countryDial";
@@ -84,6 +85,8 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
     return () => stop.abort()
   }, [pin])
 
+  // only what Google knows replaces what is already in the form
+  const filled = found => Object.fromEntries(Object.entries(found).filter(([, value]) => value))
   const inputHandle = (e)=>{
     const name = e.target.name;
     const value = e.target.value; 
@@ -140,9 +143,10 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
             <span className="tn-cc">🇮🇳 +91</span>
             <input id="tn-phone" type="tel" name="primaryNumber" inputMode="numeric" autoComplete="tel-national" minLength={10} maxLength={10} value={inputValue.primaryNumber} onChange={inputHandle} required />
           </div>
-          <label>Flat, house and street
-            <textarea name="address" rows={2} autoComplete="street-address" value={inputValue.address} onChange={inputHandle} required />
-          </label>
+          <label htmlFor="tn-street">Flat, house and street</label>
+          <AddressSuggest value={inputValue.address} states={allStateArr} onPick={found => setInputValue(now => ({ ...now, ...filled(found) }))}>
+            {box => <textarea id="tn-street" name="address" rows={2} autoComplete="street-address" value={inputValue.address} onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); inputHandle(e) }} required />}
+          </AddressSuggest>
           <label><span>Landmark <small>(optional)</small></span>
             <input type="text" name="nearBy" value={inputValue.nearBy} onChange={inputHandle} />
           </label>

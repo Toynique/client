@@ -1,4 +1,5 @@
 import { restoreGuestSession } from '../../utils/checkoutSession';
+import AddressSuggest from '../Parts/AddressSuggest'
 import { payOnline } from '../../utils/razorpay';
 import { MDBBtn, MDBCard, MDBCardBody, MDBCardImage, MDBCol, MDBContainer, MDBIcon, MDBInput, MDBRow, MDBTypography } from "mdb-react-ui-kit";
 import React, { useEffect, useState } from "react";
@@ -543,7 +544,9 @@ export default function CheckoutWithoutAuth() {
                                                                         </div>
                                                                         <div className="col-lg-6 col-md-6 col-12 mb-2">
                                                                             <label htmlFor="address">Full Address <span className="text-danger">*</span></label>
-                                                                            <input type="text" name="address" className="form-control" onChange={e => handleGuestUser(e)} required value={guestAddress.address ? guestAddress.address : ""} />
+                                                                            <AddressSuggest value={guestAddress.address} states={allStateArr} onPick={found => setGuestAddress(now => ({ ...now, ...Object.fromEntries(Object.entries(found).filter(([, value]) => value)) }))}>
+                                                                                {box => <input id="address" type="text" name="address" className="form-control" autoComplete="street-address" onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); handleGuestUser(e) }} required value={guestAddress.address ? guestAddress.address : ""} />}
+                                                                            </AddressSuggest>
                                                                         </div>
                                                                         <div className="col-lg-6 col-md-6 col-12 mb-2">
                                                                             <label htmlFor="pincode">Pincode <span className="text-danger">*</span></label>

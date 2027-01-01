@@ -34,7 +34,7 @@ const PrivacyPolicy = () => (
     </ul>
     <p>Some of these companies may process information outside India.</p>
     <h2>Cookies and browser storage</h2>
-    <p>Your browser’s storage keeps your cart, saved toys, sign-in and preferences such as music and snow. We use Vercel Web Analytics to count visits and see which pages are popular. Services such as Google sign-in, Razorpay and the providers of our fonts and page files may receive technical details, and may set their own cookies. Looking up a PIN code sends that PIN code to a postal lookup service.</p>
+    <p>Your browser’s storage keeps your cart, saved toys, sign-in and preferences such as music and snow. We use Vercel Web Analytics to count visits and see which pages are popular. Services such as Google sign-in, Razorpay and the providers of our fonts and page files may receive technical details, and may set their own cookies. Looking up a PIN code sends that PIN code to a postal lookup service. While you type a delivery address, the text may be sent to Google to suggest matching addresses.</p>
     <h2>Keeping it safe and how long we keep it</h2>
     <p>We use an encrypted (HTTPS) connection and limit who can access customer information, though no system can be guaranteed completely secure. We keep information only as long as we need it for your account, your orders and our legal duties.</p>
     <h2>Your choices</h2>
