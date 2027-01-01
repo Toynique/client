@@ -21,3 +21,6 @@
 .sb-root .sb-name .sb-name__row input,.sb-root .sb-name--done strong{font:400 30px/1.3 'Young Serif',Georgia,serif}
 .sb-root .sb-name .sb-name__row input{height:46px}
 .sb-root .sb-name .sb-name__row input::placeholder{font:400 15px 'Nunito',sans-serif}
+/* A slightly smaller name, and a normal-sized cursor while the box is empty. */
+.sb-root .sb-name .sb-name__row input,.sb-root .sb-name--done strong{font-size:24px}
+.sb-root .sb-name .sb-name__row input:placeholder-shown{font-size:16px}
