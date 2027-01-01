@@ -13,7 +13,8 @@ const Footer = () => (
       <img src="/assets/img/logo-dark.png" alt="Toynique™" width={170} />
       <p className='tn-foot-line'>Soft friends with stories to tell.</p>
       <p className='tn-foot-contact'>
-        <a href="mailto:care@toyniquetoys.com">care@toyniquetoys.com</a>
+        <span>For bulk orders, email us at</span>
+        <a href="mailto:care@toyniquetoys.com?subject=Bulk%20order%20enquiry">care@toyniquetoys.com</a>
       </p>
       <TrustBadges />
       <nav aria-label='Footer'>

@@ -261,3 +261,6 @@ div.swal2-actions button.swal2-cancel{background:#9C3B2E !important}
 
 /* the ™ beside the brand name: small and raised */
 sup.tn-tm{position:static;top:auto;font-size:.55em;line-height:0;vertical-align:.5em;margin-left:.05em;letter-spacing:0}
+/* bulk orders: a quiet line above the address, each on its own row */
+.tn-footer p.tn-foot-contact{display:flex;flex-direction:column;align-items:center;gap:2px}
+.tn-footer .tn-foot-contact>span{font-size:14px;font-weight:400}
