@@ -15,7 +15,7 @@ const PAGES = [
   ['/privacy-policy', 'Privacy']
 ]
 
-export default function PolicyPage({ path, title, intro, children }) {
+export default function PolicyPage({ path, title, intro, updated = UPDATED, children }) {
   return (
     <>
       <Navbar />
@@ -25,7 +25,7 @@ export default function PolicyPage({ path, title, intro, children }) {
         </nav>
         <article>
           <h1>{title}</h1>
-          <p className="tn-policy-date">Last updated {UPDATED}</p>
+          <p className="tn-policy-date">Last updated {updated}</p>
           <p className="tn-policy-intro">{intro}</p>
           {children}
           <h2>Who we are</h2>

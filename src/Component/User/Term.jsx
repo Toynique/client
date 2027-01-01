@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import PolicyPage, { CARE } from '../Legal/PolicyPage'
 
 const Term = () => (
-  <PolicyPage path="/term" title="Terms of Service"
+  <PolicyPage updated="2 January 2027" path="/term" title="Terms of Service"
     intro={<>Welcome to Toynique<sup className="tn-tm">™</sup>. These terms apply when you browse toyniquetoys.com or buy from us, so please read them before you order. By using the website you agree to them, along with our Cancellation &amp; Refund Policy, Shipping and Privacy policies.</>}>
     <h2>Ordering</h2>
     <ul>
@@ -33,7 +33,7 @@ const Term = () => (
     <p>We take care to keep the website accurate and available, but we cannot promise that it will never have errors or interruptions. We are not responsible for delays caused by events beyond our reasonable control, such as natural disasters, strikes or transport disruption. To the extent the law allows, our liability for an order is limited to the amount you paid for it.</p>
     <p>Nothing in these terms takes away any right you have under the Consumer Protection Act, 2019 or other law.</p>
     <h2>Changes and disputes</h2>
-    <p>We may update these terms. The date above shows the latest version, and an order follows the terms shown when you placed it. Indian law applies. Subject to your right to approach a consumer commission, the courts of Uttar Pradesh have jurisdiction.</p>
+    <p>We may update these terms. The date above shows the latest version, and an order follows the terms shown when you placed it. Indian law applies. All disputes are subject to Gautambuddh Nagar jurisdiction, without affecting your right to approach a consumer commission. All standard terms and conditions apply. E&amp;OE (errors and omissions excepted).</p>
     <p>Questions? Write to us at {CARE}. We would rather sort things out with you directly.</p>
   </PolicyPage>
 )
