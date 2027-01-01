@@ -19,10 +19,8 @@ const PrivacyPolicy = () => {
             agree to this Privacy Policy.
           </p>
           <p>
-            toyniquetoys.com is a property of Rudved Enterprises (OPC) Private Limited a partnership firm
+            toyniquetoys.com is a property of Rudved Enterprises (OPC) Private Limited,
             having its registered office at 9112A, 09th Floor, Gaur City Mall, Greater Noida West, Gautambuddh Nagar, Uttar Pradesh- 201304.
-            Uttar Pradesh the exclusive rights of which has been assigned to
-            
           </p>
           <h2 className="mt-3">Information we collect</h2>
           <p>
