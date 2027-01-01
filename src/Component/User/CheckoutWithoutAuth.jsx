@@ -386,7 +386,7 @@ export default function CheckoutWithoutAuth() {
                     lines={cartAllData.map(product => ({ id: product._id, product, quantity: Number(product.quantity) || 1 }))}
                     totals={cartTotals(cartAllData.map(product => ({ product, quantity: Number(product.quantity) || 1 })))}
                     values={userValue} codeSent={showOTP} code={otp} busy={loadingVerify} error={otpError}
-                    onChange={inputUserHandle} onCode={setOTP}
+                    onChange={inputUserHandle} onCountry={handleCountryChange} onCode={setOTP}
                     onSend={submitUserProfile} onVerify={checkOTPFunc}
                     onChangeEmail={() => { setSHowOTP(false); setOTP(''); setOTPError('') }}
                 />
