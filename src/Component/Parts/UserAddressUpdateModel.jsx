@@ -1,15 +1,15 @@
 
 import axios from 'axios';
 import React, { useEffect, useState } from 'react';
-import { Modal, Button } from 'react-bootstrap';
+import { Modal } from 'react-bootstrap';
 import { useDispatch, useSelector } from 'react-redux';
-import { CSSTransition } from 'react-transition-group';
+import '../Cart/checkout.css';
 import { Url } from '../../url/url'; 
 import { toast } from 'react-toastify'; 
 import { adduser } from '../../redux/slice/user';
 
 
-const UserAddressUpdateModel = ({ show, handleClose, showAddAddress  }) => { 
+const UserAddressUpdateModel = ({ show, handleClose, onAddAddress, onEditAddress }) => { 
     const [address, setAddress] = useState() 
     const dispatch = useDispatch()
     const user = useSelector(store=>store.user[0]) 
@@ -41,58 +41,36 @@ const UserAddressUpdateModel = ({ show, handleClose, showAddAddress  }) => {
     useEffect(()=>{ 
         updateAddressFunc()
     }, [user, addressAllData])
+  const list = Array.isArray(addressAllData) ? addressAllData : []
   return (
-    <CSSTransition
-      in={show}
-      timeout={900}
-      classNames="popup"
-      unmountOnExit
-    >
-      <Modal show={show} onHide={handleClose} animation={true}>
-        <Modal.Header closeButton>
-          <Modal.Title>Change Address</Modal.Title>
-        </Modal.Header>
-        <Modal.Body> 
-          <div className="d-flex gap-3 align-items-top"> 
-            <p className='fw-bold text-capitalize fit-content cl-blue'>Current Address :- </p>
-            <p>{address ? <> <p>{address.address} ,{address.state}, {address.pincode}</p>
-              <small className='fs-12 '>{address.primaryNumber} , {address.secondaryNumber}</small>
-             </> : null}</p>
-          </div>
-           
-            
-             
-           
-          <div className=" position-relative">
-            {/* <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-secondary pointer " onClick={()=>setAddressDisplay(false)}>X </span> */}
-            <div className='border p-2 rounded shadow-sm overflow-auto my-3 '>
-            {Array.isArray(addressAllData) && addressAllData.length > 0 && addressAllData.map((addressValue)=>{
-                return( 
-                    <div className="d-flex align-items-center gap-3 py-1 border-bottom border-bottom-not-last border-1" key={addressValue._id}>
-                        <input type="radio" name="addressSelect" checked={address ? address._id === addressValue._id : false}  onChange={e=>changeAddressFunc(addressValue)} />
-                        <div onClick={e=>changeAddressFunc(addressValue)}> 
-                        <p className='text-capitalize'>{addressValue.receiver}</p>
-                        <p>{addressValue.address}, {addressValue.city  }, , {addressValue.state  }, {addressValue.pincode}</p>
-                        <small className='fs-12 '>{addressValue.primaryNumber} , {addressValue.secondaryNumber}</small>
-                        </div>
-                    </div>
-                )
-            })}
-            </div>
-          </div> 
-          {/* <div className="text-end"> 
-          <Button variant="secondary" onClick={handleClose}>
-            update
-          </Button> 
-          </div>  */}
-        </Modal.Body>
-        {/* <Modal.Footer>
-          <Button variant="secondary" onClick={handleClose}>
-            update
-          </Button> 
-        </Modal.Footer> */}
-      </Modal>
-    </CSSTransition>
+    <Modal show={show} onHide={handleClose} className="tn-address tn-choose" fullscreen="sm-down" scrollable centered>
+      <Modal.Header closeButton>
+        <Modal.Title as="h2">Choose delivery address</Modal.Title>
+      </Modal.Header>
+      <Modal.Body>
+        {list.length === 0 && <p>No address saved yet.</p>}
+        <div className="co-options" role="radiogroup" aria-label="Saved addresses">
+          {list.map(item => {
+            const current = address?._id === item._id
+            return (
+              <div key={item._id} className="co-address">
+                <label className="co-option">
+                  <input type="radio" name="addressSelect" checked={current} onChange={() => changeAddressFunc(item)} onClick={() => current && handleClose()} />
+                  <span>
+                    <b>{item.receiver}</b>
+                    <span>{[item.address, item.city, item.state, item.pincode].filter(Boolean).join(', ')}</span>
+                    <span>Phone {[item.primaryNumber, item.secondaryNumber].filter(Boolean).join(', ')}</span>
+                    {current && <em>Delivering here</em>}
+                  </span>
+                </label>
+                {onEditAddress && <button type="button" className="co-edit" aria-label={`Edit address of ${item.receiver}`} onClick={() => { handleClose(); onEditAddress(item) }}>Edit</button>}
+              </div>
+            )
+          })}
+        </div>
+        {onAddAddress && <button type="button" className="co-add" onClick={() => { handleClose(); onAddAddress() }}>+ Add a new address</button>}
+      </Modal.Body>
+    </Modal>
   );
 };
 

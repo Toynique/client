@@ -420,7 +420,7 @@ const Profile = () => {
     <>
       <Navbar />
       <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
-      <UserAddressUpdateModel show={showUpdateAddressModel} handleClose={handleCloseUpdateAddressModel} />
+      <UserAddressUpdateModel show={showUpdateAddressModel} handleClose={handleCloseUpdateAddressModel} onAddAddress={handleShowAddressModel} onEditAddress={setEditingAddress} />
       <AddAddressModel show={showAddressModel} handleClose={handleCloseAddressModel} />
       {editingAddress && <AddAddressModel show editing={editingAddress} handleClose={() => setEditingAddress(null)} />}
       <main className="tn-account">

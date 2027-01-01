@@ -116,3 +116,7 @@
 .co-phone{grid-template-columns:112px minmax(0,1fr)}
 .co-phone input,.co-phone select{margin-top:0}
 .tn-cc{display:flex;align-items:center;justify-content:center;min-height:48px;border:1.5px solid #E3C58E;border-radius:14px;background:#F8EBD0;color:#4A2312;font-weight:700;white-space:nowrap}
+.tn-choose .modal-body{padding:16px 20px calc(20px + env(safe-area-inset-bottom))}
+.tn-choose .co-option{background:#FFFFFF}
+.tn-choose .co-option em{display:inline-block;margin-top:8px;padding:3px 12px;border-radius:999px;background:#DCE8C2;font-size:13px;font-style:normal;font-weight:700}
+.tn-choose .co-add{flex:none}
