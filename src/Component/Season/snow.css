@@ -37,3 +37,7 @@ body.tn-festive:has(.sb-room) .tn-header{padding-bottom:0}
 body.tn-festive:has(.sb-room) .tn-header::after{display:none}
 /* Wide screens already have snow in the banner window: fewer flakes over the page. */
 @media (min-width:1200px){.tn-snow span:nth-child(even){display:none}}
+
+/* On the home page the snow falls behind the book and its words, never across them. */
+body.tn-festive:has(.sb-room) .tn-snow{z-index:2}
+body.tn-festive .sb-room .sb-stage,body.tn-festive .sb-room .sb-minis,body.tn-festive .sb-root .sb-controls{position:relative;z-index:3}

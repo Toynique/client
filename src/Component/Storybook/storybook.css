@@ -338,3 +338,8 @@
 @media (max-width:700px) and (prefers-reduced-motion:reduce){
   .sb-root .sb-turned>.sb-front{transform:none}
 }
+
+/* Wider screens: the rhyme and the line about the toy are easier to read. */
+@media (min-width:701px){.sb-root .sb-card .sb-rhyme{font-size:max(16px,2.25cqw)}.sb-root .sb-card .sb-p{font-size:max(15px,1.7cqw);color:#5A3418}}
+/* Short laptop screens: drop the intro paragraph so the heading is not clipped. */
+@media (min-width:992px) and (max-height:760px){.sb-root .sb-intro>p{display:none}}

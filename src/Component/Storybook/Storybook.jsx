@@ -10,7 +10,6 @@ import { CLOUD, SCENES } from './scenes'
 import createTune from './music'
 import NameForm from './NameForm'
 import { loadName, rhymeFor, saveName } from '../../utils/childName'
-import { RoomShelf, RoomWindow, useSides } from './Room'
 import './storybook.css'
 
 const Scene = ({ index, mirrored }) => (
@@ -55,7 +54,6 @@ export default function Storybook({ products }) {
   const room = useRef(null)
   const stage = useRef(null)
   const [child, setChild] = useState(loadName)
-  const sides = useSides(room, stage)
   const [muted, setMuted] = useState(() => localStorage.getItem('toynique-music') === 'off')
   const [paused, setPaused] = useState(false)
   const [audible, setAudible] = useState(false) // false until the browser lets sound through
@@ -121,7 +119,6 @@ export default function Storybook({ products }) {
   // Naming the child opens the book at the first friend.
   const nameChild = name => { saveName(name); setChild(name); if (name) { openBook(); window.scrollTo({ top: 0, behavior: 'smooth' }) } }
   // The shelf blocks spell the toy on the open page, and the child's name before and after.
-  const word = at > 0 && at < last ? shortName(ordered[at - 1]) : child || 'Toy'
   // Only fetch photos for the pages near the open one.
   const near = leaf => Math.abs(leaf - at) <= 2
 
@@ -193,8 +190,6 @@ export default function Storybook({ products }) {
           {Array.from({ length: 18 }, (_, i) => { const x = 20 + i * 66; return <path key={x} d={`M${x} ${10 + 22 * (1 - ((x - 600) / 600) ** 2)}l22 46 22-46Z`} fill={FLAGS[i % FLAGS.length]} /> })}
         </svg>
         <div className="sb-lamp" /><div className="sb-rug" />
-        {sides && <RoomWindow space={sides} />}
-        {sides && <RoomShelf word={word} space={sides} />}
         <div className="sb-wrap" onTouchStart={event => { touchX.current = event.changedTouches[0].clientX; setPlaying(false) }} onFocus={() => setPlaying(false)}
           onTouchEnd={event => { const moved = event.changedTouches[0].clientX - touchX.current; if (Math.abs(moved) > 45) to(at + (moved < 0 ? 1 : -1)) }}>
           <div className="sb-stage" ref={stage} onMouseEnter={() => { hovering.current = true }} onMouseLeave={() => { hovering.current = false }}>
