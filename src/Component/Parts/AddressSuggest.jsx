@@ -79,7 +79,7 @@ export default function AddressSuggest({ value, states, onPick, children }) {
                     <span translate="no">Google Maps</span>
                 </div>
             )}
-            {picked && <small className="tn-suggest__hint">Check the address and add your flat or house number.</small>}
+            {picked && <small className="tn-suggest__hint">Check the area, PIN code and city.</small>}
         </div>
     )
 }

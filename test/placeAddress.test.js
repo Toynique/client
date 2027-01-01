@@ -1,6 +1,6 @@
 import test from 'node:test'
 import assert from 'node:assert/strict'
-import { addressFromPlace } from '../src/utils/placeAddress.js'
+import { addressFromPlace, joinStreet } from '../src/utils/placeAddress.js'
 
 const part = (type, longText) => ({ types: [type], longText })
 
@@ -14,4 +14,16 @@ test('fills street, city, state and PIN code from a place', () => {
 
 test('leaves blanks for what the place does not have', () => {
     assert.deepEqual(addressFromPlace({ formattedAddress: 'MG Road' }, []), { address: 'MG Road', city: '', state: '', pincode: '' })
+})
+
+test('takes the town from the written address when Google lists only the district', () => {
+    const place = {
+        formattedAddress: 'Sector 104, Noida, Uttar Pradesh 201304, India',
+        addressComponents: [part('administrative_area_level_3', 'Gautam Buddha Nagar'), part('administrative_area_level_1', 'Uttar Pradesh'), part('postal_code', '201304'), part('country', 'India')]
+    }
+    assert.deepEqual(addressFromPlace(place, ['Uttar Pradesh']), { address: 'Sector 104', city: 'Noida', state: 'Uttar Pradesh', pincode: '201304' })
+})
+
+test('joins the separate boxes into one line', () => {
+    assert.equal(joinStreet(' 11081 ', '', '16th Avenue, Gaur City 2,'), '11081, 16th Avenue, Gaur City 2')
 })

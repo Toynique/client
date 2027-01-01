@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { Modal, Button } from "react-bootstrap";
 import axios from "axios";
 import { Url } from "../../url/url";
@@ -9,6 +9,7 @@ import UpdateUser from "../Utils/UpdateUser";
 import "../Cart/checkout.css";
 import AddressSuggest from "./AddressSuggest";
 import { placeFromPin } from "../../utils/pinLookup";
+import { joinStreet } from "../../utils/placeAddress";
 import { fullNumber, splitNumber } from "../../utils/dialCodes";
 import { DIAL } from "../../utils/countryDial";
 
@@ -27,6 +28,11 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
     const dispatch = useDispatch()
 
     const [inputValue, setInputValue] = useState(() => editing ? formFrom(editing) : defaultValueObj)
+    // Flat and building have their own boxes; they are saved as the start of the one address line.
+    const [home, setHome] = useState({ flat: '', building: '' })
+    const homeHandle = e => setHome({ ...home, [e.target.name]: e.target.value })
+    // the PIN code Google filled in along with a city: the PIN lookup must not replace that city
+    const googlePin = useRef('')
     // the second number may be from any country; the first stays Indian for the courier
     const [otherCountry, setOtherCountry] = useState(() => splitNumber(DIAL, editing?.secondaryNumber)[0])
     const [otherNumber, setOtherNumber] = useState(() => splitNumber(DIAL, editing?.secondaryNumber)[1])
@@ -73,7 +79,7 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
   // Six digits of an Indian PIN code fill in city and state. Both stay editable.
   const pin = inputValue.country.value === 'IN' && /^[1-9][0-9]{5}$/.test(inputValue.pincode) ? inputValue.pincode : ''
   useEffect(() => {
-    if (!pin || pin === savedPin) return
+    if (!pin || pin === savedPin || pin === googlePin.current) return
     const stop = new AbortController()
     fetch(`https://api.postalpincode.in/pincode/${pin}`, { signal: stop.signal })
       .then(res => res.json())
@@ -100,7 +106,7 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
         if(userData){ 
         const token = localStorage.getItem("usertoken");
         if (!token) throw new Error("Please sign in again to continue.");
-        const response = await axios.post(`${Url}/api/address`, {...inputValue, secondaryNumber: fullNumber(DIAL, otherCountry, otherNumber), userId : userData._id }, { headers: { Authorization: `Bearer ${token}` } }) 
+        const response = await axios.post(`${Url}/api/address`, {...inputValue, secondaryNumber: fullNumber(DIAL, otherCountry, otherNumber), userId : userData._id, address: joinStreet(home.flat, home.building, inputValue.address) }, { headers: { Authorization: `Bearer ${token}` } }) 
         Swal.fire({
             position: "top-end",
             icon: "success",
@@ -110,6 +116,8 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
           });
         }
         setInputValue(defaultValueObj)
+        setHome({ flat: '', building: '' })
+        googlePin.current = ''
         setOtherCountry('IN')
         setOtherNumber('')
         UpdateUser()
@@ -143,9 +151,17 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
             <span className="tn-cc">🇮🇳 +91</span>
             <input id="tn-phone" type="tel" name="primaryNumber" inputMode="numeric" autoComplete="tel-national" minLength={10} maxLength={10} value={inputValue.primaryNumber} onChange={inputHandle} required />
           </div>
-          <label htmlFor="tn-street">Flat, house and street</label>
-          <AddressSuggest value={inputValue.address} states={allStateArr} onPick={found => setInputValue(now => ({ ...now, ...filled(found) }))}>
-            {box => <textarea id="tn-street" name="address" rows={2} autoComplete="street-address" value={inputValue.address} onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); inputHandle(e) }} required />}
+          <div className="tn-address-pair">
+            <label>Flat / house no.
+              <input type="text" name="flat" autoComplete="address-line1" value={home.flat} onChange={homeHandle} required={!editing} />
+            </label>
+            <label><span>Floor / tower <small>(optional)</small></span>
+              <input type="text" name="building" autoComplete="address-line2" value={home.building} onChange={homeHandle} />
+            </label>
+          </div>
+          <label htmlFor="tn-street">Society, street, area or sector</label>
+          <AddressSuggest value={inputValue.address} states={allStateArr} onPick={found => { googlePin.current = found.city ? found.pincode : ''; setInputValue(now => ({ ...now, ...filled(found) })) }}>
+            {box => <textarea id="tn-street" name="address" rows={2} autoComplete="address-line3" value={inputValue.address} onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); inputHandle(e) }} required />}
           </AddressSuggest>
           <label><span>Landmark <small>(optional)</small></span>
             <input type="text" name="nearBy" value={inputValue.nearBy} onChange={inputHandle} />

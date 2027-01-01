@@ -4,16 +4,25 @@ const plain = value => String(value || '').toLowerCase().replace(/&/g, 'and').re
 export function addressFromPlace(place, states) {
     const parts = place?.addressComponents || []
     const find = type => parts.find(part => part.types?.includes(type))?.longText || ''
-    const city = find('locality') || find('administrative_area_level_3') || find('administrative_area_level_2')
     const stateName = find('administrative_area_level_1')
     const state = states.find(name => plain(name) === plain(stateName)) || ''
     const pincode = find('postal_code').replace(/\s/g, '')
-    // The street line is what is left once city, state, PIN code and country have their own boxes.
-    const drop = [city, stateName, find('country')].filter(Boolean).map(plain)
-    const address = String(place?.formattedAddress || '')
+    const pieces = String(place?.formattedAddress || '')
         .split(',')
         .map(piece => piece.replace(/\b\d{3}\s?\d{3}\b/, '').trim())
-        .filter(piece => piece && !drop.includes(plain(piece)))
-        .join(', ')
+        .filter(Boolean)
+    // Some areas have no town in Google's parts, only in the written address, just before the state.
+    const beforeState = pieces.findIndex(piece => plain(piece) === plain(stateName))
+    const city = find('locality') || (beforeState > 1 ? pieces[beforeState - 1] : '') ||
+        find('administrative_area_level_3') || find('administrative_area_level_2')
+    // The street line is what is left once city, state, PIN code and country have their own boxes.
+    const drop = [city, stateName, find('country')].filter(Boolean).map(plain)
+    const address = pieces.filter(piece => !drop.includes(plain(piece))).join(', ')
     return { address, city, state, pincode }
 }
+
+// One address line from the separate boxes, skipping the empty ones.
+export const joinStreet = (...parts) => parts
+    .map(part => String(part || '').trim().replace(/^[,\s]+|[,\s]+$/g, ''))
+    .filter(Boolean)
+    .join(', ')
