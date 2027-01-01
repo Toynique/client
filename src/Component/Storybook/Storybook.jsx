@@ -141,7 +141,6 @@ export default function Storybook({ products }) {
           {Array.from({ length: 18 }, (_, i) => { const x = 20 + i * 66; return <path key={x} d={`M${x} ${10 + 22 * (1 - ((x - 600) / 600) ** 2)}l22 46 22-46Z`} fill={FLAGS[i % FLAGS.length]} /> })}
         </svg>
         <div className="sb-lamp" /><div className="sb-rug" />
-        <div className="sb-skip"><a className="sb-tab sb-more" href="#shop-all">Shop all toys</a></div>
         <div className="sb-wrap" onTouchStart={event => { touchX.current = event.changedTouches[0].clientX; setPlaying(false) }} onFocus={() => setPlaying(false)}
           onTouchEnd={event => { const moved = event.changedTouches[0].clientX - touchX.current; if (Math.abs(moved) > 45) to(at + (moved < 0 ? 1 : -1)) }}>
           <div className="sb-stage" onMouseEnter={() => { hovering.current = true }} onMouseLeave={() => { hovering.current = false }}>
@@ -149,7 +148,7 @@ export default function Storybook({ products }) {
               <h1>Soft friends with stories to tell</h1>
               <p>Plush toys your little one can hug, name and grow up with. Made in India, for ages 12 months and up.</p>
               <div>
-                <a className="sb-tab sb-go" href="#shop-all">Shop all toys</a>
+                <Link className="sb-tab sb-go" to="/products">Shop all toys</Link>
                 <button type="button" className="sb-tab sb-more" onClick={() => to(1)}>Meet the friends</button>
               </div>
             </div>
@@ -207,6 +206,7 @@ export default function Storybook({ products }) {
           <button type="button" className="sb-round sb-play" aria-label={playing ? 'Pause' : 'Play'} onClick={() => setPlaying(!playing)}><Glyph d={playing ? "M9 6v12M15 6v12" : "M8 5l11 7-11 7z"} /></button>
           <button type="button" className="sb-round sb-next" aria-label="Turn page" onClick={() => to(at + 1)} disabled={at === last}><Glyph d="M9 5l7 7-7 7" /></button>
         </div>
+        <div className="sb-skip"><Link className="sb-tab sb-more" to="/products">Shop all toys</Link></div>
       </div>
 
       <section className="sb-shop" id="shop-all">
@@ -220,9 +220,12 @@ export default function Storybook({ products }) {
                 <span style={{ background: theme.tint }}><span><Photo src={product.images?.[0]} width={640} alt={product.altTag || product.productName} loading="lazy" /></span></span>
                 <strong>{shortName(product)}</strong>{theme.animal && <em>the {theme.animal}</em>}<b>{rupees(priceOf(product))}</b>
               </Link>
-              <button type="button" className="sb-tab sb-go sb-quick" disabled={!(product.totalProduct > 0)} onClick={() => addAndPause(product)}>
-                {product.totalProduct > 0 ? <>Add to cart<span className="sb-sr"> {shortName(product)}</span></> : 'Out of stock'}
-              </button>
+              <div className="sb-acts">
+                <button type="button" className="sb-tab sb-go sb-quick" disabled={!(product.totalProduct > 0)} onClick={() => addAndPause(product)}>
+                  {product.totalProduct > 0 ? <>Add to cart<span className="sb-sr"> {shortName(product)}</span></> : 'Out of stock'}
+                </button>
+                {product.totalProduct > 0 && <Link className="sb-tab sb-more sb-quick" to={localStorage.getItem('usertoken') && localStorage.getItem('userdata') ? `/quick-buy/${product._id}` : `/checkout?productId=${product._id}`}>Buy now<span className="sb-sr"> {shortName(product)}</span></Link>}
+              </div>
               <Heart saved={wishlist.isSaved(product._id)} name={shortName(product)} disabled={wishlist.busy} onClick={() => wishlist.toggle(product._id)} />
               </div>
             )
