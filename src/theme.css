@@ -250,3 +250,10 @@ div.swal2-actions button.swal2-cancel{background:#9C3B2E !important}
 
 .tn-lost{text-align:center;min-height:50vh;padding-top:56px}
 .tn-lost-actions{display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:24px}
+
+/* Wishlist: a heart beside the cart on wide screens, a menu link on phones. */
+.tn-bar>.tn-wish{display:none}
+@media (min-width:992px){
+  .tn-bar>.tn-wish{display:inline-flex;order:1}
+  .tn-bar .tn-nav .tn-menu-wish{display:none}
+}

@@ -126,13 +126,18 @@ const Navbar = () => {
             <NavLink to="/" end onClick={closeMenu}>Home</NavLink>
             <NavLink to="/products" onClick={closeMenu}>Shop all toys</NavLink>
             <NavLink to="/our-story" onClick={closeMenu}>Our Story</NavLink>
-            <NavLink to="/wishlist" onClick={closeMenu}>Wishlist{wishCount > 0 ? ` (${wishCount})` : ''}</NavLink>
+            <NavLink to="/wishlist" className='tn-menu-wish' onClick={closeMenu}>Wishlist{wishCount > 0 ? ` (${wishCount})` : ''}</NavLink>
             {isLogin ? <>
               <NavLink to="/profile" onClick={closeMenu}>My orders</NavLink>
               <button type='button' className='tn-nav-auth' onClick={() => { closeMenu(); logout() }}>Log out</button>
             </> : <NavLink to="/login" className='tn-nav-auth' onClick={closeMenu}>Log in</NavLink>}
           </nav>
           {active && <div className='tn-veil' onClick={closeMenu} />}
+          {/* Wide screens: a heart beside the cart. Visitors see it once they have saved a toy. */}
+          {(isLogin || wishCount > 0) && <Link to="/wishlist" className='tn-icon tn-wish' title='Wishlist' aria-label={`Wishlist, ${wishCount} ${wishCount === 1 ? 'toy' : 'toys'}`}>
+            <Icon d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z" />
+            {wishCount > 0 && <span className='tn-count'>{wishCount}</span>}
+          </Link>}
           <Link to={isLogin ? '/cart' : '/my-cart'} className='tn-icon tn-cart' aria-label={`Cart, ${cartCount} ${cartCount === 1 ? 'toy' : 'toys'}`}>
             <img src={cartIcon} alt="" />
             {cartCount > 0 && <span className='tn-count'>{cartCount}</span>}
