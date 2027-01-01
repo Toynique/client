@@ -23,7 +23,8 @@ import AuthArt from './AuthArt'
 import './Forgot.css';
 import './passwordChecks.css';
 import PasswordChecks from './PasswordChecks';
-import { DIAL, fullNumber } from '../../utils/dialCodes';
+import { fullNumber } from '../../utils/dialCodes';
+import { DIAL } from '../../utils/countryDial';
 import logoImg from '/assets/img/logo-dark.png'
 
 
@@ -77,7 +78,7 @@ const SignUp = ()=>{
     const data = new FormData(event.currentTarget);
     const dataObj ={
       email: data.get("email"),
-      phone: fullNumber(dial, data.get("phone")),
+      phone: fullNumber(DIAL, dial, data.get("phone")),
       name: data.get("name"),
       password: data.get("password"),
       isVerify : 0
@@ -182,10 +183,10 @@ const SignUp = ()=>{
                             onChange={event => {
                               const country = event.target.value
                               setDial(country)
-                              setEntered(value => ({ ...value, phone: fullNumber(country, mobile) }))
+                              setEntered(value => ({ ...value, phone: fullNumber(DIAL, country, mobile) }))
                             }}
                           >
-                            {DIAL.map(([country, flag, code]) => <option key={country} value={country}>{flag} +{code}</option>)}
+                            {DIAL.map(([country, flag, code, name]) => <option key={country} value={country}>{flag} +{code} {name}</option>)}
                           </TextField>
                         </Grid>
                         <Grid item xs={8}>
@@ -193,7 +194,7 @@ const SignUp = ()=>{
                             value={mobile}
                             onChange={event => {
                               setMobile(event.target.value)
-                              setEntered(value => ({ ...value, phone: fullNumber(dial, event.target.value) }))
+                              setEntered(value => ({ ...value, phone: fullNumber(DIAL, dial, event.target.value) }))
                             }}
                             onBlur={() => setLeft(value => ({ ...value, phone: true }))}
                             error={Boolean(phoneError)} helperText={phoneError}

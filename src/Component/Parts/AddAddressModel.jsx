@@ -8,7 +8,8 @@ import { addressdata } from "../../redux/slice/address";
 import UpdateUser from "../Utils/UpdateUser";
 import "../Cart/checkout.css";
 import { placeFromPin } from "../../utils/pinLookup";
-import { DIAL, fullNumber, splitNumber } from "../../utils/dialCodes";
+import { fullNumber, splitNumber } from "../../utils/dialCodes";
+import { DIAL } from "../../utils/countryDial";
 
 const defaultValueObj = {"country": { value: 'IN', label: 'India', code: '+91' }, nearBy : "", receiver : "", address : "",  state : "", city : "", pincode : "",  primaryNumber : "", secondaryNumber : "" 
 }
@@ -26,8 +27,8 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
 
     const [inputValue, setInputValue] = useState(() => editing ? formFrom(editing) : defaultValueObj)
     // the second number may be from any country; the first stays Indian for the courier
-    const [otherCountry, setOtherCountry] = useState(() => splitNumber(editing?.secondaryNumber)[0])
-    const [otherNumber, setOtherNumber] = useState(() => splitNumber(editing?.secondaryNumber)[1])
+    const [otherCountry, setOtherCountry] = useState(() => splitNumber(DIAL, editing?.secondaryNumber)[0])
+    const [otherNumber, setOtherNumber] = useState(() => splitNumber(DIAL, editing?.secondaryNumber)[1])
     // an address being edited keeps its saved city and state until the PIN code is changed
     const savedPin = editing ? String(editing.pincode ?? '') : ''
   const allStateArr = [
@@ -96,7 +97,7 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
         if(userData){ 
         const token = localStorage.getItem("usertoken");
         if (!token) throw new Error("Please sign in again to continue.");
-        const response = await axios.post(`${Url}/api/address`, {...inputValue, secondaryNumber: fullNumber(otherCountry, otherNumber), userId : userData._id }, { headers: { Authorization: `Bearer ${token}` } }) 
+        const response = await axios.post(`${Url}/api/address`, {...inputValue, secondaryNumber: fullNumber(DIAL, otherCountry, otherNumber), userId : userData._id }, { headers: { Authorization: `Bearer ${token}` } }) 
         Swal.fire({
             position: "top-end",
             icon: "success",
@@ -162,9 +163,9 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
           <label htmlFor="tn-other"><span>Another phone, any country <small>(optional)</small></span></label>
           <div className="tn-address-phone">
             <select aria-label="Country code for the other phone" value={otherCountry} onChange={e => setOtherCountry(e.target.value)}>
-              {DIAL.map(([code, flag, number]) => <option key={code} value={code}>{flag} +{number}</option>)}
+              {DIAL.map(([code, flag, number, name]) => <option key={code} value={code}>{flag} +{number} {name}</option>)}
             </select>
-            <input id="tn-other" type="tel" inputMode="numeric" minLength={otherCountry === 'IN' ? 10 : 7} maxLength={otherCountry === 'IN' ? 10 : 12} value={otherNumber} onChange={e => setOtherNumber(e.target.value)} />
+            <input id="tn-other" type="tel" inputMode="numeric" minLength={otherCountry === 'IN' ? 10 : 4} maxLength={otherCountry === 'IN' ? 10 : 12} value={otherNumber} onChange={e => setOtherNumber(e.target.value)} />
           </div>
         </Modal.Body>
         <Modal.Footer>
