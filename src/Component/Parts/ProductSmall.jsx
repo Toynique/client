@@ -125,11 +125,13 @@ const ProductSmall = (props) => {
           <Link className="rounded-pill btn toy-card-buy" to={`${auth ? `/quick-buy/${productData._id}` :  `/checkout?productId=${productData._id}` }`} >Buy now</Link>
         </div>
 
-        {ratingData &&
-        <div className='d-flex align-items-center justify-content-center'> 
+        {/* The row is kept even without reviews, so the buttons line up across cards. */}
+        <div className='toy-card-rating'>
+        {ratingData ? <>
         <Rating name="half-rating-read" defaultValue={ratingData.avrageRating} precision={0.5} readOnly />
         <small className='ms-2 fs-xs-10'>({ratingData.totalRatingCount})</small>
-        </div>} 
+        </> : <small>No reviews yet</small>}
+        </div>
         <CSSTransition
       in={showModal}
       timeout={900}
