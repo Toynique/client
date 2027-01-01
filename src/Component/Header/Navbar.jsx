@@ -123,7 +123,7 @@ const Navbar = () => {
           <nav className={`tn-nav ${activeClass}`} aria-label='Main'>
             <button type='button' className='tn-icon tn-close' aria-label='Close menu' onClick={closeMenu}><Icon d="M6 6l12 12M18 6L6 18" /></button>
             {isLogin && <Link to="/profile" className='tn-menu-hello' onClick={closeMenu}><b>{accountLabel}</b><span>Account and orders</span></Link>}
-            <NavLink to="/" end onClick={closeMenu}>Home</NavLink>
+            <NavLink to="/" end onClick={goHome}>Home</NavLink>
             <NavLink to="/products" onClick={closeMenu}>Shop all toys</NavLink>
             <NavLink to="/our-story" onClick={closeMenu}>Our Story</NavLink>
             <NavLink to="/wishlist" className='tn-menu-wish' onClick={closeMenu}>Wishlist{wishCount > 0 ? ` (${wishCount})` : ''}</NavLink>

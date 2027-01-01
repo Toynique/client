@@ -17,7 +17,8 @@ const Footer = () => (
         <a href="mailto:care@toyniquetoys.com?subject=Bulk%20order%20enquiry">care@toyniquetoys.com</a>
       </p>
       <TrustBadges />
-      <nav aria-label='Footer'>
+      {/* a link to the page you are already on changes nothing by itself, so go to its top */}
+      <nav aria-label='Footer' onClick={event => { if (event.target.closest('a')) window.scrollTo({ top: 0, behavior: 'smooth' }) }}>
         <Link to="/">Home</Link>
         <Link to="/products">Shop all toys</Link>
         <Link to="/our-story">Our Story</Link>
