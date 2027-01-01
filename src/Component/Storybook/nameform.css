@@ -34,3 +34,9 @@
   .sb-root .sb-narrowname .sb-name .sb-name__row input::placeholder{font:400 16px/40px 'Nunito',sans-serif}
   .sb-root .sb-narrowname .sb-name .sb-name__row button{flex:none;min-height:40px;padding:0 22px;border-radius:999px;background:#3D6890;color:#FFFFFF}
 }
+/* Phones: the name section sits in its own card, so the rug's rings don't run behind the words. */
+@media (max-width:991px){
+  .sb-root .sb-narrowname .sb-name{box-sizing:border-box;max-width:340px;padding:14px 14px 12px;background:#FFF8E8;border:2px dashed #E3C58E;border-radius:26px;box-shadow:0 8px 18px rgba(60,35,5,.14)}
+  .sb-root .sb-narrowname .sb-name label{font:800 15px 'Nunito',sans-serif}
+  .sb-root .sb-narrowname .sb-name .sb-name__row{box-shadow:none}
+}
