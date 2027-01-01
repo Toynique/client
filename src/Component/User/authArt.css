@@ -1,16 +1,31 @@
-.tn-lux .tn-windows{display:flex;flex-direction:column;justify-content:center;gap:4vh;padding:4vh 3vw;box-sizing:border-box;background:#F6E6C4}
-.tn-lux .tn-windows ul{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:32vh;gap:18px 16px;width:100%;max-width:640px;margin:0 auto;padding:0 0 28px;list-style:none}
-.tn-lux .tn-windows li{position:relative;overflow:hidden;border:6px solid #FFF8E8;border-radius:999px 999px 18px 18px;box-shadow:0 10px 24px rgba(74,35,18,.16)}
-.tn-lux .tn-windows li:nth-child(3n+2){transform:translateY(28px)}
-.tn-lux .tn-windows li img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
-.tn-lux .tn-windows li span{position:absolute;left:50%;bottom:10px;transform:translateX(-50%);padding:3px 14px;border-radius:999px;background:#FFF8E8;color:#4A2312;font:700 14px 'Nunito',sans-serif;white-space:nowrap}
-.tn-lux .tn-windows p{position:static;margin:0;padding:0;background:none;color:#4A2312}
+.tn-lux .tn-playtime{background:#4A2312}
+.tn-lux .tn-playtime svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.tn-lux .tn-playtime p{padding:0 16px 3.5%;background:none}
+.pt-star{animation:pt-twinkle 2.8s ease-in-out infinite}
+.pt-balloon{animation:pt-float 7s ease-in-out infinite}
+.pt-cloud{animation:pt-drift 18s ease-in-out infinite alternate}
+.pt-cloud2{animation-duration:24s;animation-direction:alternate-reverse}
+.pt-rock{animation:pt-rock 2.6s ease-in-out infinite;transform-origin:70px 100px}
+.pt-train{animation:pt-ride 16s linear -9s infinite}
+.pt-puff{opacity:0;animation:pt-puff 2.7s ease-out infinite}
+@keyframes pt-twinkle{50%{opacity:.25}}
+@keyframes pt-float{50%{transform:translate(-14px,-24px)}}
+@keyframes pt-drift{from{transform:translateX(-18px)}to{transform:translateX(46px)}}
+@keyframes pt-rock{0%,100%{transform:rotate(-8deg)}50%{transform:rotate(8deg)}}
+@keyframes pt-ride{from{transform:translateX(-320px)}to{transform:translateX(620px)}}
+@keyframes pt-puff{0%{opacity:.9;transform:translate(0,0) scale(.6)}100%{opacity:0;transform:translate(-26px,-46px) scale(1.5)}}
+/* Phones set to Reduce Motion still see the scene move, only much more slowly. */
+@media(prefers-reduced-motion:reduce){
+  .pt-train{animation-duration:34s;animation-delay:-19s}
+  .pt-balloon{animation-duration:14s}
+  .pt-rock{animation-duration:5s}
+  .pt-star{animation-duration:6s}
+  .pt-puff{animation-duration:5s}
+}
 @media(max-width:767px){
-  .tn-lux .tn-windows{height:auto;padding:14px 12px 10px;gap:8px}
-  .tn-lux .tn-windows ul{grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:118px;gap:8px;padding:0}
-  .tn-lux .tn-windows li{border-width:3px}
-  .tn-lux .tn-windows li:nth-child(n+4){display:none}
-  .tn-lux .tn-windows li:nth-child(3n+2){transform:none}
-  .tn-lux .tn-windows li span{bottom:5px;padding:1px 8px;font-size:12px}
-  .tn-lux .tn-windows p{padding:0;font-size:20px}
+  .tn-lux .tn-playtime{height:250px}
+  /* The phone strip shows only the lower part of the scene, so the moon and balloon move down into it. */
+  .pt-moon{transform:translate(0,245px)}
+  .pt-balloon-place{transform:translate(260px,275px) scale(.45)}
+  .tn-lux .tn-playtime p{padding:0 12px 6px;font-size:19px}
 }
