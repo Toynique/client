@@ -59,7 +59,9 @@ export default function Bag({ lines, totals, onQuantity, onRemove, children }) {
                       <span aria-live="polite">{line.quantity}</span>
                       <button type="button" aria-label="One more" disabled={line.quantity >= 50} onClick={() => onQuantity(line.id, line.quantity + 1)}>+</button>
                     </div>
-                    <button type="button" className="co-link" onClick={() => onRemove(line.id)}>Remove</button>
+                    <button type="button" className="co-bin" aria-label={`Remove ${line.product.productName}`} onClick={() => onRemove(line.id)}>
+                      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg>
+                    </button>
                   </div>
                 </div>
                 <strong className="co-sum">{rupees(Math.round(priceOf(line.product) * line.quantity * 100) / 100)}</strong>
