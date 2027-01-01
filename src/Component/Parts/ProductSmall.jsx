@@ -7,6 +7,7 @@ import UserAddressUpdateModel from './UserAddressUpdateModel';
 import AddedPanel from '../Storybook/AddedPanel';
 import useAddToCart, { priceOf, rupees } from '../Storybook/useAddToCart';
 import Slider from 'react-slick';
+import Photo from '../Storybook/Photo'
 
 
 const ProductSmall = (props) => {
@@ -73,9 +74,9 @@ const ProductSmall = (props) => {
             <Link to={`/productview/${productData.slug}/${productData._id}`} onMouseEnter={productMouseEnter} onMouseLeave={productMouseExist} > 
                 <Slider {...settings} className='w-100' >
                 {!showSlider ? 
-                <img src={`${productData.thumbnailImage}`} alt={productData.altTag || "product"} className='border img-fluid h-100 w-100' /> :
+                <Photo src={productData.thumbnailImage} width={640} loading="lazy" alt={productData.altTag || productData.productName} className='border img-fluid h-100 w-100' /> :
                   productData.images?.map((productImage, i)=>(
-                    <img src={`${productImage}`} alt={productData.altTag || "product"} className='border img-fluid h-100 w-100'/>
+                    <Photo key={i} src={productImage} width={640} loading="lazy" alt={productData.altTag || productData.productName} className='border img-fluid h-100 w-100'/>
                   )) 
                   }
                 </Slider>  

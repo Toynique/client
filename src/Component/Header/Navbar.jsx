@@ -8,6 +8,7 @@ import { cartdata } from '../../redux/slice/cart'
 import cartIcon from '/assets/icon/cart_icon.svg'
 import { themeFor } from '../Storybook/themes'
 import useWishlist, { useMergeGuestWishlist } from '../Storybook/useWishlist'
+import Photo from '../Storybook/Photo'
 
 
 
@@ -149,7 +150,7 @@ const Navbar = () => {
                 {searchData.map(productValue => (
                   <li key={productValue._id}>
                     <Link to={`/productview/${productValue.slug}/${productValue._id}`} onClick={removeSearchFunc}>
-                      <img src={productValue.thumbnailImage} alt="" width={44} />
+                      <Photo src={productValue.thumbnailImage} width={256} alt="" style={{ width: 44 }} />
                       <span>{productValue.productName}</span>
                     </Link>
                   </li>

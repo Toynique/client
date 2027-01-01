@@ -246,3 +246,6 @@ div.swal2-actions button.swal2-cancel{background:#9C3B2E !important}
 .tn-timeline .is-todo b{color:#80583F;font-weight:400}
 .tn-timeline .is-cancelled::before{background:#A3281C;border-color:#A3281C}
 .tn-timeline .is-cancelled b{color:#A3281C}
+
+.tn-lost{text-align:center;min-height:50vh;padding-top:56px}
+.tn-lost-actions{display:flex;gap:18px;justify-content:center;align-items:center;flex-wrap:wrap;margin-top:24px}

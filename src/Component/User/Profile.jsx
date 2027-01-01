@@ -27,6 +27,7 @@ import OrderTimeline from "./OrderTimeline";
 import { statusLabel } from '../../utils/orderTimeline';
 import { rupees } from "../Storybook/useAddToCart";
 import ClipLoader from "react-spinners/ClipLoader";
+import Photo from '../Storybook/Photo'
 
 const Profile = () => {
   const navigate = useNavigate();
@@ -483,7 +484,7 @@ const Profile = () => {
                       const product = productAllData.find(data => data._id === productValue.productId)
                       return (
                         <li key={i}>
-                          <img src={product?.thumbnailImage} alt="" />
+                          <Photo src={product?.thumbnailImage} width={256} loading="lazy" />
                           <div>
                             <p>{product?.productName}</p>
                             <span>{productValue?.productQuantity} × &#8377;{Number(productValue?.price).toFixed(2)}</span>

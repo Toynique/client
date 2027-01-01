@@ -8,6 +8,8 @@ import { BrowserRouter, Routes, Route } from "react-router-dom";
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import WelcomeOffer from './Component/Season/WelcomeOffer';
+import PageTitle from './Component/Utils/PageTitle';
+const NotFound = lazy(() => import('./Component/User/NotFound'));
 import { lazy, Suspense, useEffect } from 'react';
 import {useDispatch} from 'react-redux' 
 
@@ -131,7 +133,8 @@ function App() {
       <BrowserRouter>
       <ScrollToTop/>
       <Snow/>
-      <WelcomeOffer/> 
+      <WelcomeOffer/>
+      <PageTitle/> 
       <Suspense fallback={<PageLoading />}>
       <Routes>
       <Route path="/" element={<PrivateComponenet/>} >
@@ -162,7 +165,8 @@ function App() {
       <Route path="/login" element={<LogIn/>} />
       <Route path="/forgot-password" element={<Forgot/>} />
       <Route path="/user-verify/:id" element={<VerifyAccountGmail/>} />
-      <Route path="/user-verification-check/:id" element={<VerifactionCheck/>} /> 
+      <Route path="/user-verification-check/:id" element={<VerifactionCheck/>} />
+      <Route path="*" element={<NotFound/>} /> 
       </Routes>
       </Suspense>
       </BrowserRouter>

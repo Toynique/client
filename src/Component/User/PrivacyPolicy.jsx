@@ -32,11 +32,11 @@ const PrivacyPolicy = () => {
           </p>
           <p>
             Payment and billing information. We might collect your billing name,
-            billing address and payment method when you buy a ticket. We NEVER
+            billing address and payment method when you place an order. We NEVER
             collect your credit card number or credit card expiry date or other
             details pertaining to your credit card on our website. Credit card
             information will be obtained and processed by our online payment
-            partner Stripe.com
+            partner Razorpay.
           </p>
           <p>
             Information you post. We collect information you post in a public
@@ -46,7 +46,7 @@ const PrivacyPolicy = () => {
           <p>
             Demographic information. We may collect demographic information
             about you, products you like, products you intend to buy, or any
-            other information provided by your during the use of our website. We
+            other information provided by you during the use of our website. We
             might collect this as a part of a survey also.
           </p>
           <p>

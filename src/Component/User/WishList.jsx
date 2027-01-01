@@ -7,6 +7,7 @@ import Footer from '../Footer/Footer';
 import AddedPanel from '../Storybook/AddedPanel';
 import useAddToCart from '../Storybook/useAddToCart';
 import useWishlist from '../Storybook/useWishlist';
+import Photo from '../Storybook/Photo'
 
 export default function WishList() { 
     const productalldata = useSelector(store => store.product.data)
@@ -48,7 +49,7 @@ export default function WishList() {
                     <article className="toy-card p-2" key={cv._id || i}>
                         <div className='product-img-box'>
                             <Link to={`/productview/${product.slug}/${product._id}`}>
-                                <img src={product.thumbnailImage} alt={product.altTag || product.productName} className='w-100'/>
+                                <Photo src={product.thumbnailImage} loading="lazy" alt={product.altTag || product.productName} className='w-100'/>
                             </Link>
                             <button type='button' className='tn-remove' aria-label={`Remove ${product.productName} from wishlist`} onClick={()=>removewish(cv)}>×</button>
                         </div>
