@@ -169,12 +169,18 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
             </div>
           </div>
           <div className="tn-address-pair tn-home">
-            <label>Flat / house no.{!editing && <b className="tn-req" aria-hidden="true">*</b>}
-              <input type="text" name="flat" autoComplete="address-line1" value={home.flat} onChange={homeHandle} required={!editing} />
-            </label>
-            <label><span>Floor / tower <small>(optional)</small></span>
-              <input type="text" name="building" autoComplete="address-line2" value={home.building} onChange={homeHandle} />
-            </label>
+            <div className="tn-field">
+              <label htmlFor="tn-flat"><span>Flat / house no.{!editing && <b className="tn-req" aria-hidden="true">*</b>}</span></label>
+              <AddressSuggest value={home.flat} near={near} onPick={name => setHome(now => ({ ...now, flat: name }))} kind="name">
+                {box => <input id="tn-flat" type="text" name="flat" autoComplete="address-line1" value={home.flat} onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); homeHandle(e) }} required={!editing} />}
+              </AddressSuggest>
+            </div>
+            <div className="tn-field">
+              <label htmlFor="tn-building"><span>Floor / tower <small>(optional)</small></span></label>
+              <AddressSuggest value={home.building} near={near} onPick={name => setHome(now => ({ ...now, building: name }))} kind="name">
+                {box => <input id="tn-building" type="text" name="building" autoComplete="address-line2" value={home.building} onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); homeHandle(e) }} />}
+              </AddressSuggest>
+            </div>
           </div>
           <div className="tn-field tn-street">
             <label htmlFor="tn-street">Society, street, area or sector <b className="tn-req" aria-hidden="true">*</b></label>
@@ -184,17 +190,23 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
           </div>
           <div className="tn-field tn-third tn-landmark">
             <label htmlFor="tn-landmark"><span>Landmark <small>(optional)</small></span></label>
-            <AddressSuggest value={inputValue.nearBy} near={near} nameOnly onPick={name => setInputValue(now => ({ ...now, nearBy: name }))}>
+            <AddressSuggest value={inputValue.nearBy} near={near} kind="name" onPick={name => setInputValue(now => ({ ...now, nearBy: name }))}>
               {box => <input id="tn-landmark" type="text" name="nearBy" autoComplete="off" value={inputValue.nearBy} onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); inputHandle(e) }} />}
             </AddressSuggest>
           </div>
           <div className="tn-address-pair">
-            <label><span>Pincode <b className="tn-req" aria-hidden="true">*</b> <small>(fills city)</small></span>
-              <input type="text" name="pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} pattern="[1-9][0-9]{5}" title="6-digit PIN code" value={inputValue.pincode} onChange={inputHandle} required />
-            </label>
-            <label>City <b className="tn-req" aria-hidden="true">*</b>
-              <input type="text" name="city" autoComplete="address-level2" value={inputValue.city} onChange={inputHandle} required />
-            </label>
+            <div className="tn-field">
+              <label htmlFor="tn-pin"><span>Pincode <b className="tn-req" aria-hidden="true">*</b> <small>(fills city)</small></span></label>
+              <AddressSuggest value={inputValue.pincode} states={allStateArr} near={near} onPick={found => { googlePin.current = found.city ? found.pincode : ''; setInputValue(now => ({ ...now, ...filled(found) })) }} kind="pin">
+                {box => <input id="tn-pin" type="text" name="pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} pattern="[1-9][0-9]{5}" title="6-digit PIN code" value={inputValue.pincode} onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); inputHandle(e) }} required />}
+              </AddressSuggest>
+            </div>
+            <div className="tn-field">
+              <label htmlFor="tn-city"><span>City <b className="tn-req" aria-hidden="true">*</b></span></label>
+              <AddressSuggest value={inputValue.city} states={allStateArr} near={near} onPick={found => setInputValue(now => ({ ...now, ...filled(found) }))} kind="city">
+                {box => <input id="tn-city" type="text" name="city" autoComplete="address-level2" value={inputValue.city} onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); inputHandle(e) }} required />}
+              </AddressSuggest>
+            </div>
           </div>
           <label className="tn-third">State <b className="tn-req" aria-hidden="true">*</b>
             <select name="state" autoComplete="address-level1" value={inputValue.state} onChange={inputHandle} required>

@@ -18,10 +18,10 @@
 @container (min-width:520px){
   .tn-address .tn-address-form .modal-body{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 12px;align-content:start;padding:18px 24px}
   .tn-address .tn-address-form .tn-address-pair{display:contents}
-  .tn-address .tn-address-form .tn-address-pair>label,.tn-address .tn-address-form .tn-third{grid-column:span 2}
+  .tn-address .tn-address-form .tn-address-pair>*,.tn-address .tn-address-form .tn-third{grid-column:span 2}
   .tn-address .tn-address-form .tn-half{grid-column:span 3}
   .tn-address .tn-address-form .tn-full{grid-column:1/-1}
-  .tn-address .tn-address-form .tn-address-pair.tn-home>label{grid-column:span 3}
+  .tn-address .tn-address-form .tn-address-pair.tn-home>*{grid-column:span 3}
   .tn-address .tn-address-form .tn-street{grid-column:1/-1}
   .tn-address .tn-address-form .tn-street textarea{height:72px;resize:none}
   .tn-address .tn-address-form .tn-other{grid-column:span 4}
@@ -54,3 +54,7 @@
 @container (max-width:519px){
   .tn-address .tn-address-form .tn-street textarea{height:104px;resize:none}
 }
+/* the list under a narrow box is wider than the box, so that a suggestion can be read */
+.tn-address .tn-suggest__list{min-width:min(300px,78vw)}
+.tn-address .tn-address-pair>:nth-child(2) .tn-suggest__list{left:auto}
+.tn-address .tn-address-pair .tn-suggest__searching{white-space:nowrap}

@@ -19,8 +19,10 @@ const places = () => {
 }
 
 // Wraps an address box. `children` draws the box; `onPick` receives { address, city, state, pincode } and the spot on the map.
-// With `nameOnly` (for a landmark) it receives just the name of the place. `near` puts places around that spot first.
-export default function AddressSuggest({ value, states, onPick, near, nameOnly, children }) {
+// `kind` says which box it is: 'area' fills the whole address; 'name' (flat, tower, landmark) takes just the
+// name of the place; 'city' and 'pin' search only towns or PIN codes. `near` puts places around that spot first.
+const ONLY = { city: ['(cities)'], pin: ['postal_code'] }
+export default function AddressSuggest({ value, states, onPick, near, kind = 'area', children }) {
     const [typed, setTyped] = useState(false)
     const [list, setList] = useState([])
     const [active, setActive] = useState(-1)
@@ -39,7 +41,7 @@ export default function AddressSuggest({ value, states, onPick, near, nameOnly, 
                 const { AutocompleteSuggestion, AutocompleteSessionToken } = await places()
                 // One token from first letter to the pick: Google bills that as one session.
                 session.current = session.current || new AutocompleteSessionToken()
-                const { suggestions } = await AutocompleteSuggestion.fetchAutocompleteSuggestions({ input, sessionToken: session.current, includedRegionCodes: ['in'], ...(near && { locationBias: { center: near, radius: 5000 } }) })
+                const { suggestions } = await AutocompleteSuggestion.fetchAutocompleteSuggestions({ input, sessionToken: session.current, includedRegionCodes: ['in'], ...(ONLY[kind] && { includedPrimaryTypes: ONLY[kind] }), ...(near && { locationBias: { center: near, radius: 5000 } }) })
                 if (!stale) { setList(suggestions.map(item => item.placePrediction).filter(Boolean).slice(0, 5)); setActive(-1); setSearching(false) }
             } catch { if (!stale) close() }
         }, 300)
@@ -49,9 +51,10 @@ export default function AddressSuggest({ value, states, onPick, near, nameOnly, 
     const pick = async prediction => {
         setTyped(false)
         close()
-        if (nameOnly) {
+        const name = (prediction.mainText || prediction.text).toString()
+        if (kind === 'name') {
             session.current = null
-            onPick((prediction.mainText || prediction.text).toString())
+            onPick(name)
             return
         }
         try {
@@ -59,8 +62,11 @@ export default function AddressSuggest({ value, states, onPick, near, nameOnly, 
             await place.fetchFields({ fields: ['addressComponents', 'formattedAddress', 'location'] })
             session.current = null
             const spot = place.location?.toJSON?.()
-            onPick(addressFromPlace(place, states), spot)
-            setPicked(true)
+            const found = addressFromPlace(place, states)
+            if (kind === 'city') onPick({ city: name, state: found.state })
+            else if (kind === 'pin') onPick({ pincode: found.pincode || name, city: found.city, state: found.state })
+            else onPick(found, spot)
+            setPicked(kind === 'area')
         } catch { /* keep what the customer typed */ }
     }
 
