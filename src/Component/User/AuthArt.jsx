@@ -2,9 +2,39 @@ import React, { useEffect, useState } from 'react'
 import './authArt.css'
 
 const STARS = [[60, 60], [150, 130], [235, 48], [300, 150], [372, 72], [455, 40], [540, 128], [90, 230], [505, 250], [210, 215]]
-const LETTERS = [['T', '#A3281C'], ['O', '#3D6890'], ['Y', '#D9A73E']]
 
 const MORE_STARS = [[-370, 180], [-250, 70], [-160, 250], [-60, 100], [20, 30], [640, 60], [760, 190], [880, 90], [980, 260], [600, 270]]
+
+// Three nameless playroom friends, one to a wagon; they are drawings, not toys in the shop.
+const face = (y) => <>
+  <circle cx="18" cy={y} r="2.4" fill="#4A2312" /><circle cx="32" cy={y} r="2.4" fill="#4A2312" />
+  <circle cx="13.5" cy={y + 6} r="3" fill="#E8907C" opacity=".7" /><circle cx="36.5" cy={y + 6} r="3" fill="#E8907C" opacity=".7" />
+</>
+const RIDERS = [
+  ['bear', '#A3281C', <>
+    <circle cx="10" cy="516" r="8" fill="#B5813F" /><circle cx="40" cy="516" r="8" fill="#B5813F" />
+    <circle cx="10" cy="516" r="3.5" fill="#F8E6C2" /><circle cx="40" cy="516" r="3.5" fill="#F8E6C2" />
+    <circle cx="25" cy="532" r="20" fill="#B5813F" />
+    <ellipse cx="25" cy="540" rx="9" ry="7" fill="#F8E6C2" />
+    {face(528)}
+    <ellipse cx="25" cy="537" rx="3.4" ry="2.4" fill="#4A2312" />
+  </>],
+  ['bunny', '#3D6890', <>
+    <ellipse cx="16" cy="504" rx="6" ry="17" fill="#FFF8E8" stroke="#C9A45C" strokeWidth="1.5" transform="rotate(-10 16 504)" />
+    <ellipse cx="34" cy="504" rx="6" ry="17" fill="#FFF8E8" stroke="#C9A45C" strokeWidth="1.5" transform="rotate(10 34 504)" />
+    <ellipse cx="16" cy="505" rx="2.6" ry="11" fill="#F2B8AC" transform="rotate(-10 16 505)" />
+    <ellipse cx="34" cy="505" rx="2.6" ry="11" fill="#F2B8AC" transform="rotate(10 34 505)" />
+    <circle cx="25" cy="532" r="19" fill="#FFF8E8" stroke="#C9A45C" strokeWidth="1.5" />
+    {face(529)}
+    <path d="M22 536h6l-3 3.4z" fill="#C9665A" /><path d="M25 539v3" stroke="#4A2312" strokeWidth="1.4" />
+  </>],
+  ['chick', '#D9A73E', <>
+    <path d="M25 512q-8-10 0-14-2 8 6 8z" fill="#F2B632" />
+    <circle cx="25" cy="531" r="19" fill="#FFD766" stroke="#E0A236" strokeWidth="1.5" />
+    {face(527)}
+    <path d="M19 534h12l-6 8z" fill="#E8743A" />
+  </>]
+]
 
 // The picture behind the sign-in forms: a bedtime playroom that moves. It shows no stock, so it never goes out of date.
 export default function AuthArt() {
@@ -19,7 +49,7 @@ export default function AuthArt() {
   }, [])
   return (
     <aside className="tn-recovery__visual tn-playtime">
-      <svg viewBox={wide ? '-420 0 1440 700' : '0 0 600 700'} preserveAspectRatio={wide ? 'xMidYMax slice' : 'xMidYMax meet'} role="img" aria-label="A wooden toy train, a rocking horse and a hot-air balloon under the moon">
+      <svg viewBox={wide ? '-420 0 1440 700' : '0 0 600 700'} preserveAspectRatio={wide ? 'xMidYMax slice' : 'xMidYMax meet'} role="img" aria-label="A toy train with a bear, a bunny and a chick peeping out, a rocking horse and a hot-air balloon under the moon">
         <defs>
           <linearGradient id="tn-dusk" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#FFF8E8" /><stop offset=".65" stopColor="#FDF3E0" /><stop offset=".9" stopColor="#F8E6C2" />
@@ -72,10 +102,13 @@ export default function AuthArt() {
         <rect x="-420" y="606" width="1440" height="94" fill="#DCE8C2" />
         <path d="M-420 606h1440" stroke="#B5813F" strokeWidth="5" strokeDasharray="14 8" />
         <g className="pt-train">
-          {LETTERS.map(([letter, colour], i) => (
-            <g key={letter} transform={`translate(${i * 66} 0)`}>
+          <clipPath id="tn-wagon"><rect x="0" y="480" width="50" height="70" /></clipPath>
+          {RIDERS.map(([name, colour, friend], i) => (
+            <g key={name} transform={`translate(${i * 66} 0)`}>
+              {/* The friend is drawn first, so the wagon hides it while it ducks. */}
+              <g clipPath="url(#tn-wagon)"><g className="pt-peek" style={{ animationDelay: `${-i * 1.3}s` }}>{friend}</g></g>
               <rect x="0" y="546" width="50" height="46" rx="8" fill={colour} stroke="#FFF1D2" strokeWidth="3" />
-              <text x="25" y="580" textAnchor="middle" fill="#FFF8E8" fontFamily="Nunito, sans-serif" fontWeight="800" fontSize="30">{letter}</text>
+              <path d="M8 560h34M8 576h34" stroke="#FFF1D2" strokeWidth="2.5" strokeLinecap="round" opacity=".55" />
               <path d="M50 578h16" stroke="#4A2312" strokeWidth="5" />
               <circle cx="12" cy="596" r="9" fill="#E0A763" stroke="#4A2312" strokeWidth="4" />
               <circle cx="38" cy="596" r="9" fill="#E0A763" stroke="#4A2312" strokeWidth="4" />
