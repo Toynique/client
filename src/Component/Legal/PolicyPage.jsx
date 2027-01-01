@@ -36,7 +36,7 @@ export default function PolicyPage({ path, title, intro, children }) {
             {CARE}
           </address>
           <h2>Grievance Officer</h2>
-          <p>Ms. Mishra, Grievance Officer, at the address above or {CARE}. We acknowledge every complaint within 48 hours and aim to resolve it within one month of receiving it.</p>
+          <p>Write to the Grievance Officer at the address above or {CARE}. We acknowledge every complaint within 48 hours and aim to resolve it within one month of receiving it.</p>
         </article>
       </main>
       <Footer />

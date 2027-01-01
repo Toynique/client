@@ -158,6 +158,8 @@ section.tn-cart a[href="#!"]{display:inline-flex;align-items:center;justify-cont
 .tn-detail span,.tn-detail b{display:block;overflow-wrap:anywhere}
 .tn-link{min-height:44px;padding:0 2px;border:0;background:none;color:var(--tn-blue);font:800 15px 'Nunito',sans-serif;text-decoration:underline;text-underline-offset:4px;cursor:pointer}
 .tn-danger{color:#9C3B2E}
+.tn-danger:disabled{color:#9A928C;text-decoration:none;cursor:not-allowed}
+.tn-cancel-note{font-size:13px;color:#6E4E38}
 .tn-row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px}
 .tn-saved{margin-top:10px;border-top:2px dashed var(--tn-stitch)}
 .tn-saved summary{padding:12px 0;font-weight:800;cursor:pointer}

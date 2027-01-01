@@ -1,6 +1,7 @@
 import { passwordError } from '../../utils/customerPassword';
 import PasswordChecks from './PasswordChecks';
 import { cancelOrderNotice } from '../../utils/cancelOrderNotice';
+import { cancelWindowClosed } from '../../utils/cancelWindow';
 import React, { useEffect, useState } from "react";
 import "../../Css/Profile.css";
 import Navbar from "../Header/Navbar";
@@ -459,7 +460,8 @@ const Profile = () => {
                   </dl>
                   {!cancelled && <div className="tn-row">
                     <button type="button" className="btn btn-primary" onClick={() => setReviewItems(orderValue?.product)}>Rate your toys</button>
-                    {!isShipped && <button type="button" className="tn-link tn-danger" onClick={() => openCancelModule(orderValue._id)}>Cancel order</button>}
+                    {!isShipped && <button type="button" className="tn-link tn-danger" disabled={cancelWindowClosed(orderValue)} onClick={() => openCancelModule(orderValue._id)}>Cancel order</button>}
+                    {!isShipped && cancelWindowClosed(orderValue) && <span className="tn-cancel-note">Online payments can be cancelled within 24 hours of ordering.</span>}
                   </div>}
                 </article>
               );

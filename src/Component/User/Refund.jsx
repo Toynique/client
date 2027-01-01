@@ -7,9 +7,9 @@ const Refund = () => (
     <h2>Cancelling an order</h2>
     <ul>
       <li><strong>Cash on delivery or not yet paid:</strong> cancel from My orders at any time before your order is dispatched.</li>
-      <li><strong>Paid online:</strong> email {CARE} before dispatch and we will cancel it and refund you.</li>
-      <li>If your order has no account, or you cannot cancel it online, email us with your order number.</li>
-      <li>Once an order is dispatched it cannot be cancelled, but you can return it as described below.</li>
+      <li><strong>Paid online:</strong> cancel from My orders within 24 hours of placing the order, as long as it has not been dispatched, and we will refund you. After 24 hours the Cancel button is greyed out and the order cannot be cancelled.</li>
+      <li>If you ordered without an account, email {CARE} with your order number within the same time limits.</li>
+      <li>Once an order can no longer be cancelled, you can still return it after delivery as described below.</li>
       <li>We do not charge a cancellation fee.</li>
     </ul>
     <h2>Returns within 14 days</h2>
