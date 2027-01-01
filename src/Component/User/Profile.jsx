@@ -305,8 +305,10 @@ const Profile = () => {
         position: 'top-end',
         icon: 'success',
         title: 'Order has been cancelled',
-        showConfirmButton: false,
-        timer: 1500
+        text: response.data?.refund === 'started' ? 'Your refund to your original payment method has been started. It usually arrives within 5-7 business days.'
+          : response.data?.refund === 'manual' ? 'We will refund your original payment method within 5-7 business days.' : undefined,
+        showConfirmButton: Boolean(response.data?.refund),
+        timer: response.data?.refund ? undefined : 1500
       })
       orderListFunc();
       setCancelOrderModal(false)
