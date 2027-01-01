@@ -5,7 +5,6 @@ import '../../Css/ProductDetailCollapse.css'
 const ProductDetailCollapse = (props) => {
     const { product } = props
     const [feature, setFeature] = useState(false)
-    const [description, setDescription] = useState(false)
     const [specifications, setSpecifications] = useState(false)
     const [other, setOther] = useState(false)
     return (
@@ -13,16 +12,6 @@ const ProductDetailCollapse = (props) => {
             {product &&
                 <div className="collapse-wrap accordion" id="accordionExample">
 
-                    {product.description !== '<p><br></p>' && product.description !== null && product.description &&
-                        <div className='collapse-item-box'>
-                            <div className='collapse-item d-flex align-items-center justify-content-between collapsed' data-bs-toggle="collapse" data-bs-target="#collapseOne" aria-expanded="false" aria-controls="collapseOne" >
-                                <h3 className='mb-0'>Description</h3>
-                                <span>{!description ? <><h3 className='fw-bold mb-0'>+</h3></> : <><h3 className='fw-bold mb-0'>-</h3></>}</span>
-                            </div>
-                            <div id="collapseOne" className="accordion-collapse collapse" data-bs-parent="#accordionExample">
-                                {parse(product && product.description)}
-                            </div>
-                        </div>}
                     {product.keyFeature !== '<p><br></p>' && product.keyFeature !== null && product.keyFeature &&
                         <div className='collapse-item-box'>
                             <div className='collapse-item d-flex align-items-center justify-content-between collapsed' data-bs-toggle="collapse" data-bs-target="#collapseTwo" aria-expanded="false" aria-controls="collapseTwo" >
@@ -147,4 +136,4 @@ const ProductDetailCollapse = (props) => {
     )
 }
 
-export default ProductDetailCollapse
+export default ProductDetailCollapse

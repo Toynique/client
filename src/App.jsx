@@ -38,7 +38,6 @@ const Term = lazy(() => import('./Component/User/Term'));
 const Refund = lazy(() => import('./Component/User/Refund'));
 import { adduser } from './redux/slice/user'; 
 import ScrollToTop from './scrollToTop';
-import Snow from './Component/Season/Snow';
 const Blog = lazy(() => import('./Component/User/Blog'));
 import { blogdata } from './redux/slice/blog';
 const BlogView = lazy(() => import('./Component/User/BlogView'));
@@ -132,7 +131,6 @@ function App() {
     <>
       <BrowserRouter>
       <ScrollToTop/>
-      <Snow/>
       <WelcomeOffer/>
       <PageTitle/> 
       <Suspense fallback={<PageLoading />}>

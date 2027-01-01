@@ -2,6 +2,7 @@ import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Rating from "@mui/material/Rating";
 import ProductDetailCollapse from "../Parts/ProductDetailCollapse";
+import { productParagraphs } from '../../utils/productText';
 import Navbar from "../Header/Navbar";
 import Footer from "../Footer/Footer";
 import { useSelector } from "react-redux";
@@ -58,15 +59,15 @@ const ProductView = () => {
 
   const { add, added, close } = useAddToCart();
   const [view, setView] = useState(0);
-  const [readMore, setReadMore] = useState(false);
-  useEffect(() => { setView(0); setReadMore(false); close(); }, [productId]);
+  useEffect(() => { setView(0); close(); }, [productId]);
 
   useEffect(() => {
     if (!product) return undefined;
     const description = document.querySelector('meta[name="description"]');
     const previous = [document.title, description?.content];
     document.title = `${product.productName} | Plush toy by Toynique`;
-    if (description && product.shortDescription) description.content = product.shortDescription;
+    const about = productParagraphs(product).join(' ');
+    if (description && about) description.content = about;
     return () => { document.title = previous[0]; if (description) description.content = previous[1]; };
   }, [product]);
 
@@ -112,7 +113,7 @@ const ProductView = () => {
                 {ratingData && (
                   <div className="d-flex align-items-center">
                     <Rating name="half-rating-read" defaultValue={ratingData.avrageRating} precision={0.5} readOnly />
-                    <small className="ms-2">({ratingData.avrageRating}) {ratingData.totalRatingCount} {ratingData.totalRatingCount === 1 ? 'rating' : 'ratings'}</small>
+                    <small className="ms-2">{Number(ratingData.avrageRating).toFixed(1)} · {ratingData.totalRatingCount} {ratingData.totalRatingCount === 1 ? 'rating' : 'ratings'}</small>
                   </div>
                 )}
                 {theme.rhyme.length > 0 && <p className="sb-rhyme">{theme.rhyme[0]}<br />{theme.rhyme[1]}</p>}
@@ -126,8 +127,7 @@ const ProductView = () => {
                 </div>
                 {!soldOut && product.totalProduct < 10 && <p>Limited stock: {product.totalProduct} left</p>}
                 <p className="sb-note"><strong>Cash on delivery</strong> or pay online with Razorpay. <Link to="/shipping-policy">Delivery</Link> and <Link to="/refund-cancellation">returns</Link>.</p>
-                <p className={readMore ? undefined : "sb-clamp"}>{product.shortDescription}</p>
-                {product.shortDescription?.length > 160 && <button type="button" className="sb-readmore" aria-expanded={readMore} onClick={() => setReadMore(!readMore)}>{readMore ? "Show less" : "Read more"}</button>}
+                {productParagraphs(product).map(text => <p key={text}>{text}</p>)}
               </div>
             </div>
 

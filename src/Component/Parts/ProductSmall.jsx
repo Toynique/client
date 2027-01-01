@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from 'react'
+import { productParagraphs } from '../../utils/productText';
 import { Modal, Button } from 'react-bootstrap'; 
 import { CSSTransition } from 'react-transition-group'; 
 import { Link, useNavigate } from 'react-router-dom'  
@@ -109,7 +110,7 @@ const ProductSmall = (props) => {
             <Link to={`/productview/${productData.slug}/${productData._id}`} className='pt-2 d-block text-center'>{productData.productName}</Link>
         </div>
         <div className='category-name-box'> 
-            <Link to={`/productview/${productData.slug}/${productData._id}`} className='pt-lg-2 pt-1 d-block mb-lg-2 mb-1 text-ellipsis'>{productData.shortDescription}</Link>
+            <Link to={`/productview/${productData.slug}/${productData._id}`} className='pt-lg-2 pt-1 d-block mb-lg-2 mb-1 text-ellipsis'>{productParagraphs(productData)[0]}</Link>
         </div>
         
         <p className='toy-card-price'>

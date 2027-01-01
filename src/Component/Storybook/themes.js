@@ -1,3 +1,4 @@
+import { productParagraphs } from '../../utils/productText.js';
 // Look and words for each toy. Price, stock and photos always come from the store's own data.
 export const THEMES = [
  {
@@ -116,7 +117,7 @@ export function themeFor(product) {
   const name = (product?.productName || '').toLowerCase();
   const index = THEMES.findIndex(theme => name.includes(theme.match));
   return index < 0
-    ? { ...THEMES[0], index: 0, line: product?.shortDescription || '', rhyme: [], animal: '' }
+    ? { ...THEMES[0], index: 0, line: productParagraphs(product)[0] || '', rhyme: [], animal: '' }
     : { ...THEMES[index], index };
 }
 
