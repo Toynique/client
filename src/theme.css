@@ -201,7 +201,8 @@ div.swal2-actions button.swal2-cancel{background:#9C3B2E !important}
 /* messages in the storybook style (the old white pop-ups looked out of place) */
 :root:root{--toastify-icon-color-success:#5C8A4A;--toastify-icon-color-info:#3D6890;--toastify-icon-color-warning:#B5813F;--toastify-icon-color-error:#B4432F;--toastify-toast-width:340px}
 :root:root .Toastify__toast{min-height:0;padding:12px 14px;background:#FFF8E8;color:#4A2312;border:2px dashed #E3C58E;border-radius:18px;box-shadow:0 8px 20px rgba(60,35,5,.18);font:700 15px/1.45 'Nunito',sans-serif}
-:root:root .Toastify__progress-bar,:root:root .Toastify__progress-bar--wrp{display:none}
+/* Hidden from view only: the pop-up closes when this bar finishes, so it must not be display:none. */
+:root:root .Toastify__progress-bar{opacity:0}
 :root:root .Toastify__close-button{color:#4A2312;opacity:.55;align-self:center}
 @media (max-width:480px){:root:root .Toastify__toast-container{width:auto;left:12px;right:12px;padding:0;top:12px}:root:root .Toastify__toast{margin-bottom:8px}}
 

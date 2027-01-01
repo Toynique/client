@@ -117,7 +117,6 @@ export const addCartApi = async (userId, productId)=>{
      
     try { 
         const data = await axios.post(`${Url}/cart/add`, {productId, userId}, { headers: { Authorization: `Bearer ${localStorage.getItem("usertoken") || ""}` } }) 
-        toast.success("added to Cart",  {autoClose: 1500,})
         return data
         
     } catch (error) { 
