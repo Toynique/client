@@ -41,7 +41,7 @@
   .pt-moon{transform:translate(-360px,50px)}
   .pt-balloon-place{transform:translate(-170px,40px) scale(.85)}
   .pt-cloud-place{transform:translate(-250px,0)}
-  .pt-horse-place{transform:translate(-300px,44px)}
+  .pt-horse-place{transform:translate(-300px,-58px)}
   /* The track runs low, and the card is kept short enough to sit wholly above it. */
   .pt-ground-place{transform:translate(0,44px)}
   .tn-lux.tn-recovery .tn-recovery__panel{padding-top:16px;padding-bottom:16px}
@@ -54,3 +54,4 @@
   .tn-lux.tn-recovery .tn-recovery__panel{align-items:flex-start;padding:24px 16px 150px}
 }
 @media(max-width:767px){.tn-lux.tn-recovery .tn-recovery__content{padding-top:62px}}
+@media(max-width:767px){.pt-horse-place{transform:translate(-14px,130px) scale(.62)}}
