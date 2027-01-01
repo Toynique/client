@@ -7,6 +7,7 @@ import { Url } from './url/url'
 import { BrowserRouter, Routes, Route } from "react-router-dom"; 
 import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
+import WelcomeOffer from './Component/Season/WelcomeOffer';
 import { lazy, Suspense, useEffect } from 'react';
 import {useDispatch} from 'react-redux' 
 
@@ -129,7 +130,8 @@ function App() {
     <>
       <BrowserRouter>
       <ScrollToTop/>
-      <Snow/> 
+      <Snow/>
+      <WelcomeOffer/> 
       <Suspense fallback={<PageLoading />}>
       <Routes>
       <Route path="/" element={<PrivateComponenet/>} >
