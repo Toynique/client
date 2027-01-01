@@ -244,13 +244,11 @@ export default function Storybook({ products }) {
               ))}
             </div>
           </div>
-          <button type="button" className="sb-round sb-play" aria-label={playing ? 'Pause' : 'Play'} onClick={() => { setPaused(playing); setPlaying(!playing) }}><Glyph d={playing ? "M9 6v12M15 6v12" : "M8 5l11 7-11 7z"} /></button>
-          <button type="button" className="sb-round sb-next" aria-label="Turn page" onClick={() => to(at + 1)} disabled={at === last}><Glyph d="M9 5l7 7-7 7" /></button>
-        </div>
-        <div className="sb-tune">
           <button type="button" className="sb-round sb-tunebtn" aria-label={sounding ? 'Mute music' : 'Unmute music'} title={sounding ? 'Mute music' : 'Play music'} onClick={toggleMusic}>
             <Glyph d={sounding ? 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19.5 6a9 9 0 0 1 0 12' : 'M4 9h4l5-4v14l-5-4H4zM17 9.5l5 5M22 9.5l-5 5'} />
           </button>
+          <button type="button" className="sb-round sb-play" aria-label={playing ? 'Pause' : 'Play'} onClick={() => { setPaused(playing); setPlaying(!playing) }}><Glyph d={playing ? "M9 6v12M15 6v12" : "M8 5l11 7-11 7z"} /></button>
+          <button type="button" className="sb-round sb-next" aria-label="Turn page" onClick={() => to(at + 1)} disabled={at === last}><Glyph d="M9 5l7 7-7 7" /></button>
         </div>
         <div className="sb-skip"><Link className="sb-tab sb-more" to="/products">Shop all toys</Link></div>
       </div>

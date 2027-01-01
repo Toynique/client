@@ -309,6 +309,5 @@
 
 /* remove a toy from the cart panel */
 .sb-qty button.sb-bin{margin-left:auto;display:grid;place-items:center;border-color:#E3C58E;color:#A3281C}
-
-.sb-root .sb-tune{position:relative;z-index:5;display:flex;justify-content:center;padding-top:10px}
-.sb-root .sb-tune .sb-tunebtn{width:40px;height:40px;background:#FFF8E8}
+/* Five controls in one row: a little tighter on phones so ten toys still fit. */
+@media (max-width:575px){.sb-root .sb-bar.sb-controls{gap:4px}.sb-root .sb-controls .sb-round{width:40px;height:40px}.sb-root .sb-controls .sb-dots button{width:9px}.sb-root .sb-controls .sb-dots button[aria-current]{width:15px}.sb-root .sb-controls .sb-dots button[aria-current]::after{width:12px}}
