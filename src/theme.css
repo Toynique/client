@@ -110,7 +110,6 @@ a.btn-secondary,.btn.toy-card-buy{background:#FFFFFF !important;border:2px solid
 .toy-card-price b{font-size:19px;font-weight:800}
 .toy-card-price span{color:var(--tn-blue);font-weight:800}
 .toy-card-actions{display:flex;flex-direction:column;gap:8px}
-.toy-card-rating{display:flex;align-items:center;justify-content:center;min-height:32px;color:#7A5238}
 .toy-card-actions .btn{width:100%;font-size:15px;white-space:nowrap}
 .wishicon{width:44px;height:44px;border-radius:50% !important;background:var(--tn-paper) !important}
 .newIcon{border-radius:0 0 12px 0;background:var(--tn-ink) !important}

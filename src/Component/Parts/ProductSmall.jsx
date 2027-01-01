@@ -1,6 +1,4 @@
 import React, { useEffect, useState } from 'react'
-import { useSelector } from 'react-redux'
-import Rating from '@mui/material/Rating';
 import { Modal, Button } from 'react-bootstrap'; 
 import { CSSTransition } from 'react-transition-group'; 
 import { Link, useNavigate } from 'react-router-dom'  
@@ -13,7 +11,6 @@ import Slider from 'react-slick';
 
 const ProductSmall = (props) => {
     const navigation = useNavigate()
-    const ratingAllData = useSelector(store=>store.rating.data)
     const {productData, newActive, saleActive=true} = props
     const [showModal, setShowModal] = useState(false)
     const [loginReason, setLoginReason] = useState('cart')
@@ -67,7 +64,6 @@ const ProductSmall = (props) => {
         navigation('/login')
     }
 
-    const ratingData = ratingAllData.find(data=>data.productId === productData._id)
 
    
   return (
@@ -125,13 +121,6 @@ const ProductSmall = (props) => {
           <Link className="rounded-pill btn toy-card-buy" to={`${auth ? `/quick-buy/${productData._id}` :  `/checkout?productId=${productData._id}` }`} >Buy now</Link>
         </div>
 
-        {/* The row is kept even without reviews, so the buttons line up across cards. */}
-        <div className='toy-card-rating'>
-        {ratingData ? <>
-        <Rating name="half-rating-read" defaultValue={ratingData.avrageRating} precision={0.5} readOnly />
-        <small className='ms-2 fs-xs-10'>({ratingData.totalRatingCount})</small>
-        </> : <small>No reviews yet</small>}
-        </div>
         <CSSTransition
       in={showModal}
       timeout={900}
