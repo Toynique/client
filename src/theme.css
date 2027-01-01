@@ -151,7 +151,6 @@ section.tn-cart a[href="#!"]{display:inline-flex;align-items:center;justify-cont
 .tn-account-head{margin-bottom:18px}
 .tn-account-grid{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;align-items:start}
 @media (min-width:860px){.tn-account-grid{grid-template-columns:320px minmax(0,1fr)}}
-@media (max-width:859px){.tn-account-grid>.tn-orders{order:-1}}
 .tn-panel{background:var(--tn-paper);border:2px solid var(--tn-stitch);border-radius:24px;padding:18px}
 .tn-panel h2,.tn-orders>h2{font-size:22px;margin-bottom:12px}
 .tn-panel h3{font-size:17px;margin:16px 0 6px}
