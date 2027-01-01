@@ -7,7 +7,7 @@ const Term = () => (
     intro="Welcome to Toynique. These terms apply when you browse toyniquetoys.com or buy from us, so please read them before you order. By using the website you agree to them, along with our Cancellation & Refund Policy, Shipping and Privacy policies.">
     <h2>Ordering</h2>
     <ul>
-      <li>Our toys are made for children, but orders must be placed by an adult aged 18 or over.</li>
+      <li>Anyone aged 12 or above can order. If you are under 18, you need your parent’s or guardian’s permission, and they must agree to these terms and take part in the order and payment.</li>
       <li>You can order with an account or as a guest. Please give us accurate contact and delivery details, and keep your password and sign-in codes to yourself.</li>
       <li>An order is a request to buy. We may decline or cancel one if a toy is out of stock, a price or description was shown wrongly, payment cannot be confirmed, or we suspect misuse. If you have already paid, we refund you in full.</li>
     </ul>

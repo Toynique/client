@@ -40,7 +40,7 @@ const PrivacyPolicy = () => (
     <h2>Your choices</h2>
     <p>Email {CARE} to see, correct or delete your information, or to close your account. We may need to keep some order records where the law requires it.</p>
     <h2>Children</h2>
-    <p>Our website is meant for adults buying for children. We do not knowingly collect information from children. If you think a child has sent us their details, tell us and we will delete them.</p>
+    <p>Anyone aged 12 or above can order. If you are under 18, please order only with your parent’s or guardian’s permission and involvement. We do not knowingly collect information from children under 12. A parent or guardian can ask us to see or delete a child’s details at any time.</p>
     <h2>Changes</h2>
     <p>If we change this policy, we will post the new version here with its date.</p>
   </PolicyPage>
