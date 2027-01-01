@@ -186,7 +186,7 @@ const SignUp = ()=>{
                               setEntered(value => ({ ...value, phone: fullNumber(DIAL, country, mobile) }))
                             }}
                           >
-                            {DIAL.map(([country, flag, code, name]) => <option key={country} value={country}>{flag} +{code} {name}</option>)}
+                            {DIAL.map(([country, , code, name]) => <option key={country} value={country}>+{code} {name}</option>)}
                           </TextField>
                         </Grid>
                         <Grid item xs={8}>

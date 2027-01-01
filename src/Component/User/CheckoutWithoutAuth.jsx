@@ -448,7 +448,7 @@ export default function CheckoutWithoutAuth() {
                                                                                 <select name="" id="" value={userValue.country.value} className="border-0 border-none no-border shadow-none  " onChange={(e) => handleCountryChange(e.target.value)} required>
                                                                                     {countryOptions.map((countryCode) => {
                                                                                         return (
-                                                                                            <option value={countryCode} key={countryCode}>🇮🇳 +91</option>
+                                                                                            <option value={countryCode} key={countryCode}>+91</option>
                                                                                         )
                                                                                     })}
                                                                                 </select>
@@ -516,7 +516,7 @@ export default function CheckoutWithoutAuth() {
                                                                                     <select name="" id="" value={guestAddress?.country?.value} className="border-0 border-none no-border shadow-none  " onChange={(e) => handleCountryGuest(e.target.value)} required>
                                                                                         {countryOptions.map((countryCode) => {
                                                                                             return (
-                                                                                                <option value={countryCode} key={countryCode}>🇮🇳 +91</option>
+                                                                                                <option value={countryCode} key={countryCode}>+91</option>
                                                                                             )
                                                                                         })}
                                                                                     </select>

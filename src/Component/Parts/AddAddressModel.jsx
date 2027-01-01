@@ -148,7 +148,7 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
           </label>
           <label htmlFor="tn-phone"><span>Delivery phone <small>(Indian number, for the courier)</small></span></label>
           <div className="tn-address-phone">
-            <span className="tn-cc">🇮🇳 +91</span>
+            <span className="tn-cc">+91</span>
             <input id="tn-phone" type="tel" name="primaryNumber" inputMode="numeric" autoComplete="tel-national" minLength={10} maxLength={10} value={inputValue.primaryNumber} onChange={inputHandle} required />
           </div>
           <div className="tn-address-pair">
@@ -183,7 +183,7 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
           <label htmlFor="tn-other"><span>Another phone, any country <small>(optional)</small></span></label>
           <div className="tn-address-phone">
             <select aria-label="Country code for the other phone" value={otherCountry} onChange={e => setOtherCountry(e.target.value)}>
-              {DIAL.map(([code, flag, number, name]) => <option key={code} value={code}>{flag} +{number} {name}</option>)}
+              {DIAL.map(([code, , number, name]) => <option key={code} value={code}>+{number} {name}</option>)}
             </select>
             <input id="tn-other" type="tel" inputMode="numeric" minLength={otherCountry === 'IN' ? 10 : 4} maxLength={otherCountry === 'IN' ? 10 : 12} value={otherNumber} onChange={e => setOtherNumber(e.target.value)} />
           </div>

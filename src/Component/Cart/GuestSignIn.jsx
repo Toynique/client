@@ -45,7 +45,7 @@ export default function GuestSignIn({ buyNow, onGoogle, lines, totals, values, c
                 <label htmlFor="co-phone">Phone number</label>
                 <div className="co-phone">
                   <select aria-label="Country code" value={values.country.value} onChange={e => onCountry(e.target.value)}>
-                    {DIAL.map(([code, flag, number, name]) => <option key={code} value={code}>{flag} +{number} {name}</option>)}
+                    {DIAL.map(([code, , number, name]) => <option key={code} value={code}>+{number} {name}</option>)}
                   </select>
                   <input id="co-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" minLength={values.country.value === 'IN' ? 10 : 4} maxLength={values.country.value === 'IN' ? 10 : 12} value={values.phone || ''} onChange={onChange} required />
                 </div>

@@ -6,3 +6,4 @@
 .tn-suggest__list>span{display:block;padding:4px 14px 6px;text-align:right;font:400 12px Roboto,Arial,sans-serif;color:#5E5E5E}
 .tn-suggest__hint{display:block;margin-top:4px;font-size:12.5px;font-weight:400;color:#7A5238}
 .tn-address-form .tn-suggest{margin-top:-12px}
+.tn-address-form .tn-address-phone{grid-template-columns:132px minmax(0,1fr)}
