@@ -1,0 +1,25 @@
+.tn-review .modal-dialog{max-width:440px;margin-left:auto;margin-right:auto;padding:0 12px}
+.tn-review .modal-content{margin-top:48px;border-radius:32px}
+.tn-review .modal-body{position:relative;padding:0 24px 22px;text-align:center}
+.tn-review-face{display:block;width:104px;height:104px;margin:-52px auto 10px;overflow:hidden;border:5px solid #FFFFFF;border-radius:50%;background:#FFFFFF;box-shadow:0 8px 16px rgba(60,35,5,.22)}
+.tn-review-face img{width:100%;height:100%;object-fit:cover}
+.tn-review-close{position:absolute;top:10px;right:14px;width:40px;height:40px;border:0;background:none;font-size:28px;line-height:1;color:#7C5A20}
+.tn-review h2{margin:0 0 10px;font-size:26px}
+.tn-review-toys{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;margin-bottom:8px}
+.tn-review-toys button{min-height:38px;padding:4px 14px;border:2px solid var(--tn-stitch);border-radius:999px;background:#FFFFFF;color:var(--tn-ink);font-weight:700;font-size:14px}
+.tn-review-toys button[aria-pressed="true"]{border-color:#4A2312;background:#4A2312;color:#FFF1D2}
+.tn-review-pick{display:flex;justify-content:center;gap:2px}
+.tn-review-pick button{width:48px;height:48px;padding:0;border:0;background:none;font-size:40px;line-height:1;color:#E6D3AE;transition:transform .15s}
+.tn-review-pick button.on{color:#F2A900}
+.tn-review-pick button:hover{transform:scale(1.15)}
+.tn-review .tn-review-word{margin:0 0 14px;font:700 18px 'Kalam',cursive;color:#7C5A20}
+.tn-review label{display:block;margin-bottom:6px;text-align:left;font-weight:800;font-size:15px}
+.tn-review label small{font-weight:400}
+.tn-review textarea{width:100%;padding:12px 14px;border:2px solid var(--tn-stitch);border-radius:18px;background:#FFFFFF;color:var(--tn-ink);resize:vertical;margin-bottom:12px}
+.tn-review .btn-primary{width:100%;min-height:48px;border-radius:999px}
+.tn-review .tn-review-error{margin:0 0 10px;color:#A3281C;font-weight:700;font-size:14px}
+.tn-review .tn-review-note{margin:10px 0 0;font-size:13px;color:#7A5B45}
+.tn-review-done .tn-review-stars{margin:0 0 8px;font-size:32px;letter-spacing:4px;color:#F2A900}
+.tn-review-done .tn-link{margin-top:10px}
+@media(prefers-reduced-motion:reduce){.tn-review-pick button{transition:none}.tn-review-pick button:hover{transform:none}}
+.tn-review-done p{margin:0 0 16px}
