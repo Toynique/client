@@ -1,3 +1,4 @@
+import TaxNote from '../Parts/TaxNote'
 import React, { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import Photo from './Photo'
@@ -196,6 +197,7 @@ export default function Storybook({ products }) {
             <div className="sb-buy__price">
               <strong className="sb-price">{rupees(priceOf(product))}</strong>
               {wasPriceOf(product) && <span className="sb-mrp">{rupees(wasPriceOf(product))}</span>}
+              <TaxNote />
             </div>
             <button type="button" className="sb-tab" style={{ background: theme.button }} disabled={soldOut} onClick={() => addAndPause(product)}>{soldOut ? 'Out of stock' : 'Add to cart'}</button>
             <Link className="sb-tab sb-more" to={productPath(product)}>Meet this friend</Link>
@@ -217,7 +219,7 @@ export default function Storybook({ products }) {
         </svg>
         <div className="sb-lamp" /><div className="sb-rug" />
         {count > 0 && <div className="sb-phoneshop">
-          <p>Soft friends {ordered.some(p => priceOf(p) !== priceOf(ordered[0])) ? 'from' : 'at'} <b>{rupees(Math.min(...ordered.map(priceOf)))}</b></p>
+          <p>Soft friends {ordered.some(p => priceOf(p) !== priceOf(ordered[0])) ? 'from' : 'at'} <b>{rupees(Math.min(...ordered.map(priceOf)))}</b><TaxNote /></p>
           <Link className="sb-tab sb-go" to="/products">Shop all toys</Link>
         </div>}
         <div className="sb-wrap" onTouchStart={event => { touchX.current = event.changedTouches[0].clientX; setPlaying(false) }} onFocus={() => setPlaying(false)}
@@ -302,7 +304,7 @@ export default function Storybook({ products }) {
               <div key={product._id} className="sb-cell">
               <Link to={productPath(product)} className="sb-item">
                 <span style={{ background: theme.tint }}><span><Photo src={product.images?.[0]} width={640} alt={product.altTag || product.productName} loading="lazy" /></span></span>
-                <strong>{shortName(product)}</strong>{theme.animal && <em>the {theme.animal}</em>}<b>{rupees(priceOf(product))}</b>
+                <strong>{shortName(product)}</strong>{theme.animal && <em>the {theme.animal}</em>}<b>{rupees(priceOf(product))}</b><TaxNote />
               </Link>
               <div className="sb-acts">
                 <button type="button" className="sb-tab sb-go sb-quick" disabled={!(product.totalProduct > 0)} onClick={() => addAndPause(product)}>

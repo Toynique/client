@@ -1,3 +1,4 @@
+import TaxNote from '../Parts/TaxNote'
 import { passwordError } from '../../utils/customerPassword';
 import PasswordChecks from './PasswordChecks';
 import { cancelOrderNotice } from '../../utils/cancelOrderNotice';
@@ -63,33 +64,27 @@ const Profile = () => {
   const downloadInvoice = async (orderId) => {
     setLoading(true)
     try {
-      const response = await fetch(`${Url}/api/invoice/${orderId}`, {
-        method: 'GET',
-        headers: {
-          'Content-Type': 'application/json',
-        },
+      const response = await fetch(`${Url}/api/invoice/my/${orderId}`, {
+        headers: { Authorization: `Bearer ${localStorage.getItem('usertoken') || ''}` }
       });
-      setLoading(false)
       if (!response.ok) {
-        throw new Error('Failed to download invoice');
+        const reason = await response.json().catch(() => ({}));
+        throw new Error(reason.message || 'Unable to download the invoice right now.');
       }
-
-      const blob = await response.blob();
-      const url = window.URL.createObjectURL(blob);
+      const url = window.URL.createObjectURL(await response.blob());
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', 'invoice.pdf');
+      link.setAttribute('download', `Toynique invoice ${orderId}.pdf`);
       document.body.appendChild(link);
       link.click();
-
-      // Cleanup: remove the link and revoke the Blob URL
       link.remove();
-      window.URL.revokeObjectURL(url);
+      // Give Safari time to start the download before the link is revoked.
+      setTimeout(() => window.URL.revokeObjectURL(url), 30000);
     } catch (error) {
+      toast.error(error.message);
+    } finally {
       setLoading(false)
-      console.error('Error during invoice download:', error);
     }
-
   };
 
   //   const downloadInvoiceWait = async (orderId) => {
@@ -450,12 +445,13 @@ const Profile = () => {
                     </div>
                     <div>
                       <dt>Toys</dt>
-                      <dd>{rupees(Math.round((orderValue?.totalproductPrice - (orderValue?.offerDiscount || 0)) * 100) / 100)}</dd>
+                      <dd>{rupees(Math.round((orderValue?.totalproductPrice - (orderValue?.offerDiscount || 0)) * 100) / 100)}<TaxNote /></dd>
                       <dt>Delivery</dt>
                       <dd>{orderValue?.diliveryCharge ? <>&#8377;{orderValue.diliveryCharge}</> : 'Free'}</dd>
                     </div>
                   </dl>
                   {!cancelled && <div className="tn-row">
+                    {orderValue.currentOrderStatus === 'delivered' && <button type="button" className="btn btn-primary" disabled={loading} onClick={() => downloadInvoice(orderValue._id)}>{loading ? 'Preparing…' : 'Download invoice'}</button>}
                     {!unpaid(orderValue) && <button type="button" className="btn btn-primary" onClick={() => setReviewItems(orderValue?.product)}>Rate your toys</button>}
                     {!isShipped && <button type="button" className="tn-link tn-danger" disabled={cancelWindowClosed(orderValue)} onClick={() => openCancelModule(orderValue._id)}>Cancel order</button>}
                     {!isShipped && cancelWindowClosed(orderValue) && <span className="tn-cancel-note">Online payments can be cancelled within 24 hours of ordering.</span>}

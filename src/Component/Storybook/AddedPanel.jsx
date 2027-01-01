@@ -1,3 +1,4 @@
+import TaxNote from '../Parts/TaxNote'
 import React, { useEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { useDispatch, useSelector } from 'react-redux'
@@ -123,7 +124,7 @@ export default function AddedPanel({ product, onClose }) {
           ))}
           {!lines.length && <p>Your cart is empty.</p>}
         </div>
-        <div className="sb-tot"><span>Subtotal ({count} {count === 1 ? 'toy' : 'toys'})</span><span>{rupees(subtotal)}</span></div>
+        <div className="sb-tot"><span>Subtotal ({count} {count === 1 ? 'toy' : 'toys'})</span><span>{rupees(subtotal)}<TaxNote /></span></div>
         {lines.length > 0 && <Link className="sb-tab sb-go" to={isSignedIn() ? '/cart' : '/my-cart'}>View cart and check out</Link>}
         <button type="button" className="sb-tab sb-more" ref={closeButton} onClick={onClose}>Keep looking</button>
       </aside>

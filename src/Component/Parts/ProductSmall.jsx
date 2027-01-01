@@ -1,3 +1,4 @@
+import TaxNote from './TaxNote'
 import React from 'react'
 import { Link } from 'react-router-dom'
 import useWishlist from '../Storybook/useWishlist'
@@ -23,7 +24,7 @@ const ProductSmall = ({ productData: product }) => {
         <div className="sb-cell">
           <Link to={`/productview/${product.slug}/${product._id}`} className="sb-item">
             <span style={{ background: theme.tint }}><span><Photo src={product.images?.[0] || product.thumbnailImage} width={640} alt={product.altTag || product.productName} loading="lazy" /></span></span>
-            <strong>{name}</strong>{theme.animal && <em>the {theme.animal}</em>}<b>{rupees(priceOf(product))}</b>
+            <strong>{name}</strong>{theme.animal && <em>the {theme.animal}</em>}<b>{rupees(priceOf(product))}</b><TaxNote />
             {product.discount > 0 && <small><s>{rupees(product.salePrice)}</s> {product.discount}% off</small>}
           </Link>
           <div className="sb-acts">

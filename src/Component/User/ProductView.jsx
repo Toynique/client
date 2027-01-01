@@ -1,3 +1,4 @@
+import TaxNote from '../Parts/TaxNote'
 import React, { useEffect, useState } from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
 import Rating from "@mui/material/Rating";
@@ -105,7 +106,7 @@ const ProductView = () => {
                 {theme.rhyme.length > 0 && <p className="sb-rhyme">{theme.rhyme[0]}<br />{theme.rhyme[1]}</p>}
                 <div className="sb-priceline">
                   <strong>{rupees(priceOf(product))}</strong>
-                  {wasPriceOf(product) && <s>{rupees(wasPriceOf(product))}</s>}
+                  {wasPriceOf(product) && <s>{rupees(wasPriceOf(product))}</s>}<TaxNote />
                 </div>
                 <div className="sb-actions">
                   <button type="button" className="sb-tab sb-go" disabled={soldOut} onClick={() => add(product)}>{soldOut ? "Out of stock" : "Add to cart"}</button>
@@ -169,14 +170,14 @@ const ProductView = () => {
                 {friends.map(friend => (
                   <Link key={friend._id} to={`/productview/${friend.slug}/${friend._id}`} className="sb-item">
                     <span style={{ background: themeFor(friend).tint }}><span><Photo src={friend.images?.[0]} width={640} alt={friend.productName} loading="lazy" /></span></span>
-                    <strong>{shortName(friend)}</strong><b>{rupees(priceOf(friend))}</b>
+                    <strong>{shortName(friend)}</strong><b>{rupees(priceOf(friend))}</b><TaxNote />
                   </Link>
                 ))}
               </div>
             </>}
           </div>
           <div className="sb-sticky">
-            <div><strong>{rupees(priceOf(product))}</strong><span>{name}</span></div>
+            <div><strong>{rupees(priceOf(product))}</strong><span>{name}</span><TaxNote /></div>
             <button type="button" className="sb-tab sb-go" disabled={soldOut} onClick={() => add(product)}>{soldOut ? "Out of stock" : "Add to cart"}</button>
           </div>
           <AddedPanel product={added} onClose={close} />

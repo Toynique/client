@@ -1,3 +1,4 @@
+import TaxNote from '../Parts/TaxNote'
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 import { useSelector } from 'react-redux';
@@ -59,6 +60,7 @@ export default function WishList() {
                         <p className='toy-card-price'>
                             <b>₹{price}</b>
                             {product.mrp > price && <s>₹{product.mrp}</s>}
+                            <TaxNote />
                         </p>
                         <div className="toy-card-actions">
                             {inStock
