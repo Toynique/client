@@ -10,7 +10,7 @@ export const ORDER_STEPS = [
 
 const lower = value => String(value || '').toLowerCase();
 
-const unpaid = order => lower(order?.currentOrderStatus) === 'pending'
+export const unpaid = order => lower(order?.currentOrderStatus) === 'pending'
   && order?.paymentType !== 'cod' && order?.paymentStatus !== 'success';
 
 export function statusLabel(order) {

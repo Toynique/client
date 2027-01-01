@@ -24,7 +24,7 @@ import UpdateUser from "../Utils/UpdateUser";
 import EditName from "./EditName";
 import ReviewModal from './ReviewModal';
 import OrderTimeline from "./OrderTimeline";
-import { statusLabel } from '../../utils/orderTimeline';
+import { statusLabel, unpaid } from '../../utils/orderTimeline';
 import { rupees } from "../Storybook/useAddToCart";
 import ClipLoader from "react-spinners/ClipLoader";
 import Photo from '../Storybook/Photo'
@@ -460,7 +460,7 @@ const Profile = () => {
                     </div>
                   </dl>
                   {!cancelled && <div className="tn-row">
-                    <button type="button" className="btn btn-primary" onClick={() => setReviewItems(orderValue?.product)}>Rate your toys</button>
+                    {!unpaid(orderValue) && <button type="button" className="btn btn-primary" onClick={() => setReviewItems(orderValue?.product)}>Rate your toys</button>}
                     {!isShipped && <button type="button" className="tn-link tn-danger" disabled={cancelWindowClosed(orderValue)} onClick={() => openCancelModule(orderValue._id)}>Cancel order</button>}
                     {!isShipped && cancelWindowClosed(orderValue) && <span className="tn-cancel-note">Online payments can be cancelled within 24 hours of ordering.</span>}
                   </div>}

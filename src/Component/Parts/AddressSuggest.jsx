@@ -29,6 +29,11 @@ export default function AddressSuggest({ value, states, onPick, near, kind = 'ar
     const [picked, setPicked] = useState(false)
     const [searching, setSearching] = useState(false)
     const session = useRef(null)
+    const root = useRef(null)
+    // On a phone the keyboard covers the lower half: move the box up once so that the list can be seen.
+    useEffect(() => {
+        if (list.length && window.matchMedia('(max-width:519px)').matches) root.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }, [list.length > 0])
     const close = () => { setList([]); setActive(-1); setSearching(false) }
 
     useEffect(() => {
@@ -80,7 +85,7 @@ export default function AddressSuggest({ value, states, onPick, near, kind = 'ar
     }
 
     return (
-        <div className="tn-suggest" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) { setTyped(false); close() } }}>
+        <div className="tn-suggest" ref={root} onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) { setTyped(false); close() } }}>
             {children({ onKeyDown, onInput: () => { setTyped(true); setPicked(false) } })}
             {searching && <small className="tn-suggest__searching" role="status">Searching<span className="tn-suggest__wheel" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ transform: `rotate(${i * 30}deg)`, animationDelay: `${(i - 12) / 12}s` }} />)}</span></small>}
             {!searching && list.length > 0 && (
