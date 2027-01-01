@@ -50,16 +50,21 @@ export default function Storybook({ products }) {
   const wishlist = useWishlist()
   const minis = useRef(null)
   const room = useRef(null)
-  const [music, setMusic] = useState(false)
+  const [muted, setMuted] = useState(() => localStorage.getItem('toynique-music') === 'off')
+  const [paused, setPaused] = useState(false)
+  const [audible, setAudible] = useState(false) // false until the browser lets sound through
   const [inView, setInView] = useState(true)
   const tune = useRef(null)
-  if (!tune.current) tune.current = createTune()
-  const quiet = () => localStorage.getItem('toynique-music') === 'off'
-  // Called straight from a tap, which is what lets a phone play sound.
-  const playMusic = () => { if (tune.current.start()) setMusic(true) }
+  if (!tune.current) tune.current = createTune(setAudible)
+  // The music belongs to the turning pages: on unless muted, paused or out of sight.
+  const wanted = !muted && !paused && inView
+  const sounding = wanted && audible
   const toggleMusic = () => {
-    localStorage.setItem('toynique-music', music ? 'off' : 'on')
-    if (music) { tune.current.stop(); setMusic(false) } else playMusic()
+    localStorage.setItem('toynique-music', sounding ? 'off' : 'on')
+    if (sounding) { setMuted(true); tune.current.stop(); return }
+    setMuted(false)
+    setPaused(false)
+    tune.current.start() // straight from the tap, which is what lets a phone play sound
   }
 
   const ordered = [...products].sort((a, b) => themeFor(a).index - themeFor(b).index)
@@ -76,19 +81,25 @@ export default function Storybook({ products }) {
     return () => clearInterval(timer)
   }, [playing, added, last])
 
-  // The tune is heard only while the book is on screen and the tab is open.
   useEffect(() => {
     const watcher = window.IntersectionObserver && new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.2 })
     if (watcher && room.current) watcher.observe(room.current)
     return () => { watcher?.disconnect(); tune.current.close() }
   }, [])
   useEffect(() => {
-    if (!music) return undefined
-    const sync = () => { if (inView && !document.hidden) tune.current.start(); else tune.current.stop() }
+    if (!wanted) { tune.current.stop(); return undefined }
+    const sync = () => { if (document.hidden) tune.current.stop(); else tune.current.start() }
     sync()
+    // Browsers hold sound back until the visitor first touches the page, so try again then.
+    const touch = event => { if (!document.hidden && !event.target.closest?.('.sb-tunebtn, .sb-play')) tune.current.start() }
+    const gestures = ['click', 'touchend', 'keydown']
+    gestures.forEach(type => document.addEventListener(type, touch))
     document.addEventListener('visibilitychange', sync)
-    return () => document.removeEventListener('visibilitychange', sync)
-  }, [music, inView])
+    return () => {
+      gestures.forEach(type => document.removeEventListener(type, touch))
+      document.removeEventListener('visibilitychange', sync)
+    }
+  }, [wanted])
   useEffect(() => { tune.current.turn() }, [at])
 
   // On phones the toy buttons are one scrolling row: keep the open one in view.
@@ -98,6 +109,8 @@ export default function Storybook({ products }) {
     if (button) row.scrollTo?.({ left: button.offsetLeft - (row.clientWidth - button.offsetWidth) / 2, behavior: 'smooth' })
   }, [at])
 
+  // The tap leaves the pointer over the book; that must not hold the pages still.
+  const openBook = () => { hovering.current = false; setPage(1); setPlaying(true); setPaused(false) }
   const addAndPause = product => { setPlaying(false); add(product) }
   // Only fetch photos for the pages near the open one.
   const near = leaf => Math.abs(leaf - at) <= 2
@@ -112,7 +125,7 @@ export default function Storybook({ products }) {
         <path d="M0 55C70 10 140 30 200 62S330 22 400 44V120H0Z" fill="#A9C47F" />
         <path d="M0 92C90 55 160 80 230 94S340 64 400 80V120H0Z" fill="#8FB06A" />
       </svg>
-      <button type="button" className="sb-tab sb-big sb-openbtn" onClick={() => { if (!quiet()) playMusic(); to(1) }}>Open the book</button>
+      <button type="button" className="sb-tab sb-big sb-openbtn" onClick={openBook}>Open the book</button>
     </div>
   )
 
@@ -177,7 +190,7 @@ export default function Storybook({ products }) {
               <p>Plush toys your little one can hug, name and grow up with. Made in India, for ages 12 months and up.</p>
               <div>
                 <Link className="sb-tab sb-go" to="/products">Shop all toys</Link>
-                <button type="button" className="sb-tab sb-more" onClick={() => { if (!quiet()) playMusic(); to(1) }}>Meet the friends</button>
+                <button type="button" className="sb-tab sb-more" onClick={openBook}>Meet the friends</button>
               </div>
             </div>
             <div className={`sb-book ${at === 0 ? 'sb-closed' : ''}`} style={{ transform: `translateX(${at === 0 ? '-25%' : '0%'})` }}>
@@ -231,14 +244,13 @@ export default function Storybook({ products }) {
               ))}
             </div>
           </div>
-          <button type="button" className="sb-round sb-play" aria-label={playing ? 'Pause' : 'Play'} onClick={() => {
-            if (playing) { tune.current.stop(); setMusic(false) } else if (!quiet()) playMusic()
-            setPlaying(!playing)
-          }}><Glyph d={playing ? "M9 6v12M15 6v12" : "M8 5l11 7-11 7z"} /></button>
+          <button type="button" className="sb-round sb-play" aria-label={playing ? 'Pause' : 'Play'} onClick={() => { setPaused(playing); setPlaying(!playing) }}><Glyph d={playing ? "M9 6v12M15 6v12" : "M8 5l11 7-11 7z"} /></button>
           <button type="button" className="sb-round sb-next" aria-label="Turn page" onClick={() => to(at + 1)} disabled={at === last}><Glyph d="M9 5l7 7-7 7" /></button>
         </div>
         <div className="sb-tune">
-          <button type="button" className="sb-tunebtn" aria-pressed={music} onClick={toggleMusic}><span aria-hidden="true">{music ? '🔊' : '🎵'}</span> {music ? 'Stop music' : 'Play music'}</button>
+          <button type="button" className="sb-round sb-tunebtn" aria-label={sounding ? 'Mute music' : 'Unmute music'} title={sounding ? 'Mute music' : 'Play music'} onClick={toggleMusic}>
+            <Glyph d={sounding ? 'M4 9h4l5-4v14l-5-4H4zM16.5 8.5a5 5 0 0 1 0 7M19.5 6a9 9 0 0 1 0 12' : 'M4 9h4l5-4v14l-5-4H4zM17 9.5l5 5M22 9.5l-5 5'} />
+          </button>
         </div>
         <div className="sb-skip"><Link className="sb-tab sb-more" to="/products">Shop all toys</Link></div>
       </div>

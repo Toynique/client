@@ -7,7 +7,7 @@ const MELODY = `E5 - G5 A5 G5 - E5 - D5 - E5 G5 E5 - C5 - A5 - C6 A5 G5 - E5 - D
   E5 - G5 A5 C6 - A5 - G5 - A5 C6 D6 - C6 - E6 - D6 C6 A5 - G5 - E5 D5 E5 D5 C5 - - -`.split(/\s+/)
 const BASS = ['C3', 'C3', 'F3', 'G3', 'C3', 'A3', 'F3', 'C3']
 
-export default function createTune() {
+export default function createTune(onSound = () => {}) {
   let context, master, timer, step = 0, next = 0
 
   const ring = (frequency, at, length, level) => {
@@ -47,8 +47,10 @@ export default function createTune() {
         context = new Audio()
         master = context.createGain()
         master.connect(context.destination)
+        context.onstatechange = () => onSound(context?.state === 'running')
       }
       context.resume?.()
+      onSound(context.state === 'running')
       if (timer) return true
       master.gain.cancelScheduledValues(context.currentTime)
       master.gain.setValueAtTime(0.7, context.currentTime)
@@ -66,7 +68,7 @@ export default function createTune() {
     },
     // A little sparkle as a page turns.
     turn() {
-      if (!timer) return
+      if (!timer || context.state !== 'running') return
       for (const [i, note] of ['G5', 'C6', 'E6'].entries()) ring(NOTE[note], context.currentTime + 0.02 + i * 0.07, 0.6, 0.07)
     },
     close() {
