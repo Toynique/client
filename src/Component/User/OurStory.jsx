@@ -11,7 +11,7 @@ const OurStory = () => {
   const data = useSelector(store => store.product.data)
   const toys = Array.isArray(data) ? data : []
 
-  useEffect(() => { document.title = 'Our Story | Toynique' }, [])
+  useEffect(() => { document.title = 'Our Story | Toynique™' }, [])
 
   return (
     <>
@@ -20,7 +20,7 @@ const OurStory = () => {
         <header className="os-open">
           <h1>Every child has a first best friend</h1>
           <p>Before school, before playground friends, there is one soft someone. The one who gets tucked in first, hears every secret, and simply has to come along to Nani’s house.</p>
-          <p>We make Toynique toys to be that friend.</p>
+          <p>We make Toynique™ toys to be that friend.</p>
         </header>
 
         {toys.length > 0 && (

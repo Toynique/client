@@ -155,7 +155,7 @@ export default function Storybook({ products }) {
   const cover = (
     <div className="sb-paper sb-coverface">
       <div className="sb-stitch" />
-      <img src="/assets/img/logo-dark.png" alt="Toynique, thoughtfully crafted toys" style={{ position: 'absolute', left: '24%', top: '9%', width: '52%' }} />
+      <img src="/assets/img/logo-dark.png" alt="Toynique™, thoughtfully crafted toys" style={{ position: 'absolute', left: '24%', top: '9%', width: '52%' }} />
       <h1 className="sb-title">{child ? `${child}’s world` : 'A little world'}<br />of big cuddles</h1>
       <div className="sb-peekbox"><Window product={ordered[Math.min(5, count - 1)]} className="sb-full" alt="" /></div>
       <svg className="sb-hill" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">

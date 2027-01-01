@@ -10,5 +10,5 @@ const PREFIXES = [['/order-confirmed/', 'Order confirmed'], ['/quick-buy/', 'Che
 
 export function pageTitle(path) {
   const name = TITLES[path.replace(/\/+$/, '')] || PREFIXES.find(([start]) => path.startsWith(start))?.[1]
-  return name ? `${name} | Toynique` : null
+  return name ? `${name} | Toynique™` : null
 }

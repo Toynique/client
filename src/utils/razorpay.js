@@ -32,7 +32,7 @@ export function hostedFields({ razorpay, orderID }, site, path) {
     const query = 'from=' + encodeURIComponent(site);
     return {
         key_id: razorpay.keyId, order_id: razorpay.id, amount: razorpay.amount, currency: 'INR',
-        name: 'Toynique Toys',
+        name: 'Toynique™ Toys',
         'prefill[name]': razorpay.hosted.name, 'prefill[email]': razorpay.hosted.email, 'prefill[contact]': razorpay.hosted.contact,
         callback_url: `${Url}/api/order/razorpay/return/${orderID}?${query}`,
         cancel_url: `${Url}/api/order/razorpay/cancel?${query}&back=${encodeURIComponent(path)}`
@@ -75,7 +75,7 @@ export function payOnline(data, displayedTotal, verify) {
         let finished = false;
         const checkout = new window.Razorpay({
             key: razorpay.keyId, amount: razorpay.amount, currency: 'INR',
-            name: 'Toynique Toys', order_id: razorpay.id,
+            name: 'Toynique™ Toys', order_id: razorpay.id,
             modal: { ondismiss() {
                 if (finished) return;
                 finished = true;

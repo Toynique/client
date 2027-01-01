@@ -109,7 +109,7 @@ export default function Forgot() {
       <section className="tn-recovery__panel" aria-labelledby="recovery-title">
         <div className="tn-recovery__content">
           <Link to="/" className="tn-lux-back">← Back to shop</Link>
-          <Link to="/" className="tn-recovery__brand"><img src={logoImg} alt="Toynique" /></Link>
+          <Link to="/" className="tn-recovery__brand"><img src={logoImg} alt="Toynique™" /></Link>
           <h1 id="recovery-title">{stage === 'success' ? 'Password updated' : stage === 'code' ? 'Reset your password' : 'Forgot your password?'}</h1>
           {stage === 'email' && <>
             <p className="tn-recovery__intro">Enter the email associated with your account. We’ll send a secure verification code to help you get back in.</p>

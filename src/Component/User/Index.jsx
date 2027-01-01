@@ -24,7 +24,7 @@ const Index = () => {
 
   const cow = products.find(product => themeFor(product).animal === 'Cow')
 
-  useEffect(() => { document.title = 'Toynique | Soft plush toy friends for children' }, [])
+  useEffect(() => { document.title = 'Toynique™ | Soft plush toy friends for children' }, [])
 
   return (
     <>
@@ -35,7 +35,7 @@ const Index = () => {
           ? <Storybook products={products} />
           : (
             <div className="sb-waiting" aria-busy={!failed}>
-              <img src="/assets/img/logo-dark.png" alt="Toynique, thoughtfully crafted toys" />
+              <img src="/assets/img/logo-dark.png" alt="Toynique™, thoughtfully crafted toys" />
               <p role="status">{failed ? 'The toys did not load. Please check your connection.' : 'Opening the book…'}</p>
               {failed && <button type="button" className="sb-tab sb-go" onClick={() => dispatch(productdata())}>Try again</button>}
             </div>

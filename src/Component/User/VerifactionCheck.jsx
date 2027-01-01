@@ -33,7 +33,7 @@ const VerifactionCheck = ()=>{
         <section className="tn-recovery__panel">
           <div className="tn-recovery__content">
             <Link to="/" className="tn-lux-back">← Back to shop</Link>
-            <Link to="/" className="tn-recovery__brand"><img src={logoImg} alt="Toynique" /></Link>
+            <Link to="/" className="tn-recovery__brand"><img src={logoImg} alt="Toynique™" /></Link>
             <h1>Check your email</h1>
             <p className="tn-recovery__intro">We have sent you a verification link. Click it to activate your account. If it has not arrived, look in your spam folder or send it again.</p>
             <button type="button" className="tn-recovery__primary" onClick={() => resendmail(id)}>Send the email again</button>

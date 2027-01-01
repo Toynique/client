@@ -48,7 +48,7 @@ export const STORIES = [
     layout: 'checks',
     body: [
       { p: 'A soft toy goes everywhere: to bed, to breakfast, under the sofa and back again. Two quiet minutes now help you choose a friend you can feel good about.' },
-      { h: 'The age on the label', text: 'Buy for the age printed on the toy. Toynique toys are for ages 12 months and up. For babies under 12 months, keep soft toys out of the cot while they sleep.' },
+      { h: 'The age on the label', text: 'Buy for the age printed on the toy. Toynique™ toys are for ages 12 months and up. For babies under 12 months, keep soft toys out of the cot while they sleep.' },
       { h: 'The safety mark', text: 'In India, toys need a BIS (ISI) mark with a licence number. You can look the number up in the BIS Care app.' },
       { h: 'Seams and small parts', text: 'Gently pull at the seams, eyes, nose and anything stitched on. Nothing should give way. Repeat the check now and then as the toy gets older.' },
       { h: 'The care label', text: 'Read it before the first wash. Let the toy dry fully before it goes back to your child.' }

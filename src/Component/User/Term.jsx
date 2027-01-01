@@ -4,7 +4,7 @@ import PolicyPage, { CARE } from '../Legal/PolicyPage'
 
 const Term = () => (
   <PolicyPage path="/term" title="Terms of Service"
-    intro="Welcome to Toynique. These terms apply when you browse toyniquetoys.com or buy from us, so please read them before you order. By using the website you agree to them, along with our Cancellation & Refund Policy, Shipping and Privacy policies.">
+    intro="Welcome to Toynique™. These terms apply when you browse toyniquetoys.com or buy from us, so please read them before you order. By using the website you agree to them, along with our Cancellation & Refund Policy, Shipping and Privacy policies.">
     <h2>Ordering</h2>
     <ul>
       <li>Anyone aged 12 or above can order. If you are under 18, you need your parent’s or guardian’s permission, and they must agree to these terms and take part in the order and payment.</li>
@@ -22,7 +22,7 @@ const Term = () => (
     <h2>Delivery, returns and cancellation</h2>
     <p>See our <Link to="/shipping-policy">Shipping Policy</Link> and our <Link to="/refund-cancellation">Cancellation & Refund Policy</Link>. We currently deliver within India only.</p>
     <h2>Our content</h2>
-    <p>The Toynique name, designs, pictures, text and music on this website belong to us or to those who have permitted us to use them. You are welcome to view and share links to our pages. Please do not copy, sell or reuse the content without our written permission.</p>
+    <p>The Toynique™ name, designs, pictures, text and music on this website belong to us or to those who have permitted us to use them. You are welcome to view and share links to our pages. Please do not copy, sell or reuse the content without our written permission.</p>
     <h2>Reviews and messages</h2>
     <p>We would love to hear from you. Reviews must be honest, your own and respectful, and must not break the law or anyone else’s rights. We check reviews before publishing them and may decline or remove any that do not meet these rules. By sending a review you allow us to show it on our website. It appears on our home page only if you have agreed to that.</p>
     <h2>Fair use of the website</h2>

@@ -65,7 +65,7 @@ const ProductView = () => {
     if (!product) return undefined;
     const description = document.querySelector('meta[name="description"]');
     const previous = [document.title, description?.content];
-    document.title = `${product.productName} | Plush toy by Toynique`;
+    document.title = `${product.productName} | Plush toy by Toynique™`;
     const about = productParagraphs(product).join(' ');
     if (description && about) description.content = about;
     return () => { document.title = previous[0]; if (description) description.content = previous[1]; };

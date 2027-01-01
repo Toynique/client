@@ -69,7 +69,7 @@ const BlogView = () => {
                 </div>
                 <div className="col-lg-3 col-md-4 col-12 mb-3">
                     <div>
-                        <h5 className='mb-3'>More from Toynique</h5>
+                        <h5 className='mb-3'>More from Toynique™</h5>
                         <div>
                             {blogAllData && blogAllData.filter(isNewPost).slice(0,6).map((blogValue)=>{
                                 return(

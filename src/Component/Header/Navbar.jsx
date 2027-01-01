@@ -119,7 +119,7 @@ const Navbar = () => {
       <header className='tn-header'>
         <div className='tn-bar'>
           <button type='button' className='tn-icon tn-menu-btn' aria-label='Menu' aria-expanded={active} onClick={activesidebar}><Icon d="M4 6h16M4 12h16M4 18h16" /></button>
-          <Link to="/" className='tn-logo' aria-label='Toynique home' onClick={goHome}><img src={logo} alt="Toynique" /></Link>
+          <Link to="/" className='tn-logo' aria-label='Toynique™ home' onClick={goHome}><img src={logo} alt="Toynique™" /></Link>
           <nav className={`tn-nav ${activeClass}`} aria-label='Main'>
             <button type='button' className='tn-icon tn-close' aria-label='Close menu' onClick={closeMenu}><Icon d="M6 6l12 12M18 6L6 18" /></button>
             {isLogin && <Link to="/profile" className='tn-menu-hello' onClick={closeMenu}><b>{accountLabel}</b><span>Account and orders</span></Link>}

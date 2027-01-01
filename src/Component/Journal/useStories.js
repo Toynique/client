@@ -11,7 +11,7 @@ export default function useStories() {
   const fresh = (Array.isArray(posts) ? posts : []).filter(isNewPost).map(post => ({
     slug: post._id,
     href: `/blog/${post.slug || 'story'}/${post._id}`,
-    kind: 'From Toynique',
+    kind: 'From Toynique™',
     title: post.title,
     summary: post.shortDescription,
     image: post.image,

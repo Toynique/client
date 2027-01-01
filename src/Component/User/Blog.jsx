@@ -7,7 +7,7 @@ import '../Journal/journal.css'
 
 const Blog = () => {
   const stories = useStories()
-  useEffect(() => { document.title = 'Story corner | Toynique' }, [])
+  useEffect(() => { document.title = 'Story corner | Toynique™' }, [])
   return (
     <>
       <Navbar />

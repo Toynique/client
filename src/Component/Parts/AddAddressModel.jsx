@@ -169,18 +169,12 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
             </div>
           </div>
           <div className="tn-address-pair tn-home">
-            <div className="tn-field">
-              <label htmlFor="tn-flat"><span>Flat / house no.{!editing && <b className="tn-req" aria-hidden="true">*</b>}</span></label>
-              <AddressSuggest value={home.flat} near={near} onPick={name => setHome(now => ({ ...now, flat: name }))} kind="name">
-                {box => <input id="tn-flat" type="text" name="flat" autoComplete="address-line1" value={home.flat} onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); homeHandle(e) }} required={!editing} />}
-              </AddressSuggest>
-            </div>
-            <div className="tn-field">
-              <label htmlFor="tn-building"><span>Floor / tower <small>(optional)</small></span></label>
-              <AddressSuggest value={home.building} near={near} onPick={name => setHome(now => ({ ...now, building: name }))} kind="name">
-                {box => <input id="tn-building" type="text" name="building" autoComplete="address-line2" value={home.building} onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); homeHandle(e) }} />}
-              </AddressSuggest>
-            </div>
+            <label>Flat / house no.{!editing && <b className="tn-req" aria-hidden="true">*</b>}
+              <input type="text" name="flat" autoComplete="address-line1" value={home.flat} onChange={homeHandle} required={!editing} />
+            </label>
+            <label><span>Floor / tower <small>(optional)</small></span>
+              <input type="text" name="building" autoComplete="address-line2" value={home.building} onChange={homeHandle} />
+            </label>
           </div>
           <div className="tn-field tn-street">
             <label htmlFor="tn-street">Society, street, area or sector <b className="tn-req" aria-hidden="true">*</b></label>

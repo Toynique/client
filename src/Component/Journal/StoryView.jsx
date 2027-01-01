@@ -17,7 +17,7 @@ export default function StoryView() {
   const all = useStories()
   const story = STORIES.find(s => s.slug === storySlug)
 
-  useEffect(() => { if (story) document.title = `${story.title} | Toynique` }, [story])
+  useEffect(() => { if (story) document.title = `${story.title} | Toynique™` }, [story])
 
   if (!story) return <Navigate to="/blog" replace />
   return (

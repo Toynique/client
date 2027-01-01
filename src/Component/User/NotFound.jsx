@@ -4,7 +4,7 @@ import Footer from '../Footer/Footer'
 import Navbar from '../Header/Navbar'
 
 export default function NotFound() {
-  useEffect(() => { document.title = 'Page not found | Toynique' }, [])
+  useEffect(() => { document.title = 'Page not found | Toynique™' }, [])
   return (
     <>
       <Navbar />

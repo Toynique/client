@@ -27,13 +27,13 @@ export default function VerifyAccountGmail() {
     return (
         <section className="min-vh-100 d-flex align-items-center justify-content-center px-3" style={{background:'#faf7f2'}}>
             <div className="card border-0 shadow-sm p-4 p-md-5 text-center" style={{maxWidth:460,width:'100%',borderRadius:20}}>
-                <p className="text-uppercase small mb-3" style={{letterSpacing:3,color:'#806544'}}>Toynique</p>
+                <p className="text-uppercase small mb-3" style={{letterSpacing:3,color:'#806544'}}>Toynique™</p>
                 <h1 className="h3 mb-3">{status === 'success' ? 'Email verified' : 'Verify your email'}</h1>
                 <p role="status" className="text-muted mb-4">
                     {status === 'success' ? 'Your account is ready. Sign in to continue.'
                     : !valid || status === 'expired' ? 'This link is incomplete, expired or already used. Please request a new verification email.'
                     : status === 'error' ? 'Verification is temporarily unavailable. Please try again.'
-                    : 'Confirm your email address to complete your Toynique account.'}
+                    : 'Confirm your email address to complete your Toynique™ account.'}
                 </p>
                 {valid && status !== 'success' && status !== 'expired' && (
                     <button type="button" className="btn py-3 text-white" style={{background:'#30251e'}} disabled={status === 'loading'} onClick={verify}>

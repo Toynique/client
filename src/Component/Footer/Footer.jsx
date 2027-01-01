@@ -10,7 +10,7 @@ const Footer = () => (
       <path d="M0 95C220 60 420 115 700 85s480-30 740 5V120H0Z" fill="#DCE8C2" />
     </svg>
     <div className='tn-foot-body'>
-      <img src="/assets/img/logo-dark.png" alt="Toynique" width={170} />
+      <img src="/assets/img/logo-dark.png" alt="Toynique™" width={170} />
       <p className='tn-foot-line'>Soft friends with stories to tell.</p>
       <p className='tn-foot-contact'>
         <a href="mailto:care@toyniquetoys.com">care@toyniquetoys.com</a>
@@ -26,7 +26,7 @@ const Footer = () => (
         <Link to="/refund-cancellation">Cancellation &amp; Refund Policy</Link>
         <Link to="/shipping-policy">Shipping Policy</Link>
       </nav>
-      <p className='tn-foot-note'>We currently deliver within India only. © Toynique. All rights reserved.</p>
+      <p className='tn-foot-note'>We currently deliver within India only. © Toynique™. All rights reserved.</p>
     </div>
   </footer>
 )
