@@ -1,5 +1,8 @@
 .tn-lux .tn-playtime{background:#FDF3E0}
 .tn-lux .tn-playtime svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+/* Wide screens trim the top of the scene, so the moon and balloon sit below that. */
+.pt-moon{transform:translate(0,110px)}
+.pt-balloon-place{transform:translate(94px,90px) scale(.8)}
 .pt-star{animation:pt-twinkle 2.8s ease-in-out infinite}
 .pt-balloon{animation:pt-float 7s ease-in-out infinite}
 .pt-cloud{animation:pt-drift 18s ease-in-out infinite alternate}
