@@ -226,3 +226,7 @@ div.swal2-actions button.swal2-cancel{background:#9C3B2E !important}
 @media (min-width:992px) and (max-width:1199px){
   .tn-bar>.tn-account{width:44px;justify-content:center;gap:0;padding:0;font-size:0}
 }
+.tn-name-form{flex-basis:100%;margin:0 0 6px}
+.tn-name-form label{display:block;font-weight:800;margin-bottom:4px}
+.tn-name-form input{width:100%;min-height:46px;padding:8px 14px;border:1.5px solid #E3C58E;border-radius:14px;background:#FFFFFF;color:#4A2312;font-size:16px}
+.tn-name-form p{margin:6px 0 0;color:#A3281C;font-weight:700}

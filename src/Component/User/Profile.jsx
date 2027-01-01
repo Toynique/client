@@ -22,6 +22,7 @@ import { Rating } from "@mui/material";
 import { ratingdata } from "../../redux/slice/rating";
 import Swal from "sweetalert2";
 import UpdateUser from "../Utils/UpdateUser";
+import EditName from "./EditName";
 import { rupees } from "../Storybook/useAddToCart";
 import ClipLoader from "react-spinners/ClipLoader";
 
@@ -432,7 +433,8 @@ const Profile = () => {
           <aside className="tn-panel">
             <h2>Your details</h2>
             <p className="tn-detail"><b>{user?.name}</b><span>{user?.email}</span><span>{user?.phone}</span></p>
-            <button type="button" className="tn-link" onClick={() => setResetPasswordModel(true)}>Change password</button>
+            <div className="tn-row"><EditName user={user} />
+            <button type="button" className="tn-link" onClick={() => setResetPasswordModel(true)}>Change password</button></div>
             <h3>Delivery address</h3>
             <p className="tn-detail">{findAddress() || <span>No address saved yet.</span>}</p>
             <div className="tn-row">
