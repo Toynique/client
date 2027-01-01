@@ -51,8 +51,7 @@ import { characterdata } from './redux/slice/character';
 import { subcharacterdata } from './redux/slice/subcharacter';
 const ProductView = lazy(() => import('./Component/User/ProductView'));
 const ProductsPage = lazy(() => import('./Component/User/ProductsPage'));
-const ProductsCategory = lazy(() => import('./Component/User/ProductsCategory'));
-const ProductsCharacter = lazy(() => import('./Component/User/ProductsCharacter'));
+const Collection = lazy(() => import('./Component/User/Collection'));
 import { ratingdata } from './redux/slice/rating';
 const CartWithoutAuth = lazy(() => import('./Component/User/CartWithoutAuth'));
 const CheckoutWithoutAuth = lazy(() => import('./Component/User/CheckoutWithoutAuth'));
@@ -145,8 +144,8 @@ function App() {
         <Route path="profile" element={<Profile/>} />
         <Route path="wishlist" element={<WishList/>} /> 
         <Route path="productview/:slug/:productId" element={<ProductView/>} />
-        <Route path="products/category/:category" element={<ProductsCategory/>} />
-        <Route path="products/character/:character" element={<ProductsCharacter/>} />
+        <Route path="products/category/:category" element={<Collection field="category"/>} />
+        <Route path="products/character/:character" element={<Collection field="character"/>} />
         <Route path="products" element={<ProductsPage/>} />   
       </Route> 
 

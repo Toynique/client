@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
-import { isBrowsingPage, isFestive } from '../../utils/season'
+import { isBrowsingPage, isFestive, isSnowPage } from '../../utils/season'
 import './snow.css'
 
 // Fixed positions, so the snow does not jump about when the page re-renders.
@@ -24,7 +24,7 @@ export default function Snow() {
     return () => document.body.classList.remove('tn-festive')
   }, [festive])
 
-  if (!festive) return null
+  if (!festive || !isSnowPage(pathname)) return null
 
   const toggle = () => {
     setOn(!on)

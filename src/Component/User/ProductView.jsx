@@ -24,14 +24,11 @@ import "../Storybook/storybook.css";
 const ProductView = () => {
   const navigate = useNavigate();
   const productAllData = useSelector((store) => store.product.data);
-  const ratingAllData = useSelector((store) => store.rating.data);
   const { productId } = useParams();
   const [product, setProduct] = useState();
   const [rating, setRating] = useState([]);
-  const [ratingData, setRatingData] = useState();
 
   const productShowFunc = async () => {
-    setRatingData(undefined);
     setRating([]);
     const products = Array.isArray(productAllData) ? productAllData : [];
     if (products.length === 0) return;
@@ -39,11 +36,6 @@ const ProductView = () => {
     const data = products.find(item => item._id === productId);
     setProduct(data);
     if (!data) return;
-
-    const ratingFind = (Array.isArray(ratingAllData) ? ratingAllData : []).find(
-      item => item.productId === data._id
-    );
-    setRatingData(ratingFind);
 
     try {
       const responseRating = await axios.get(`${Url}/api/rating/productrating?productId=${data._id}`);
@@ -55,7 +47,7 @@ const ProductView = () => {
   };
   useEffect(() => {
     productShowFunc();
-  }, [productAllData, ratingAllData, productId]);
+  }, [productAllData, productId]);
 
   const { add, added, close } = useAddToCart();
   const [view, setView] = useState(0);
@@ -110,12 +102,6 @@ const ProductView = () => {
               </div>
               <div className="sb-info">
                 <h1>{product.productName}</h1>
-                {ratingData && (
-                  <div className="d-flex align-items-center">
-                    <Rating name="half-rating-read" defaultValue={ratingData.avrageRating} precision={0.5} readOnly />
-                    <small className="ms-2">{Number(ratingData.avrageRating).toFixed(1)} · {ratingData.totalRatingCount} {ratingData.totalRatingCount === 1 ? 'rating' : 'ratings'}</small>
-                  </div>
-                )}
                 {theme.rhyme.length > 0 && <p className="sb-rhyme">{theme.rhyme[0]}<br />{theme.rhyme[1]}</p>}
                 <div className="sb-priceline">
                   <strong>{rupees(priceOf(product))}</strong>

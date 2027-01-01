@@ -216,6 +216,10 @@ export default function Storybook({ products }) {
           {Array.from({ length: 18 }, (_, i) => { const x = 20 + i * 66; return <path key={x} d={`M${x} ${10 + 22 * (1 - ((x - 600) / 600) ** 2)}l22 46 22-46Z`} fill={FLAGS[i % FLAGS.length]} /> })}
         </svg>
         <div className="sb-lamp" /><div className="sb-rug" />
+        {count > 0 && <div className="sb-phoneshop">
+          <p>Soft friends {ordered.some(p => priceOf(p) !== priceOf(ordered[0])) ? 'from' : 'at'} <b>{rupees(Math.min(...ordered.map(priceOf)))}</b></p>
+          <Link className="sb-tab sb-go" to="/products">Shop all toys</Link>
+        </div>}
         <div className="sb-wrap" onTouchStart={event => { touchX.current = event.changedTouches[0].clientX; setPlaying(false) }} onFocus={() => setPlaying(false)}
           onTouchEnd={event => { const moved = event.changedTouches[0].clientX - touchX.current; if (Math.abs(moved) > 45) to(at + (moved < 0 ? 1 : -1)) }}>
           <div className="sb-stage" ref={stage} onMouseEnter={() => { hovering.current = true }} onMouseLeave={() => { hovering.current = false }}>

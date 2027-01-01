@@ -282,6 +282,14 @@
 :is(.sb-shop,.sb-toycard) .sb-acts{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px}
 :is(.sb-shop,.sb-toycard) .sb-acts>.sb-quick{flex:1 1 auto;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:auto;margin:0;min-height:42px;padding:0 8px;font-size:14px;white-space:nowrap}
 @media (max-width:575px){:is(.sb-shop,.sb-toycard) .sb-acts{gap:5px;padding:0 6px}:is(.sb-shop,.sb-toycard) .sb-acts>.sb-quick{padding:0 3px;font-size:12px}}
+.sb-phoneshop{display:none}
+@media (max-width:991px){
+.sb-root .sb-phoneshop{position:relative;z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px;margin:0 12px;padding:54px 0 0}
+.sb-root .sb-phoneshop p{margin:0;font:400 17px/1.3 'Young Serif',Georgia,serif;color:#4A2312}
+.sb-root .sb-phoneshop b{font:800 18px 'Nunito',sans-serif;white-space:nowrap}
+.sb-root .sb-phoneshop .sb-tab{flex:none;display:flex;align-items:center;min-height:44px;margin:0;padding:0 18px;font-size:15px}
+.sb-root .sb-room .sb-phoneshop~.sb-wrap{padding-top:14px}
+}
 @media (max-width:991px){.sb-root .sb-room .sb-wrap{padding-top:64px}.sb-root .sb-room .sb-skip{justify-content:center;padding:18px 16px 0}}
 .sb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
