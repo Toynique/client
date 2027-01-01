@@ -1,194 +1,49 @@
-import React from "react";
-import Navbar from "../Header/Navbar";
-import Footer from "../Footer/Footer";
+import React from 'react'
+import PolicyPage, { CARE } from '../Legal/PolicyPage'
 
-const PrivacyPolicy = () => {
-  return (
-    <>
-      <Navbar />
-      <section className="py-5">
-        <div className="container">
-          <h1>This Privacy Policy applies to Toynique</h1>
-          <p>
-            toyniquetoys.com recognises the importance of maintaining your privacy.
-            We value your privacy and appreciate your trust in us. This Policy
-            describes how we treat user information we collect on
-            http://www.toyniquetoys.com and other offline sources. This Privacy
-            Policy applies to current and former visitors to our website and to
-            our online customers. By visiting and/or using our website, you
-            agree to this Privacy Policy.
-          </p>
-          <p>
-            toyniquetoys.com is a property of Rudved Enterprises (OPC) Private Limited,
-            having its registered office at 9112A, 09th Floor, Gaur City Mall, Greater Noida West, Gautambuddh Nagar, Uttar Pradesh- 201304.
-          </p>
-          <h2 className="mt-3">Information we collect</h2>
-          <p>
-            Contact information. We might collect your name, email, mobile
-            number, phone number, street, city, state, pincode, country and ip
-            address.
-          </p>
-          <p>
-            Payment and billing information. We might collect your billing name,
-            billing address and payment method when you place an order. We NEVER
-            collect your credit card number or credit card expiry date or other
-            details pertaining to your credit card on our website. Credit card
-            information will be obtained and processed by our online payment
-            partner Razorpay.
-          </p>
-          <p>
-            Information you post. We collect information you post in a public
-            space on our website or on a third-party social media site belonging
-            to toyniquetoys.com.
-          </p>
-          <p>
-            Demographic information. We may collect demographic information
-            about you, products you like, products you intend to buy, or any
-            other information provided by you during the use of our website. We
-            might collect this as a part of a survey also.
-          </p>
-          <p>
-            Other information. If you use our website, we may collect
-            information about your IP address and the browser you're using. We
-            might look at what site you came from, duration of time spent on our
-            website, pages accessed or what site you visit when you leave us. We
-            might also collect the type of mobile device you are using, or the
-            version of the operating system your computer or device is running.{" "}
-          </p>
-          <h2 className="mt-3">We collect information in different ways.</h2>
-          <p>
-            We collect information directly from you. We collect information
-            directly from you when you register for a purchase. We also collect
-            information if you post a comment on our websites or ask us a
-            question through phone or email.
-          </p>
-          <p>
-            We collect information from you passively. We use tracking tools
-            like Google Analytics, Google Webmaster, browser cookies and web
-            beacons for collecting information about your usage of our website.{" "}
-          </p>
-          <p>
-            We get information about you from third parties. For example, if you
-            use an integrated social media feature on our websites. The
-            third-party social media site will give us certain information about
-            you. This could include your name and email address.
-          </p>
-          <h2 className="mt-3">Use of your personal information</h2>
-          <p>
-            We use information to contact you: We might use the information you
-            provide to contact you for confirmation of a purchase on our website
-            or for other promotional purposes.
-          </p>
-          <p>
-            We use information to respond to your requests or questions. We
-            might use your information to confirm your registration for a
-            purchase or contest.
-          </p>
-          <p>
-            We use information to improve our products and services. We might
-            use your information to customize your experience with us. This
-            could include displaying content based upon your preferences.
-          </p>
-          <p>
-            We use information to look at site trends and customer interests. We
-            may use your information to make our website and products better. We
-            may combine information we get from you with information about you
-            we get from third parties.
-          </p>
-          <p>
-            We use information for security purposes. We may use information to
-            protect our company, our customers, or our websites.
-          </p>
-          <p>
-            We use information for marketing purposes. We might send you
-            information about special promotions or offers. We might also tell
-            you about new features or products. These might be our own offers or
-            products, or third-party offers or products we think you might find
-            interesting. Or, for example, if you buy products from us we'll
-            enroll you in our newsletter.
-          </p>
-          <p>
-            We use information to send you transactional communications. We
-            might send you emails or SMS about your account or a purchase.
-          </p>
-          <p>We use information as otherwise permitted by law.</p>
-          <h2 className="mt-3">Sharing of information with third-parties</h2>
-          <p>
-            We will share information with third parties who perform services on
-            our behalf. We share information with vendors who help us manage our
-            online registration process or payment processors or transactional
-            message processors. Some vendors may be located outside of India.
-          </p>
-          <p>
-            We will share information with the event organizers. We share your
-            information with organizers and other parties responsible for
-            fulfilling the purchase obligation. The organizers and other parties
-            may use the information we give them as described in their privacy
-            policies.
-          </p>
-          <p>
-            We will share information with our business partners. This includes
-            a third party who provide logistics. Our partners use the
-            information we give them as described in their privacy policies.
-          </p>
-          <p>
-            We may share information if we think we have to in order to comply
-            with the law or to protect ourselves. We will share information to
-            respond to a court order or subpoena. We may also share it if a
-            government agency or investigatory body requests. Or, we might also
-            share information when we are investigating potential fraud.
-          </p>
-          <p>
-            We may share information with any successor to all or part of our
-            business. For example, if part of our business is sold we may give
-            our customer list as part of that transaction.
-          </p>
-          <p>
-            We may share your information for reasons not described in this
-            policy. We will tell you before we do this.
-          </p>
-          <h2 className="mt-3">Email Opt-Out</h2>
-          <p></p>You can opt out of receiving our marketing emails. To stop
-          receiving our promotional emails, please email care@toyniquetoys.com.
-          It may take about ten days to process your request. Even if you opt
-          out of getting marketing messages, we will still be sending you
-          transactional messages through email and SMS about your purchases.
-          <h2 className="mt-3">Third party sites </h2>
-          <p>
-            If you click on one of the links to third party websites, you may be
-            taken to websites we do not control. This policy does not apply to
-            the privacy practices of those websites. Read the privacy policy of
-            other websites carefully. We are not responsible for these third
-            party sites.
-          </p>
-          <h2 className="mt-3">Grievance Officer</h2>
-          <p>
-            In accordance with Information Technology Act 2000 and rules made
-            there under, the name and contact details of the Grievance Officer
-            are provided below: Ms. Mishra 9112A, 09th Floor, Gaur City Mall, Greater Noida West, Gautambuddh Nagar, Uttar Pradesh- 201304, Email: care@toyniquetoys.com If you have any
-            questions about this Policy or other privacy concerns, you can also
-            email us at care@toyniquetoys.com
-          </p>
-          <h2 className="mt-3">Updates to this policy</h2>
-          <p>
-            This Privacy Policy was last updated on 1.07.2023. From time to time
-            we may change our privacy practices. We will notify you of any
-            material changes to this policy as required by law. We will also
-            post an updated copy on our website. Please check our site
-            periodically for updates.
-          </p>
-          <h2 className="mt-3">Jurisdiction</h2>
-          <p>
-            If you choose to visit the website, your visit and any dispute over
-            privacy is subject to this Policy and the website's terms of use. In
-            addition to the foregoing, any disputes arising under this Policy
-            shall be governed by the laws of India.{" "}
-          </p>
-        </div>
-      </section>
-      <Footer />
-    </>
-  );
-};
+const PrivacyPolicy = () => (
+  <PolicyPage path="/privacy-policy" title="Privacy Policy"
+    intro="You trust us with your details when you shop for someone little. This page explains what we collect, why, and the choices you have.">
+    <h2>What we collect</h2>
+    <ul>
+      <li><strong>Your details:</strong> name, email, mobile number and delivery address.</li>
+      <li><strong>Your account:</strong> your password, which we store in scrambled (hashed) form. If you use Google sign-in, Google shares basic profile details with us, such as your name and email address. We never receive your Google password.</li>
+      <li><strong>Your orders:</strong> what you bought, the amount, the payment method, and payment and delivery status.</li>
+      <li><strong>What you send us:</strong> reviews, ratings and messages.</li>
+      <li><strong>Technical details:</strong> your IP address and basic browser information, used to run and protect the website.</li>
+    </ul>
+    <p>Payments are handled by Razorpay. We do not receive or store your card number, CVV, UPI PIN or banking password. For a cash-on-delivery refund we ask for bank account details and use them only for that refund.</p>
+    <h2>Why we use it</h2>
+    <ul>
+      <li>To take, deliver and support your order, and handle returns and refunds.</li>
+      <li>To sign you in, send one-time codes and send messages about your order.</li>
+      <li>To prevent fraud and misuse, and to keep the website secure.</li>
+      <li>To understand how the website is used and improve it.</li>
+      <li>To tell you about our offers. You can opt out at any time by emailing {CARE}.</li>
+      <li>To meet legal, tax and accounting duties.</li>
+    </ul>
+    <h2>Who we share it with</h2>
+    <p>We do not sell or rent your personal information. We share only what is needed with:</p>
+    <ul>
+      <li>Razorpay, for payments.</li>
+      <li>Courier and delivery partners.</li>
+      <li>Companies that host our website, database and pictures (including Vercel, Amazon Web Services and MongoDB).</li>
+      <li>Our email provider, and Twilio if a sign-in code has to be sent by WhatsApp because email is unavailable.</li>
+      <li>Google, if you choose Google sign-in.</li>
+      <li>Government or law-enforcement bodies when the law requires it, or a successor if the business is transferred.</li>
+    </ul>
+    <p>Some of these companies may process information outside India.</p>
+    <h2>Cookies and browser storage</h2>
+    <p>Your browser’s storage keeps your cart, saved toys, sign-in and preferences such as music and snow. We use Vercel Web Analytics to count visits and see which pages are popular. Services such as Google sign-in, Razorpay and the providers of our fonts and page files may receive technical details, and may set their own cookies. Looking up a PIN code sends that PIN code to a postal lookup service.</p>
+    <h2>Keeping it safe and how long we keep it</h2>
+    <p>We use an encrypted (HTTPS) connection and limit who can access customer information, though no system can be guaranteed completely secure. We keep information only as long as we need it for your account, your orders and our legal duties.</p>
+    <h2>Your choices</h2>
+    <p>Email {CARE} to see, correct or delete your information, or to close your account. We may need to keep some order records where the law requires it.</p>
+    <h2>Children</h2>
+    <p>Our website is meant for adults buying for children. We do not knowingly collect information from children. If you think a child has sent us their details, tell us and we will delete them.</p>
+    <h2>Changes</h2>
+    <p>If we change this policy, we will post the new version here with its date.</p>
+  </PolicyPage>
+)
 
-export default PrivacyPolicy;
+export default PrivacyPolicy

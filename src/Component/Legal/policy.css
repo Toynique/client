@@ -1,0 +1,13 @@
+.tn-policy{background:#FDF3E0;color:#4A2312;font-family:Nunito,sans-serif;padding:24px 18px 56px}
+.tn-policy nav{display:flex;flex-wrap:wrap;justify-content:center;gap:8px;max-width:760px;margin:0 auto 20px}
+.tn-policy nav a{padding:8px 14px;border:1.5px solid #D9A73E;border-radius:999px;color:#4A2312;font-weight:700;font-size:14px;text-decoration:none}
+.tn-policy nav a[aria-current]{background:#4A2312;border-color:#4A2312;color:#FFF7E8}
+.tn-policy article{max-width:760px;margin:0 auto;background:#FFFDF8;border-radius:24px;padding:32px 36px;box-shadow:0 8px 24px rgba(74,35,18,.08)}
+.tn-policy h1{font-size:30px;font-weight:800;margin:0 0 4px}
+.tn-policy h2{font-size:19px;font-weight:800;margin:28px 0 8px}
+.tn-policy p,.tn-policy li,.tn-policy address{font-size:16px;line-height:1.7;margin-bottom:10px;overflow-wrap:anywhere}
+.tn-policy ul{padding-left:20px}
+.tn-policy a{color:#8A3B12}
+.tn-policy-date{color:#6E4E38;font-size:14px!important}
+.tn-policy-intro{font-size:17px!important}
+@media (max-width:600px){.tn-policy{padding:16px 12px 40px}.tn-policy article{padding:22px 18px}.tn-policy h1{font-size:25px}}
