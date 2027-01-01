@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Modal, Button } from "react-bootstrap";
 import { countries } from 'countries-list';
 import axios from "axios";
@@ -8,6 +8,7 @@ import { useDispatch, useSelector } from "react-redux";
 import { addressdata } from "../../redux/slice/address";
 import UpdateUser from "../Utils/UpdateUser";
 import "../Cart/checkout.css";
+import { placeFromPin } from "../../utils/pinLookup";
 
 const defaultValueObj = {"country": { value: 'IN', label: 'India', code: '+91' }, nearBy : "", receiver : "", address : "",  state : "", city : "", pincode : "",  primaryNumber : "", secondaryNumber : "" 
 }
@@ -54,6 +55,21 @@ const AddAddressModel = ({ show, handleClose }) => {
     "Uttarakhand",
     "West Bengal", 
   ];
+  // Six digits of an Indian PIN code fill in city and state. Both stay editable.
+  const pin = inputValue.country.value === 'IN' && /^[1-9][0-9]{5}$/.test(inputValue.pincode) ? inputValue.pincode : ''
+  useEffect(() => {
+    if (!pin) return
+    const stop = new AbortController()
+    fetch(`https://api.postalpincode.in/pincode/${pin}`, { signal: stop.signal })
+      .then(res => res.json())
+      .then(reply => {
+        const place = placeFromPin(reply, allStateArr)
+        if (place) setInputValue(now => ({ ...now, city: place.city, state: place.state || now.state }))
+      })
+      .catch(() => {})
+    return () => stop.abort()
+  }, [pin])
+
   const inputHandle = (e)=>{
     const name = e.target.name;
     const value = e.target.value; 
@@ -123,7 +139,7 @@ const AddAddressModel = ({ show, handleClose }) => {
             <input type="text" name="nearBy" value={inputValue.nearBy} onChange={inputHandle} />
           </label>
           <div className="tn-address-pair">
-            <label>Pincode
+            <label><span>Pincode <small>(fills city)</small></span>
               <input type="text" name="pincode" inputMode="numeric" autoComplete="postal-code" maxLength={10} value={inputValue.pincode} onChange={inputHandle} required />
             </label>
             <label>City
