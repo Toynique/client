@@ -311,3 +311,16 @@
 .sb-qty button.sb-bin{margin-left:auto;display:grid;place-items:center;border-color:#E3C58E;color:#A3281C}
 /* Five controls in one row: a little tighter on phones so ten toys still fit. */
 @media (max-width:575px){.sb-root .sb-bar.sb-controls{gap:4px}.sb-root .sb-controls .sb-round{width:40px;height:40px}.sb-root .sb-controls .sb-dots button{width:9px}.sb-root .sb-controls .sb-dots button[aria-current]{width:15px}.sb-root .sb-controls .sb-dots button[aria-current]::after{width:12px}}
+
+/* All friends page: the rows share the height of the book, so nothing is cut off on short screens. */
+.sb-root .sb-grid{top:15%;bottom:4%;grid-auto-rows:minmax(0,1fr)}
+.sb-root .sb-pick{min-width:0;min-height:0;overflow:hidden;border-radius:18px 18px 12px 12px;line-height:1.2}
+.sb-root .sb-pick span{flex:1;min-height:0;aspect-ratio:auto;border-radius:14px 14px 10px 10px}
+.sb-root .sb-pick img{object-fit:contain}
+.sb-root .sb-grid>.sb-restart{position:static;align-self:center;justify-self:center;width:auto !important;max-width:100%;box-sizing:border-box}
+@media (max-width:700px){.sb-root .sb-grid{top:13%;bottom:3%}.sb-root .sb-grid>.sb-restart{font-size:13px;padding:0 12px;white-space:normal;line-height:1.25}}
+
+/* Shown only until the toy list first arrives. */
+.sb-waiting{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;min-height:60vh;margin:16px;padding:24px;text-align:center;border:3px dashed #D9A73E;border-radius:28px;background:#FFE7A3;color:#4A2312;font-family:Nunito,sans-serif}
+.sb-waiting img{width:min(260px,70%)}
+.sb-waiting p{margin:0;font:400 20px 'Young Serif',Georgia,serif}

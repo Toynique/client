@@ -1,6 +1,7 @@
 import React, { useEffect } from 'react'
 import { ToastContainer } from 'react-toastify'
-import { useSelector } from 'react-redux'
+import { useDispatch, useSelector } from 'react-redux'
+import { productdata } from '../../redux/slice/product'
 import { Link } from 'react-router-dom'
 import Storybook from '../Storybook/Storybook'
 import Navbar from '../Header/Navbar'
@@ -16,6 +17,8 @@ const Icon = ({ d }) => (
 
 const Index = () => {
   const productAllData = useSelector(store => store.product.data)
+  const failed = useSelector(store => store.product.isError)
+  const dispatch = useDispatch()
   const stories = useStories()
   const products = Array.isArray(productAllData) ? productAllData : []
 
@@ -30,7 +33,13 @@ const Index = () => {
       <main className="toy-home">
         {products.length > 0
           ? <Storybook products={products} />
-          : <div style={{ minHeight: '60vh' }} aria-busy="true" />}
+          : (
+            <div className="sb-waiting" aria-busy={!failed}>
+              <img src="/assets/img/logo-dark.png" alt="Toynique, thoughtfully crafted toys" />
+              <p role="status">{failed ? 'The toys did not load. Please check your connection.' : 'Opening the book…'}</p>
+              {failed && <button type="button" className="sb-tab sb-go" onClick={() => dispatch(productdata())}>Try again</button>}
+            </div>
+          )}
         <div className="sb-home">
           <section className="sb-about" aria-labelledby="sb-about-title">
             <figure>
