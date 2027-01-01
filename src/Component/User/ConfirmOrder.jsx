@@ -88,8 +88,7 @@ const ConfirmOrder = () => {
             <header className="co-hero">
                 <span className={`co-seal ${good ? '' : 'is-waiting'}`} aria-hidden="true">{good ? '✓' : '!'}</span>
                 <h1>{notice.title}</h1>
-                <p>{notice.message}</p>
-                <p className="co-orderno">Order number <b>{orderId}</b></p>
+                {!good && <p>{notice.message}</p>}
                 <div className="co-herobuttons">
                     {paymentPending && (
                         <button type="button" className="co-btn co-btn-inline" onClick={refreshPaymentStatus} disabled={refreshingPayment}>
@@ -105,6 +104,7 @@ const ConfirmOrder = () => {
             <div className="co-receipt">
                 <section className="co-panel" aria-labelledby="co-toys">
                     <h2 id="co-toys">Your toys</h2>
+                    <p className="co-orderno">Order {orderId}</p>
                     <ul className="co-mini">
                         {items.map(item => {
                             const product = Array.isArray(productAllData) ? productAllData.find(data => data._id === item.productId) : null

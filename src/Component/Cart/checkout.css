@@ -50,10 +50,21 @@
 .co-mini b{display:block}
 .co-empty{text-align:center;padding-top:80px}
 .co-empty .co-btn{width:auto;display:inline-flex}
-.tn-address .modal-content{border:1px solid #E3C58E;border-radius:28px;background:#FFF8E8;color:#4A2312}
-.tn-address .form-control,.tn-address .form-select{border:1px solid #EAD9B8;border-radius:14px;min-height:46px}
-.tn-address .border.shadow{border:0 !important;box-shadow:none !important}
-.tn-address .modal-footer .btn{width:100%;min-height:50px;border:0;border-radius:999px;background:#4A2312;color:#FFF8E8;font-weight:700}
+.tn-address .modal-content{border:1px solid #E3C58E;border-radius:28px;background:#FFF8E8;color:#4A2312;overflow:hidden}
+.tn-address .modal-fullscreen-sm-down .modal-content{max-width:100vw}
+@media (max-width:575.98px){.tn-address .modal-content{border:0;border-radius:0}}
+.tn-address .modal-header{padding:16px 20px;border-bottom:1px solid #EAD9B8}
+.tn-address .modal-title{margin:0;font:400 23px 'Young Serif',Georgia,serif}
+.tn-address-form{display:flex;flex-direction:column;flex:1;min-height:0}
+.tn-address-form .modal-body{display:flex;flex-direction:column;gap:12px;overflow-y:auto;padding:16px 20px}
+.tn-address-form label{display:block;flex:none;margin:0;font-size:14.5px;font-weight:700}
+.tn-address-form label small{font-weight:400;color:#7A5238}
+.tn-address-form input,.tn-address-form select,.tn-address-form textarea{display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:5px;padding:10px 14px;border:1.5px solid #E3C58E;border-radius:14px;background:#FFFFFF;color:#4A2312;font-size:16px;font-weight:400}
+.tn-address-phone{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;margin-top:-7px;flex:none}
+.tn-address-phone input,.tn-address-phone select{margin:0}
+.tn-address-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;flex:none}
+.tn-address .modal-footer{padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #EAD9B8}
+.tn-address .modal-footer .btn{width:100%;min-height:52px;margin:0;border:0;border-radius:999px;background:#4A2312;color:#FFF8E8;font-weight:700}
 @media (max-width:900px){.co-grid{grid-template-columns:minmax(0,1fr);gap:20px}.co-summary{position:static}}
 @media (max-width:560px){
   .co-lines li{grid-template-columns:auto minmax(0,1fr);gap:14px;padding:16px}
@@ -71,7 +82,10 @@
 .co-hero h1{text-wrap:balance;margin-bottom:10px}
 .co-seal{display:inline-flex;align-items:center;justify-content:center;width:84px;height:84px;margin-bottom:18px;border-radius:50%;background:#4A2312;color:#FFF8E8;font-size:40px;border:4px solid #FFF8E8;outline:2px solid #D9A73E}
 .co-seal.is-waiting{background:#FCE7C3;color:#4A2312}
-.co-orderno{display:inline-block;padding:8px 20px;border:1.5px dashed #B5813F;border-radius:999px}
+.co-orderno{margin:-12px 0 12px;font-size:13.5px;color:#7A5238}
+.co-hero .co-herobuttons{margin-top:18px;flex-wrap:nowrap}
+.co-hero .co-herobuttons .co-btn{margin:0;white-space:nowrap}
+@media (max-width:520px){.co-hero .co-herobuttons{gap:8px}.co-hero .co-herobuttons .co-btn{flex:1;padding:0 8px;font-size:15px}}
 .co-herobuttons{display:flex;flex-wrap:wrap;justify-content:center;gap:12px}
 .co-btn-inline{display:inline-flex;width:auto;margin-top:8px;min-height:48px}
 .co-btn-light{background:#FFF8E8;color:#4A2312;border:1.5px solid #E3C58E}
