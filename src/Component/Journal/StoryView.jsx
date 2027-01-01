@@ -4,7 +4,7 @@ import { useSelector } from 'react-redux'
 import Navbar from '../Header/Navbar'
 import Footer from '../Footer/Footer'
 import Photo from '../Storybook/Photo'
-import { shortName } from '../Storybook/themes'
+import { shortName, themeFor } from '../Storybook/themes'
 import { STORIES } from './stories'
 import useStories from './useStories'
 import StoryArt from './StoryArt'
@@ -29,17 +29,39 @@ export default function StoryView() {
           <StoryArt story={story} />
           <span className="tn-kind">{story.kind}</span>
           <h1>{story.title}</h1>
-          {story.body.map((block, i) => block.h ? <h2 key={i}>{block.h}</h2> : <p key={i}>{block.p}</p>)}
-          {story.crew && Array.isArray(products) && (
-            <ul className="tn-crew">
-              {products.map(p => (
-                <li key={p._id}>
-                  <Link to={`/productview/${p.slug}/${p._id}`}>
-                    <Photo src={p.thumbnailImage} width={256} loading="lazy" />
-                    <span>{shortName(p)}</span>
-                  </Link>
+          <div className={story.story ? 'tn-tale' : undefined}>
+            {story.body.filter(block => !block.h).map((block, i) => (
+              block.q ? <blockquote key={i}>{block.q}</blockquote>
+                : block.end ? <p key={i} className="tn-end">{block.end}</p>
+                  : <p key={i}>{block.p}</p>
+            ))}
+          </div>
+          {story.layout && (
+            <ol className={`tn-cards tn-cards-${story.layout}`}>
+              {story.body.filter(block => block.h).map(block => (
+                <li key={block.h}>
+                  <h2>{block.h}</h2>
+                  <p>{block.text}</p>
+                  {block.say && <p className="tn-say">{block.say}</p>}
                 </li>
               ))}
+            </ol>
+          )}
+          {story.crew && Array.isArray(products) && (
+            <ul className="tn-crew">
+              {products.map(p => {
+                const theme = themeFor(p)
+                return (
+                  <li key={p._id}>
+                    <Link to={`/productview/${p.slug}/${p._id}`} style={{ background: theme.tint }}>
+                      <Photo src={p.thumbnailImage} width={256} loading="lazy" />
+                      <strong>{shortName(p)}</strong>
+                      {theme.animal && <span className="tn-kind">{theme.animal}</span>}
+                      <span>{theme.rhyme.length ? theme.rhyme.map(line => <span key={line}>{line}</span>) : theme.line}</span>
+                    </Link>
+                  </li>
+                )
+              })}
             </ul>
           )}
           <Link to="/products" className="btn btn-primary">Shop all toys</Link>

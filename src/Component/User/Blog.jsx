@@ -13,7 +13,7 @@ const Blog = () => {
       <Navbar />
       <main className="tn-page tn-journal">
         <h1>Story corner</h1>
-        <p className="tn-lead">Bedtime stories, play ideas and a few useful notes for grown-ups.</p>
+        <p className="tn-lead">Stories to read aloud, games to play on the floor and a few quiet notes for grown-ups.</p>
         <StoryCards stories={stories} />
       </main>
       <Footer />
