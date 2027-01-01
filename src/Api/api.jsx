@@ -106,7 +106,6 @@ export const resendVerifyMail = async(id) => {
 export const removeCartProduct = async (cartId)=>{
     try {
         await axios.delete(`${Url}/cart/remove/${cartId}`, { headers: { Authorization: `Bearer ${localStorage.getItem("usertoken") || ""}` } })  
-        toast.info("Product Removed" , {autoClose: 1500,});
         return true
     } catch (error) {
         console.log("error: ", error);

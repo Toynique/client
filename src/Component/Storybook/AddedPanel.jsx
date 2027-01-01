@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom'
 import { useDispatch, useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
 import { toast } from 'react-toastify'
-import { productQuantityCart } from '../../Api/api'
+import { productQuantityCart, removeCartProduct } from '../../Api/api'
 import { cartdata } from '../../redux/slice/cart'
 import Photo from './Photo'
 import { CART_EVENT, isSignedIn, priceOf, readGuestCart, rupees } from './useAddToCart'
@@ -18,6 +18,8 @@ function useCartLines(added) {
   const [guest, setGuest] = useState([])
   const [busy, setBusy] = useState(false)
   const signedIn = isSignedIn()
+  const [removed, setRemoved] = useState([])
+  useEffect(() => { setRemoved([]) }, [added])
 
   useEffect(() => { if (added && !signedIn) setGuest(readGuestCart()) }, [added])
 
@@ -30,6 +32,7 @@ function useCartLines(added) {
     : guest.map(item => ({ lineId: item._id, quantity: Number(item.quantity) || 1, product: item }))
   // the account cart can take a moment to come back after adding
   if (added && !lines.some(line => line.product._id === added._id)) lines.push({ lineId: null, quantity: 1, product: added })
+  const shown = lines.filter(line => !removed.includes(line.product._id))
 
   const change = async (line, next) => {
     if (next < 1 || next > maxOf(line.product) || busy || !line.lineId) return
@@ -51,14 +54,36 @@ function useCartLines(added) {
     }
   }
 
-  return { lines, change, busy }
+  const remove = async line => {
+    if (busy || !line.lineId) return
+    if (!signedIn) {
+      const items = readGuestCart().filter(item => item._id !== line.lineId)
+      localStorage.setItem('cartProducts', JSON.stringify(items))
+      setGuest(items)
+      setRemoved(ids => [...ids, line.product._id])
+      window.dispatchEvent(new Event(CART_EVENT))
+      return
+    }
+    setBusy(true)
+    try {
+      if (!await removeCartProduct(line.lineId)) throw new Error('Not removed')
+      setRemoved(ids => [...ids, line.product._id])
+      await dispatch(cartdata(JSON.parse(localStorage.getItem('userdata'))._id))
+    } catch {
+      toast.error('Could not remove this toy. Please try again.', { autoClose: 2000 })
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return { lines: shown, change, remove, busy }
 }
 
 const maxOf = product => Math.min(50, Number(product?.totalProduct) || 50)
 
 export default function AddedPanel({ product, onClose }) {
   const closeButton = useRef(null)
-  const { lines, change, busy } = useCartLines(product)
+  const { lines, change, remove, busy } = useCartLines(product)
   useEffect(() => {
     if (!product) return undefined
     closeButton.current?.focus()
@@ -89,13 +114,17 @@ export default function AddedPanel({ product, onClose }) {
                   <button type="button" aria-label={`One less ${shortName(line.product)}`} disabled={!line.lineId || busy || line.quantity <= 1} onClick={() => change(line, line.quantity - 1)}>−</button>
                   <b aria-live="polite">{line.quantity}</b>
                   <button type="button" aria-label={`One more ${shortName(line.product)}`} disabled={!line.lineId || busy || line.quantity >= maxOf(line.product)} onClick={() => change(line, line.quantity + 1)}>+</button>
+                  <button type="button" className="sb-bin" aria-label={`Remove ${shortName(line.product)}`} disabled={!line.lineId || busy} onClick={() => remove(line)}>
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13M10 11v6M14 11v6" /></svg>
+                  </button>
                 </div>
               </div>
             </div>
           ))}
+          {!lines.length && <p>Your cart is empty.</p>}
         </div>
         <div className="sb-tot"><span>Subtotal ({count} {count === 1 ? 'toy' : 'toys'})</span><span>{rupees(subtotal)}</span></div>
-        <Link className="sb-tab sb-go" to={isSignedIn() ? '/cart' : '/my-cart'}>View cart and check out</Link>
+        {lines.length > 0 && <Link className="sb-tab sb-go" to={isSignedIn() ? '/cart' : '/my-cart'}>View cart and check out</Link>}
         <button type="button" className="sb-tab sb-more" ref={closeButton} onClick={onClose}>Keep looking</button>
       </aside>
     </>,

@@ -303,3 +303,6 @@
 .sb-reviews__dot[aria-current="true"]::before{background:#3D6890}
 .sb-reviews__play{min-height:44px;margin-left:10px;padding:0 18px;border:2px solid #E3C58E;border-radius:999px;background:#FFF8E8;color:#4A2312;font-weight:700}
 @media (prefers-reduced-motion:reduce){.sb-reviews figure{transition:none}}
+
+/* remove a toy from the cart panel */
+.sb-qty button.sb-bin{margin-left:auto;display:grid;place-items:center;border-color:#E3C58E;color:#A3281C}
