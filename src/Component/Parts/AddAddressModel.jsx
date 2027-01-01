@@ -143,15 +143,17 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
       </Modal.Header>
       <form className="tn-address-form" onSubmit={submitAddress}>
         <Modal.Body>
-          <label>Receiver’s name
+          <label className="tn-half">Receiver’s name
             <input type="text" name="receiver" autoComplete="name" value={inputValue.receiver} onChange={inputHandle} required />
           </label>
-          <label htmlFor="tn-phone"><span>Delivery phone <small>(Indian number, for the courier)</small></span></label>
-          <div className="tn-address-phone">
-            <span className="tn-cc">+91</span>
-            <input id="tn-phone" type="tel" name="primaryNumber" inputMode="numeric" autoComplete="tel-national" minLength={10} maxLength={10} value={inputValue.primaryNumber} onChange={inputHandle} required />
+          <div className="tn-field tn-half">
+            <label htmlFor="tn-phone"><span>Delivery phone <small>(Indian number, for the courier)</small></span></label>
+            <div className="tn-address-phone">
+              <span className="tn-cc">+91</span>
+              <input id="tn-phone" type="tel" name="primaryNumber" inputMode="numeric" autoComplete="tel-national" minLength={10} maxLength={10} value={inputValue.primaryNumber} onChange={inputHandle} required />
+            </div>
           </div>
-          <div className="tn-address-pair">
+          <div className="tn-address-pair tn-home">
             <label>Flat / house no.
               <input type="text" name="flat" autoComplete="address-line1" value={home.flat} onChange={homeHandle} required={!editing} />
             </label>
@@ -159,11 +161,13 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
               <input type="text" name="building" autoComplete="address-line2" value={home.building} onChange={homeHandle} />
             </label>
           </div>
-          <label htmlFor="tn-street">Society, street, area or sector</label>
-          <AddressSuggest value={inputValue.address} states={allStateArr} onPick={found => { googlePin.current = found.city ? found.pincode : ''; setInputValue(now => ({ ...now, ...filled(found) })) }}>
-            {box => <textarea id="tn-street" name="address" rows={2} autoComplete="address-line3" value={inputValue.address} onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); inputHandle(e) }} required />}
-          </AddressSuggest>
-          <label><span>Landmark <small>(optional)</small></span>
+          <div className="tn-field tn-street">
+            <label htmlFor="tn-street">Society, street, area or sector</label>
+            <AddressSuggest value={inputValue.address} states={allStateArr} onPick={found => { googlePin.current = found.city ? found.pincode : ''; setInputValue(now => ({ ...now, ...filled(found) })) }}>
+              {box => <textarea id="tn-street" name="address" rows={2} autoComplete="address-line3" value={inputValue.address} onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); inputHandle(e) }} required />}
+            </AddressSuggest>
+          </div>
+          <label className="tn-third tn-landmark"><span>Landmark <small>(optional)</small></span>
             <input type="text" name="nearBy" value={inputValue.nearBy} onChange={inputHandle} />
           </label>
           <div className="tn-address-pair">
@@ -174,18 +178,20 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
               <input type="text" name="city" autoComplete="address-level2" value={inputValue.city} onChange={inputHandle} required />
             </label>
           </div>
-          <label>State
+          <label className="tn-third">State
             <select name="state" autoComplete="address-level1" value={inputValue.state} onChange={inputHandle} required>
               <option value="" disabled>Choose a state</option>
               {allStateArr.map(name => <option key={name} value={name}>{name}</option>)}
             </select>
           </label>
-          <label htmlFor="tn-other"><span>Another phone, any country <small>(optional)</small></span></label>
-          <div className="tn-address-phone">
-            <select aria-label="Country code for the other phone" value={otherCountry} onChange={e => setOtherCountry(e.target.value)}>
-              {DIAL.map(([code, , number, name]) => <option key={code} value={code}>+{number} {name}</option>)}
-            </select>
-            <input id="tn-other" type="tel" inputMode="numeric" minLength={otherCountry === 'IN' ? 10 : 4} maxLength={otherCountry === 'IN' ? 10 : 12} value={otherNumber} onChange={e => setOtherNumber(e.target.value)} />
+          <div className="tn-field tn-full">
+            <label htmlFor="tn-other"><span>Another phone, any country <small>(optional)</small></span></label>
+            <div className="tn-address-phone tn-address-phone--any">
+              <select aria-label="Country code for the other phone" value={otherCountry} onChange={e => setOtherCountry(e.target.value)}>
+                {DIAL.map(([code, , number, name]) => <option key={code} value={code}>+{number} {name}</option>)}
+              </select>
+              <input id="tn-other" type="tel" inputMode="numeric" minLength={otherCountry === 'IN' ? 10 : 4} maxLength={otherCountry === 'IN' ? 10 : 12} value={otherNumber} onChange={e => setOtherNumber(e.target.value)} />
+            </div>
           </div>
         </Modal.Body>
         <Modal.Footer>

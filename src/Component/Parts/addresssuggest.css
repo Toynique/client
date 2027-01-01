@@ -7,3 +7,27 @@
 .tn-suggest__hint{display:block;margin-top:4px;font-size:12.5px;font-weight:400;color:#7A5238}
 .tn-address-form .tn-suggest{margin-top:-12px}
 .tn-address-form .tn-address-phone{grid-template-columns:132px minmax(0,1fr)}
+/* a whole line for the country list, so that every country name shows in full */
+.tn-address-form .tn-address-phone--any{grid-template-columns:minmax(0,1fr)}
+
+/* a box that keeps its label with it */
+.tn-address-form .tn-field{flex:none}
+.tn-address-form .tn-field .tn-address-phone{margin-top:5px}
+.tn-address-form .tn-field .tn-suggest{margin-top:0}
+/* on a wide screen the window is nearly square, with the boxes side by side */
+@media (min-width:768px){
+  .tn-address .modal-dialog{max-width:700px}
+  .tn-address-form .modal-body{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 12px;align-content:start;padding:18px 24px}
+  .tn-address-form .tn-address-pair{display:contents}
+  .tn-address-form .tn-address-pair>label,.tn-address-form .tn-third{grid-column:span 2}
+  .tn-address-form .tn-half{grid-column:span 3}
+  .tn-address-form .tn-full{grid-column:1/-1}
+  .tn-address-form .tn-address-pair.tn-home>label{grid-column:span 3}
+  .tn-address-form .tn-street{grid-column:span 4}
+  .tn-address-form .tn-street textarea{height:48px}
+  .tn-address-form .tn-half .tn-address-phone{grid-template-columns:84px minmax(0,1fr)}
+  .tn-address-form .tn-address-phone--any{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+  .tn-address .modal-header{padding:18px 24px}
+  .tn-address .modal-footer{padding:12px 24px 16px}
+}
+.tn-address-form .tn-address-phone select{margin:0}
