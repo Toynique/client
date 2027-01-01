@@ -161,7 +161,7 @@ export default function Storybook({ products }) {
         <Scene index={theme.index} mirrored />
         <div className="sb-card">
           <Window product={product} className="sb-phonewin" load={near(leaf)} />
-          <h2 className="sb-h">Meet {shortName(product)}</h2>
+          <h2 className="sb-h">{child ? `${child}, meet ${shortName(product)}` : `Meet ${shortName(product)}`}</h2>
           {theme.rhyme.length > 0 && <p className="sb-rhyme">{rhyme[0]}<br />{rhyme[1]}</p>}
           <p className="sb-p">{theme.line}</p>
           <div className="sb-buy">
