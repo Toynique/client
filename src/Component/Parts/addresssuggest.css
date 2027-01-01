@@ -44,7 +44,7 @@
 .tn-address .tn-address-form .tn-half .tn-address-phone{grid-template-columns:84px minmax(0,1fr)}
 /* let the suggestion list run past the bottom of the form */
 .tn-address.tn-address-inline .modal-content{overflow:visible}
-.tn-suggest__searching{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px;font-size:13px;font-weight:400;color:#7A5238}
+.tn-suggest__searching{position:absolute;right:0;top:100%;z-index:20;padding:0 6px;border-radius:9px;background:#FFF8E8;white-space:nowrap;display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px;font-size:13px;font-weight:400;color:#7A5238}
 /* twelve short lines that fade one after another */
 .tn-suggest__wheel{position:relative;display:inline-block;width:18px;height:18px}
 .tn-suggest__wheel i{position:absolute;left:8px;top:0;width:2px;height:18px;animation:tn-fade 1s linear infinite}
