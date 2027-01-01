@@ -24,3 +24,13 @@
 /* A slightly smaller name, and a normal-sized cursor while the box is empty. */
 .sb-root .sb-name .sb-name__row input,.sb-root .sb-name--done strong{font-size:24px}
 .sb-root .sb-name .sb-name__row input:placeholder-shown{font-size:16px}
+/* Phones: one rounded field with the button inside, centred under the book. */
+@media (max-width:991px){
+  .sb-root .sb-narrowname .sb-name{max-width:320px;gap:10px}
+  .sb-root .sb-narrowname .sb-name label{font:400 17px 'Young Serif',Georgia,serif}
+  .sb-root .sb-narrowname .sb-name .sb-name__row{box-sizing:border-box;align-items:center;height:54px;padding:5px;background:#FFFFFF;border:2px solid #E3C58E;border-radius:999px;box-shadow:0 6px 14px rgba(60,35,5,.12)}
+  .sb-root .sb-narrowname .sb-name .sb-name__row input{height:40px;padding:0 14px;text-align:left;font-size:22px;line-height:40px}
+  .sb-root .sb-narrowname .sb-name .sb-name__row input:placeholder-shown{font-size:16px}
+  .sb-root .sb-narrowname .sb-name .sb-name__row input::placeholder{font:400 16px/40px 'Nunito',sans-serif}
+  .sb-root .sb-narrowname .sb-name .sb-name__row button{flex:none;min-height:40px;padding:0 22px;border-radius:999px;background:#3D6890;color:#FFFFFF}
+}
