@@ -226,7 +226,7 @@ export default function Storybook({ products }) {
               {Array.from({ length: count + 1 }, (_, leaf) => {
                 const turned = leaf < at
                 return (
-                  <div key={leaf} className="sb-leaf" style={{ transform: `rotateY(${turned ? '-180deg' : '0deg'})`, zIndex: turned ? leaf + 1 : 100 - leaf }}>
+                  <div key={leaf} className={`sb-leaf ${turned ? 'sb-turned' : ''}`} style={{ transform: `rotateY(${turned ? '-180deg' : '0deg'})`, zIndex: turned ? leaf + 1 : 100 - leaf }}>
                     <div className={`sb-face sb-front ${leaf === at ? 'sb-on' : ''}`} {...(leaf === at ? {} : { inert: INERT })}>
                       {leaf === 0 ? cover : rightPage(leaf)}
                       <div className="sb-shade" style={{ opacity: turned ? 1 : 0 }} />
