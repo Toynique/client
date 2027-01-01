@@ -22,8 +22,9 @@
   .tn-address .tn-address-form .tn-half{grid-column:span 3}
   .tn-address .tn-address-form .tn-full{grid-column:1/-1}
   .tn-address .tn-address-form .tn-address-pair.tn-home>label{grid-column:span 3}
-  .tn-address .tn-address-form .tn-street{grid-column:span 4}
-  .tn-address .tn-address-form .tn-street textarea{height:48px}
+  .tn-address .tn-address-form .tn-street{grid-column:1/-1}
+  .tn-address .tn-address-form .tn-street textarea{height:72px;resize:none}
+  .tn-address .tn-address-form .tn-other{grid-column:span 4}
   .tn-address .tn-address-form .tn-half .tn-address-phone{grid-template-columns:84px minmax(0,1fr)}
   .tn-address .tn-address-form .tn-address-phone--any{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
   .tn-address .modal-header{padding:18px 24px}
@@ -41,3 +42,15 @@
 .tn-address.tn-address-inline .modal-content{border:1px solid #E3C58E;border-radius:24px}
 .tn-address .tn-address-form .tn-address-pair{align-items:end}
 .tn-address .tn-address-form .tn-half .tn-address-phone{grid-template-columns:84px minmax(0,1fr)}
+/* let the suggestion list run past the bottom of the form */
+.tn-address.tn-address-inline .modal-content{overflow:visible}
+.tn-suggest__searching{display:flex;align-items:center;justify-content:flex-end;gap:8px;margin-top:4px;font-size:13px;font-weight:400;color:#7A5238}
+/* twelve short lines that fade one after another */
+.tn-suggest__wheel{position:relative;display:inline-block;width:18px;height:18px}
+.tn-suggest__wheel i{position:absolute;left:8px;top:0;width:2px;height:18px;animation:tn-fade 1s linear infinite}
+.tn-suggest__wheel i::before{content:"";display:block;width:2px;height:5px;border-radius:2px;background:#6B4A36}
+@keyframes tn-fade{from{opacity:1}to{opacity:.15}}
+/* on a phone the area box is taller, so that a whole address can be read */
+@container (max-width:519px){
+  .tn-address .tn-address-form .tn-street textarea{height:104px;resize:none}
+}

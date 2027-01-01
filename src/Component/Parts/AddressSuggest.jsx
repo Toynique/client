@@ -18,26 +18,29 @@ const places = () => {
     return library
 }
 
-// Wraps an address box. `children` draws the box; `onPick` receives { address, city, state, pincode }.
-export default function AddressSuggest({ value, states, onPick, children }) {
+// Wraps an address box. `children` draws the box; `onPick` receives { address, city, state, pincode } and the spot on the map.
+// With `nameOnly` (for a landmark) it receives just the name of the place. `near` puts places around that spot first.
+export default function AddressSuggest({ value, states, onPick, near, nameOnly, children }) {
     const [typed, setTyped] = useState(false)
     const [list, setList] = useState([])
     const [active, setActive] = useState(-1)
     const [picked, setPicked] = useState(false)
+    const [searching, setSearching] = useState(false)
     const session = useRef(null)
-    const close = () => { setList([]); setActive(-1) }
+    const close = () => { setList([]); setActive(-1); setSearching(false) }
 
     useEffect(() => {
         const input = String(value || '').trim()
         if (!KEY || !typed || input.length < 4) { close(); return }
         let stale = false
+        setSearching(true)
         const wait = setTimeout(async () => {
             try {
                 const { AutocompleteSuggestion, AutocompleteSessionToken } = await places()
                 // One token from first letter to the pick: Google bills that as one session.
                 session.current = session.current || new AutocompleteSessionToken()
-                const { suggestions } = await AutocompleteSuggestion.fetchAutocompleteSuggestions({ input, sessionToken: session.current, includedRegionCodes: ['in'] })
-                if (!stale) { setList(suggestions.map(item => item.placePrediction).filter(Boolean).slice(0, 5)); setActive(-1) }
+                const { suggestions } = await AutocompleteSuggestion.fetchAutocompleteSuggestions({ input, sessionToken: session.current, includedRegionCodes: ['in'], ...(near && { locationBias: { center: near, radius: 5000 } }) })
+                if (!stale) { setList(suggestions.map(item => item.placePrediction).filter(Boolean).slice(0, 5)); setActive(-1); setSearching(false) }
             } catch { if (!stale) close() }
         }, 300)
         return () => { stale = true; clearTimeout(wait) }
@@ -46,11 +49,17 @@ export default function AddressSuggest({ value, states, onPick, children }) {
     const pick = async prediction => {
         setTyped(false)
         close()
+        if (nameOnly) {
+            session.current = null
+            onPick((prediction.mainText || prediction.text).toString())
+            return
+        }
         try {
             const place = prediction.toPlace()
-            await place.fetchFields({ fields: ['addressComponents', 'formattedAddress'] })
+            await place.fetchFields({ fields: ['addressComponents', 'formattedAddress', 'location'] })
             session.current = null
-            onPick(addressFromPlace(place, states))
+            const spot = place.location?.toJSON?.()
+            onPick(addressFromPlace(place, states), spot)
             setPicked(true)
         } catch { /* keep what the customer typed */ }
     }
@@ -65,9 +74,10 @@ export default function AddressSuggest({ value, states, onPick, children }) {
     }
 
     return (
-        <div className="tn-suggest" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) close() }}>
+        <div className="tn-suggest" onBlur={event => { if (!event.currentTarget.contains(event.relatedTarget)) { setTyped(false); close() } }}>
             {children({ onKeyDown, onInput: () => { setTyped(true); setPicked(false) } })}
-            {list.length > 0 && (
+            {searching && <small className="tn-suggest__searching" role="status">Searching<span className="tn-suggest__wheel" aria-hidden="true">{Array.from({ length: 12 }, (_, i) => <i key={i} style={{ transform: `rotate(${i * 30}deg)`, animationDelay: `${(i - 12) / 12}s` }} />)}</span></small>}
+            {!searching && list.length > 0 && (
                 <div className="tn-suggest__list">
                     <ul aria-label="Address suggestions">
                         {list.map((item, i) => (

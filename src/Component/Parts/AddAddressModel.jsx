@@ -33,6 +33,8 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
     const homeHandle = e => setHome({ ...home, [e.target.name]: e.target.value })
     // the PIN code Google filled in along with a city: the PIN lookup must not replace that city
     const googlePin = useRef('')
+    // where the picked area is on the map, so that landmarks near it are suggested first
+    const [near, setNear] = useState()
     const [missing, setMissing] = useState(false)
     const box = useRef(null)
     // the form opens on the page itself: bring it into view
@@ -176,13 +178,16 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
           </div>
           <div className="tn-field tn-street">
             <label htmlFor="tn-street">Society, street, area or sector <b className="tn-req" aria-hidden="true">*</b></label>
-            <AddressSuggest value={inputValue.address} states={allStateArr} onPick={found => { googlePin.current = found.city ? found.pincode : ''; setInputValue(now => ({ ...now, ...filled(found) })) }}>
+            <AddressSuggest value={inputValue.address} states={allStateArr} onPick={(found, spot) => { setNear(spot); googlePin.current = found.city ? found.pincode : ''; setInputValue(now => ({ ...now, ...filled(found) })) }}>
               {box => <textarea id="tn-street" name="address" rows={2} autoComplete="address-line3" value={inputValue.address} onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); inputHandle(e) }} required />}
             </AddressSuggest>
           </div>
-          <label className="tn-third tn-landmark"><span>Landmark <small>(optional)</small></span>
-            <input type="text" name="nearBy" value={inputValue.nearBy} onChange={inputHandle} />
-          </label>
+          <div className="tn-field tn-third tn-landmark">
+            <label htmlFor="tn-landmark"><span>Landmark <small>(optional)</small></span></label>
+            <AddressSuggest value={inputValue.nearBy} near={near} nameOnly onPick={name => setInputValue(now => ({ ...now, nearBy: name }))}>
+              {box => <input id="tn-landmark" type="text" name="nearBy" autoComplete="off" value={inputValue.nearBy} onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); inputHandle(e) }} />}
+            </AddressSuggest>
+          </div>
           <div className="tn-address-pair">
             <label><span>Pincode <b className="tn-req" aria-hidden="true">*</b> <small>(fills city)</small></span>
               <input type="text" name="pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} pattern="[1-9][0-9]{5}" title="6-digit PIN code" value={inputValue.pincode} onChange={inputHandle} required />
@@ -197,7 +202,7 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
               {allStateArr.map(name => <option key={name} value={name}>{name}</option>)}
             </select>
           </label>
-          <div className="tn-field tn-full">
+          <div className="tn-field tn-full tn-other">
             <label htmlFor="tn-other"><span>Another phone, any country <small>(optional)</small></span></label>
             <div className="tn-address-phone tn-address-phone--any">
               <select aria-label="Country code for the other phone" value={otherCountry} onChange={e => setOtherCountry(e.target.value)}>
