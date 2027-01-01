@@ -109,8 +109,9 @@ a.btn-secondary,.btn.toy-card-buy{background:#FFFFFF !important;border:2px solid
 .toy-card-price{display:flex;flex-wrap:wrap;justify-content:center;align-items:baseline;gap:2px 8px;margin:auto 0 8px;font-size:13px}
 .toy-card-price b{font-size:19px;font-weight:800}
 .toy-card-price span{color:var(--tn-blue);font-weight:800}
-.toy-card-actions{display:flex;flex-direction:column;gap:8px}
-.toy-card-actions .btn{width:100%;font-size:15px;white-space:nowrap}
+.toy-card-actions{display:flex;flex-wrap:wrap;gap:8px}
+.toy-card-actions .btn{flex:1 1 auto;display:flex;align-items:center;justify-content:center;min-height:42px;margin:0;padding:6px 8px;font-size:14px;white-space:nowrap}
+@media (max-width:575px){.toy-card-actions{gap:5px}.toy-card-actions .btn{min-height:40px;padding:4px 3px;font-size:12px}}
 .wishicon{width:44px;height:44px;border-radius:50% !important;background:var(--tn-paper) !important}
 .newIcon{border-radius:0 0 12px 0;background:var(--tn-ink) !important}
 
