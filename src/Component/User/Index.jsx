@@ -2,7 +2,6 @@ import React, { useEffect } from 'react'
 import { ToastContainer } from 'react-toastify'
 import { useSelector } from 'react-redux'
 import { Link } from 'react-router-dom'
-import Photo from '../Storybook/Photo'
 import Storybook from '../Storybook/Storybook'
 import Navbar from '../Header/Navbar'
 import Footer from '../Footer/Footer'
@@ -35,7 +34,7 @@ const Index = () => {
         <div className="sb-home">
           <section className="sb-about" aria-labelledby="sb-about-title">
             <figure>
-              {cow && <Photo src={cow.images?.[0]} width={640} alt="Doo-Doo the cow" style={{ objectFit: 'contain' }} />}
+              <img src="/assets/img/nursery-doodoo.webp" width="640" height="500" alt="A mother and her baby playing on the nursery floor with Doo-Doo the cow" loading="lazy" />
               {cow && <figcaption><Link to={`/productview/${cow.slug}/${cow._id}`}>Say hello to Doo-Doo</Link></figcaption>}
             </figure>
             <div>

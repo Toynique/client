@@ -147,7 +147,7 @@ export default function Storybook({ products }) {
           <div className="sb-stage" onMouseEnter={() => { hovering.current = true }} onMouseLeave={() => { hovering.current = false }}>
             <div className={`sb-intro ${at === 0 ? '' : 'sb-intro-off'}`} {...(at === 0 ? {} : { inert: INERT })}>
               <h1>Soft friends with stories to tell</h1>
-              <p>Plush toys your little one can hug, name and grow up with. Made in India, for ages 3 years and up.</p>
+              <p>Plush toys your little one can hug, name and grow up with. Made in India, for ages 12 months and up.</p>
               <div>
                 <a className="sb-tab sb-go" href="#shop-all">Shop all toys</a>
                 <button type="button" className="sb-tab sb-more" onClick={() => to(1)}>Meet the friends</button>
