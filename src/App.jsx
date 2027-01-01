@@ -11,6 +11,7 @@ import WelcomeOffer from './Component/Season/WelcomeOffer';
 import PageTitle from './Component/Utils/PageTitle';
 const NotFound = lazy(() => import('./Component/User/NotFound'));
 import { lazy, Suspense, useEffect } from 'react';
+import ScreenGuard from './Component/Parts/ScreenGuard';
 import {useDispatch} from 'react-redux' 
 
 
@@ -135,6 +136,7 @@ function App() {
       <Snow/>
       <WelcomeOffer/>
       <PageTitle/> 
+      <ScreenGuard>
       <Suspense fallback={<PageLoading />}>
       <Routes>
       <Route path="/" element={<PrivateComponenet/>} >
@@ -169,6 +171,7 @@ function App() {
       <Route path="*" element={<NotFound/>} /> 
       </Routes>
       </Suspense>
+      </ScreenGuard>
       </BrowserRouter>
     </>
   )
