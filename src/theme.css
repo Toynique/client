@@ -230,3 +230,19 @@ div.swal2-actions button.swal2-cancel{background:#9C3B2E !important}
 .tn-name-form label{display:block;font-weight:800;margin-bottom:4px}
 .tn-name-form input{width:100%;min-height:46px;padding:8px 14px;border:1.5px solid #E3C58E;border-radius:14px;background:#FFFFFF;color:#4A2312;font-size:16px}
 .tn-name-form p{margin:6px 0 0;color:#A3281C;font-weight:700}
+
+/* Order progress: a stitched line from order to doorstep */
+.tn-timeline{list-style:none;margin:16px 0;padding:0}
+.tn-timeline li{position:relative;padding:0 0 16px 34px;min-height:38px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 12px}
+.tn-timeline li::before{content:"";position:absolute;left:0;top:2px;width:20px;height:20px;box-sizing:border-box;border-radius:50%;border:2px solid #E3C58E;background:#FFF8E8;z-index:1}
+.tn-timeline li::after{content:"";position:absolute;left:9px;top:22px;bottom:-2px;border-left:2px dashed #E3C58E}
+.tn-timeline li:last-child{padding-bottom:0}
+.tn-timeline li:last-child::after{display:none}
+.tn-timeline b{color:#4A2312;font-weight:700}
+.tn-timeline time{font-size:13px;color:#80583F}
+.tn-timeline .is-done::before{content:"\2713";background:#4A2312;border-color:#4A2312;color:#FFF8E8;font-size:12px;line-height:16px;text-align:center}
+.tn-timeline .is-done::after{border-left:2px solid #4A2312}
+.tn-timeline .is-current::before{background:#D9A73E;border-color:#4A2312;box-shadow:0 0 0 4px rgba(217,167,62,.3)}
+.tn-timeline .is-todo b{color:#80583F;font-weight:400}
+.tn-timeline .is-cancelled::before{background:#A3281C;border-color:#A3281C}
+.tn-timeline .is-cancelled b{color:#A3281C}

@@ -23,6 +23,8 @@ import { ratingdata } from "../../redux/slice/rating";
 import Swal from "sweetalert2";
 import UpdateUser from "../Utils/UpdateUser";
 import EditName from "./EditName";
+import OrderTimeline from "./OrderTimeline";
+import { statusLabel } from '../../utils/orderTimeline';
 import { rupees } from "../Storybook/useAddToCart";
 import ClipLoader from "react-spinners/ClipLoader";
 
@@ -473,8 +475,9 @@ const Profile = () => {
                       <h3>{formatDate(orderValue.createdAt)}</h3>
                       <small>Order {orderValue._id}</small>
                     </div>
-                    <span className={`tn-status ${cancelled ? 'tn-status-off' : ''}`}>{status.toLowerCase() === 'pending' && orderValue.paymentType !== 'cod' && orderValue.paymentStatus !== 'success' ? 'Payment not completed' : status}</span>
+                    <span className={`tn-status ${cancelled ? 'tn-status-off' : ''}`}>{statusLabel(orderValue)}</span>
                   </header>
+                  <OrderTimeline order={orderValue} />
                   <ul className="tn-items">
                     {orderValue?.product?.map((productValue, i) => {
                       const product = productAllData.find(data => data._id === productValue.productId)
