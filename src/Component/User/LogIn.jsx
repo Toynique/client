@@ -21,7 +21,7 @@ import { wishlistdata } from '../../redux/slice/wishlist';
 import { adduser } from '../../redux/slice/user';
 
 // import image/icons 
-import sideBanner from '/assets/img/sidebanner.jpg'
+import AuthArt from './AuthArt'
 import './Forgot.css';
 import './passwordChecks.css';
 import logoImg from '/assets/img/logo-dark.png'
@@ -176,7 +176,7 @@ export default function LogIn() {
     <>
       <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
       <main className="tn-recovery tn-lux">
-        <aside className="tn-recovery__visual"><img src={sideBanner} alt="Toynique Cradle Cuddlers gift boxes" /><p>Soft friends with stories to tell.</p></aside>
+        <AuthArt />
         <section className="tn-recovery__panel">
           <div className="tn-recovery__content">
             <Link to="/" className="tn-lux-back">← Back to shop</Link>

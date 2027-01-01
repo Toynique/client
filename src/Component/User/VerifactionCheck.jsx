@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom';
 import { resendVerifyMail, userVerifyCheck } from '../../Api/api';
 import './Forgot.css';
 
-import sideBanner from '/assets/img/sidebanner.jpg'
+import AuthArt from './AuthArt'
 import logoImg from '/assets/img/logo-dark.png'
 
 const VerifactionCheck = ()=>{ 
@@ -29,7 +29,7 @@ const VerifactionCheck = ()=>{
     }, [id])
   return (
     <main className="tn-recovery tn-lux">
-        <aside className="tn-recovery__visual"><img src={sideBanner} alt="Toynique Cradle Cuddlers gift boxes" /><p>Soft friends with stories to tell.</p></aside>
+        <AuthArt />
         <section className="tn-recovery__panel">
           <div className="tn-recovery__content">
             <Link to="/" className="tn-lux-back">← Back to shop</Link>

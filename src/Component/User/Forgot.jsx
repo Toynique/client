@@ -3,7 +3,7 @@ import React, { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { Url } from '../../url/url';
-import sideBanner from '/assets/img/sidebanner.jpg';
+import AuthArt from './AuthArt'
 import PasswordChecks from './PasswordChecks';
 import logoImg from '/assets/img/logo-dark.png';
 import './Forgot.css';
@@ -105,7 +105,7 @@ export default function Forgot() {
 
   return (
     <main className="tn-recovery tn-lux">
-      <aside className="tn-recovery__visual"><img src={sideBanner} alt="Toynique Cradle Cuddlers gift boxes" /><p>Soft friends with stories to tell.</p></aside>
+      <AuthArt />
       <section className="tn-recovery__panel" aria-labelledby="recovery-title">
         <div className="tn-recovery__content">
           <Link to="/" className="tn-lux-back">← Back to shop</Link>
