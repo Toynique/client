@@ -343,3 +343,10 @@
 @media (min-width:701px){.sb-root .sb-card .sb-rhyme{font-size:max(16px,2.25cqw)}.sb-root .sb-card .sb-p{font-size:max(15px,1.7cqw);color:#5A3418}}
 /* Short laptop screens: drop the intro paragraph so the heading is not clipped. */
 @media (min-width:992px) and (max-height:760px){.sb-root .sb-intro>p{display:none}}
+/* "Meet this friend" stays inside its button on smaller books. */
+@media (min-width:701px){
+  .sb-root .sb-card{left:7%;right:6%}
+  .sb-root .sb-card .sb-rhyme{font-size:max(15px,2.05cqw)}
+  .sb-root .sb-buy{grid-template-columns:minmax(0,1fr) minmax(0,1.3fr)}
+  .sb-root .sb-buy .sb-tab{padding:0 6px;font-size:clamp(12px,1.45cqw,15px)}
+}
