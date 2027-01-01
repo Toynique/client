@@ -375,13 +375,12 @@ const Profile = () => {
       <Navbar />
       <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
       <UserAddressUpdateModel show={showUpdateAddressModel} handleClose={handleCloseUpdateAddressModel} onAddAddress={handleShowAddressModel} onEditAddress={setEditingAddress} />
-      <AddAddressModel show={showAddressModel} handleClose={handleCloseAddressModel} />
-      {editingAddress && <AddAddressModel show editing={editingAddress} handleClose={() => setEditingAddress(null)} />}
       <main className="tn-account">
         <header className="tn-account-head">
           <h1>Hello, {user?.name ? user.name.trim().split(/\s+/)[0] : 'there'}</h1>
           <p>Your orders, addresses and password, all in one place.</p>
         </header>
+        {editingAddress ? <AddAddressModel key={editingAddress._id} show editing={editingAddress} handleClose={() => setEditingAddress(null)} /> : showAddressModel ? <AddAddressModel show handleClose={handleCloseAddressModel} /> : null}
         <div className="tn-account-grid">
           <aside className="tn-panel">
             <h2>Your details</h2>

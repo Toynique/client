@@ -87,10 +87,8 @@ export default function Quickbuy() {
     <>
       <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
       <Navbar />
-      <AddAddressModel show={adding} handleClose={() => setAdding(false)} />
-      {editing && <AddAddressModel show editing={editing} handleClose={() => setEditing(null)} />}
       {product
-        ? <CheckoutPage lines={lines} totals={totals} backLabel="Back" onBack={() => navigate(-1)} onQuantity={setQuantity}
+        ? <CheckoutPage addressForm={editing ? <AddAddressModel key={editing._id} show editing={editing} handleClose={() => setEditing(null)} /> : adding ? <AddAddressModel show handleClose={() => setAdding(false)} /> : null} lines={lines} totals={totals} backLabel="Back" onBack={() => navigate(-1)} onQuantity={setQuantity}
             onAddAddress={() => setAdding(true)} onEditAddress={setEditing} onPlace={place} />
         : <main className="co co-empty"><p role="status">{products?.length ? 'We could not find that toy.' : 'Fetching your toy…'}</p></main>}
       <Footer />

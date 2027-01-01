@@ -11,7 +11,7 @@ const PAYMENTS = [
   { value: 'cod', title: 'Cash on Delivery', note: 'Pay when your toy reaches you' }
 ]
 
-export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEditAddress, onPlace, onQuantity, backLabel = 'Back to cart' }) {
+export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEditAddress, onPlace, onQuantity, addressForm, backLabel = 'Back to cart' }) {
   const user = useSelector(store => store.user[0])
   const addresses = useSelector(store => store.address.data)
   const list = Array.isArray(addresses) ? addresses : []
@@ -25,6 +25,11 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEd
   const address = list.find(item => item._id === (chosen || user?.address))
 
   const place = async () => {
+    if (addressForm) {
+      setError('Save or cancel the address you are typing before placing the order.')
+      window.scrollTo({ top: 0, behavior: 'smooth' })
+      return
+    }
     if (!address) {
       setError('Choose a delivery address to continue.')
       window.scrollTo({ top: 0, behavior: 'smooth' })
@@ -64,7 +69,7 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEd
                 </div>
               ))}
             </div>
-            <button type="button" className="co-add" onClick={onAddAddress}>+ Add a new address</button>
+            {addressForm || <button type="button" className="co-add" onClick={onAddAddress}>+ Add a new address</button>}
           </section>
 
           <CouponBox applied={coupon} saving={shown.coupon} notice={couponNotice}

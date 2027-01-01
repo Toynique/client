@@ -157,11 +157,9 @@ export default function Cart() {
     <>
       <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
       <Navbar />
-      <AddAddressModel show={showAddressModel} handleClose={handleCloseAddressModel} />
-      {editingAddress && <AddAddressModel show editing={editingAddress} handleClose={() => setEditingAddress(null)} />}
       {params.get('payment') && <p className="co-notice" role="status">{params.get('payment') === 'failed' ? 'That payment did not go through.' : 'Payment was not completed.'} If money left your account, check My orders before paying again.</p>}
       {atCheckout
-        ? <CheckoutPage lines={lines} totals={totals} onBack={() => goTo()} onAddAddress={() => setShowAddressModel(true)} onEditAddress={setEditingAddress} onPlace={checkoutHandle} />
+        ? <CheckoutPage addressForm={editingAddress ? <AddAddressModel key={editingAddress._id} show editing={editingAddress} handleClose={() => setEditingAddress(null)} /> : showAddressModel ? <AddAddressModel show handleClose={handleCloseAddressModel} /> : null} lines={lines} totals={totals} onBack={() => goTo()} onAddAddress={() => setShowAddressModel(true)} onEditAddress={setEditingAddress} onPlace={checkoutHandle} />
         : <Bag lines={lines} totals={totals} onQuantity={quantitychange} onRemove={removeCart}>
             <button type="button" className="co-btn" onClick={() => goTo('checkout')}>Checkout</button>
             <p className="co-paynote">Pay online through Razorpay, or cash on delivery.</p>

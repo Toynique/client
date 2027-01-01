@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from "react";
-import { Modal, Button } from "react-bootstrap";
+import { Button } from "react-bootstrap";
 import axios from "axios";
 import { Url } from "../../url/url";
 import Swal from "sweetalert2";
@@ -33,6 +33,10 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
     const homeHandle = e => setHome({ ...home, [e.target.name]: e.target.value })
     // the PIN code Google filled in along with a city: the PIN lookup must not replace that city
     const googlePin = useRef('')
+    const [missing, setMissing] = useState(false)
+    const box = useRef(null)
+    // the form opens on the page itself: bring it into view
+    useEffect(() => { if (show) box.current?.scrollIntoView({ behavior: 'smooth', block: 'start' }) }, [show])
     // the second number may be from any country; the first stays Indian for the courier
     const [otherCountry, setOtherCountry] = useState(() => splitNumber(DIAL, editing?.secondaryNumber)[0])
     const [otherNumber, setOtherNumber] = useState(() => splitNumber(DIAL, editing?.secondaryNumber)[1])
@@ -100,6 +104,10 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
   }
   const submitAddress = async(e)=>{
     e.preventDefault()
+    setMissing(false)
+    // a box holding only spaces passes the browser's own check
+    const blank = [inputValue.receiver, inputValue.address, inputValue.city].some(value => !String(value || '').trim()) || (!editing && !home.flat.trim())
+    if (blank) return setMissing(true)
     let userData =  localStorage.getItem('userdata')
     userData = await JSON.parse(userData) 
     try {
@@ -136,25 +144,30 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
     // console.log("Add Address submit function", inputValue);
   }
 
+  if (!show) return null
   return (
-    <Modal show={show} onHide={handleClose} className="tn-address" fullscreen="sm-down" scrollable centered>
-      <Modal.Header closeButton>
-        <Modal.Title as="h2">{editing ? 'Edit address' : 'New delivery address'}</Modal.Title>
-      </Modal.Header>
-      <form className="tn-address-form" onSubmit={submitAddress}>
-        <Modal.Body>
-          <label className="tn-half">Receiver’s name
+    <section className="tn-address tn-address-inline" ref={box} aria-label={editing ? 'Edit address' : 'New delivery address'}>
+      <div className="modal-content">
+      <div className="modal-header">
+        <h2 className="modal-title">{editing ? 'Edit address' : 'New delivery address'}</h2>
+        <button type="button" className="btn-close" aria-label="Cancel" onClick={handleClose} />
+      </div>
+      <form className="tn-address-form" onSubmit={submitAddress} onInvalid={() => setMissing(true)}>
+        <div className="modal-body">
+          <p className="tn-address-note">Boxes marked <b>*</b> are needed to deliver your order.</p>
+          {missing && <p className="tn-address-missing" role="alert">Please fill in every box marked * before saving.</p>}
+          <label className="tn-half">Receiver’s name <b className="tn-req" aria-hidden="true">*</b>
             <input type="text" name="receiver" autoComplete="name" value={inputValue.receiver} onChange={inputHandle} required />
           </label>
           <div className="tn-field tn-half">
-            <label htmlFor="tn-phone"><span>Delivery phone <small>(Indian number, for the courier)</small></span></label>
+            <label htmlFor="tn-phone"><span>Delivery phone <b className="tn-req" aria-hidden="true">*</b> <small>(Indian number, for the courier)</small></span></label>
             <div className="tn-address-phone">
               <span className="tn-cc">+91</span>
-              <input id="tn-phone" type="tel" name="primaryNumber" inputMode="numeric" autoComplete="tel-national" minLength={10} maxLength={10} value={inputValue.primaryNumber} onChange={inputHandle} required />
+              <input id="tn-phone" type="tel" name="primaryNumber" inputMode="numeric" autoComplete="tel-national" minLength={10} maxLength={10} pattern="[0-9]{10}" title="10 digits" value={inputValue.primaryNumber} onChange={inputHandle} required />
             </div>
           </div>
           <div className="tn-address-pair tn-home">
-            <label>Flat / house no.
+            <label>Flat / house no.{!editing && <b className="tn-req" aria-hidden="true">*</b>}
               <input type="text" name="flat" autoComplete="address-line1" value={home.flat} onChange={homeHandle} required={!editing} />
             </label>
             <label><span>Floor / tower <small>(optional)</small></span>
@@ -162,7 +175,7 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
             </label>
           </div>
           <div className="tn-field tn-street">
-            <label htmlFor="tn-street">Society, street, area or sector</label>
+            <label htmlFor="tn-street">Society, street, area or sector <b className="tn-req" aria-hidden="true">*</b></label>
             <AddressSuggest value={inputValue.address} states={allStateArr} onPick={found => { googlePin.current = found.city ? found.pincode : ''; setInputValue(now => ({ ...now, ...filled(found) })) }}>
               {box => <textarea id="tn-street" name="address" rows={2} autoComplete="address-line3" value={inputValue.address} onKeyDown={box.onKeyDown} onChange={e => { box.onInput(); inputHandle(e) }} required />}
             </AddressSuggest>
@@ -171,14 +184,14 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
             <input type="text" name="nearBy" value={inputValue.nearBy} onChange={inputHandle} />
           </label>
           <div className="tn-address-pair">
-            <label><span>Pincode <small>(fills city)</small></span>
-              <input type="text" name="pincode" inputMode="numeric" autoComplete="postal-code" maxLength={10} value={inputValue.pincode} onChange={inputHandle} required />
+            <label><span>Pincode <b className="tn-req" aria-hidden="true">*</b> <small>(fills city)</small></span>
+              <input type="text" name="pincode" inputMode="numeric" autoComplete="postal-code" maxLength={6} pattern="[1-9][0-9]{5}" title="6-digit PIN code" value={inputValue.pincode} onChange={inputHandle} required />
             </label>
-            <label>City
+            <label>City <b className="tn-req" aria-hidden="true">*</b>
               <input type="text" name="city" autoComplete="address-level2" value={inputValue.city} onChange={inputHandle} required />
             </label>
           </div>
-          <label className="tn-third">State
+          <label className="tn-third">State <b className="tn-req" aria-hidden="true">*</b>
             <select name="state" autoComplete="address-level1" value={inputValue.state} onChange={inputHandle} required>
               <option value="" disabled>Choose a state</option>
               {allStateArr.map(name => <option key={name} value={name}>{name}</option>)}
@@ -193,12 +206,13 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
               <input id="tn-other" type="tel" inputMode="numeric" minLength={otherCountry === 'IN' ? 10 : 4} maxLength={otherCountry === 'IN' ? 10 : 12} value={otherNumber} onChange={e => setOtherNumber(e.target.value)} />
             </div>
           </div>
-        </Modal.Body>
-        <Modal.Footer>
+        </div>
+        <div className="modal-footer">
           <Button type="submit">{editing ? 'Save changes' : 'Save address'}</Button>
-        </Modal.Footer>
+        </div>
       </form>
-    </Modal>
+      </div>
+    </section>
   );
 };
 

@@ -5,29 +5,39 @@
 .tn-suggest__list button:hover,.tn-suggest__list button.is-active{background:#F6E6C4}
 .tn-suggest__list>span{display:block;padding:4px 14px 6px;text-align:right;font:400 12px Roboto,Arial,sans-serif;color:#5E5E5E}
 .tn-suggest__hint{display:block;margin-top:4px;font-size:12.5px;font-weight:400;color:#7A5238}
-.tn-address-form .tn-suggest{margin-top:-12px}
-.tn-address-form .tn-address-phone{grid-template-columns:132px minmax(0,1fr)}
+.tn-address .tn-address-form .tn-suggest{margin-top:-12px}
+.tn-address .tn-address-form .tn-address-phone{grid-template-columns:132px minmax(0,1fr)}
 /* a whole line for the country list, so that every country name shows in full */
-.tn-address-form .tn-address-phone--any{grid-template-columns:minmax(0,1fr)}
+.tn-address .tn-address-form .tn-address-phone--any{grid-template-columns:minmax(0,1fr)}
 
 /* a box that keeps its label with it */
-.tn-address-form .tn-field{flex:none}
-.tn-address-form .tn-field .tn-address-phone{margin-top:5px}
-.tn-address-form .tn-field .tn-suggest{margin-top:0}
+.tn-address .tn-address-form .tn-field{flex:none}
+.tn-address .tn-address-form .tn-field .tn-address-phone{margin-top:5px}
+.tn-address .tn-address-form .tn-field .tn-suggest{margin-top:0}
 /* on a wide screen the window is nearly square, with the boxes side by side */
-@media (min-width:768px){
-  .tn-address .modal-dialog{max-width:700px}
-  .tn-address-form .modal-body{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 12px;align-content:start;padding:18px 24px}
-  .tn-address-form .tn-address-pair{display:contents}
-  .tn-address-form .tn-address-pair>label,.tn-address-form .tn-third{grid-column:span 2}
-  .tn-address-form .tn-half{grid-column:span 3}
-  .tn-address-form .tn-full{grid-column:1/-1}
-  .tn-address-form .tn-address-pair.tn-home>label{grid-column:span 3}
-  .tn-address-form .tn-street{grid-column:span 4}
-  .tn-address-form .tn-street textarea{height:48px}
-  .tn-address-form .tn-half .tn-address-phone{grid-template-columns:84px minmax(0,1fr)}
-  .tn-address-form .tn-address-phone--any{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
+@container (min-width:520px){
+  .tn-address .tn-address-form .modal-body{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:14px 12px;align-content:start;padding:18px 24px}
+  .tn-address .tn-address-form .tn-address-pair{display:contents}
+  .tn-address .tn-address-form .tn-address-pair>label,.tn-address .tn-address-form .tn-third{grid-column:span 2}
+  .tn-address .tn-address-form .tn-half{grid-column:span 3}
+  .tn-address .tn-address-form .tn-full{grid-column:1/-1}
+  .tn-address .tn-address-form .tn-address-pair.tn-home>label{grid-column:span 3}
+  .tn-address .tn-address-form .tn-street{grid-column:span 4}
+  .tn-address .tn-address-form .tn-street textarea{height:48px}
+  .tn-address .tn-address-form .tn-half .tn-address-phone{grid-template-columns:84px minmax(0,1fr)}
+  .tn-address .tn-address-form .tn-address-phone--any{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
   .tn-address .modal-header{padding:18px 24px}
   .tn-address .modal-footer{padding:12px 24px 16px}
 }
-.tn-address-form .tn-address-phone select{margin:0}
+.tn-address .tn-address-form .tn-address-phone select{margin:0}
+/* the form sits on the page, not in a pop-up */
+.tn-address-inline{container-type:inline-size;width:100%;max-width:700px;margin:14px auto 0;scroll-margin-top:90px;text-align:left}
+.tn-address-inline .modal-header{justify-content:space-between}
+.tn-address .tn-address-form .modal-body{overflow:visible}
+.tn-address .tn-address-note,.tn-address .tn-address-missing{grid-column:1/-1;margin:0;font-size:13px;color:#7A5238}
+.tn-address .tn-address-missing{color:#A4262C;font-weight:700}
+.tn-address .tn-req{color:#A4262C}
+.tn-address .tn-address-form input:user-invalid,.tn-address .tn-address-form textarea:user-invalid,.tn-address .tn-address-form select:user-invalid{border-color:#A4262C;background:#FFF3F2}
+.tn-address.tn-address-inline .modal-content{border:1px solid #E3C58E;border-radius:24px}
+.tn-address .tn-address-form .tn-address-pair{align-items:end}
+.tn-address .tn-address-form .tn-half .tn-address-phone{grid-template-columns:84px minmax(0,1fr)}
