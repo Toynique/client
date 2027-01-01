@@ -40,7 +40,7 @@ export default function Snow() {
           ))}
         </div>
       )}
-      <button type="button" className="tn-snow-switch" onClick={toggle}>{on ? 'Stop snow' : 'Let it snow'}</button>
+      <button type="button" className={`tn-snow-switch ${on ? '' : 'is-off'}`} onClick={toggle} aria-label={on ? 'Stop snow' : 'Let it snow'}><i aria-hidden="true">{'❄\uFE0E'}</i><span>{on ? 'Stop snow' : 'Let it snow'}</span></button>
     </>
   )
 }

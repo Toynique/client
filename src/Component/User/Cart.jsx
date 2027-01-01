@@ -103,6 +103,7 @@ export default function Cart() {
         });
         if ([200, 201].includes(res.status) && paymentType === 'cod' && res.data?.orderID) {
           clearCheckoutIdempotencyKey(idempotencyKey, 'cart');
+          dispatch(cartdata(checkoutProductList.userId));
           navigate(`/order-confirmed/${res.data.orderID}`);
           return true;
         }
@@ -150,7 +151,7 @@ export default function Cart() {
 
   return (
     <>
-      <ToastContainer />
+      <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
       <Navbar />
       <AddAddressModel show={showAddressModel} handleClose={handleCloseAddressModel} />
       {params.get('payment') && <p className="co-notice" role="status">{params.get('payment') === 'failed' ? 'That payment did not go through.' : 'Payment was not completed.'} If money left your account, check My orders before paying again.</p>}

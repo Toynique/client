@@ -3,7 +3,7 @@ import { payOnline } from '../../utils/razorpay';
 import { MDBBtn, MDBCard, MDBCardBody, MDBCardImage, MDBCol, MDBContainer, MDBIcon, MDBInput, MDBRow, MDBTypography } from "mdb-react-ui-kit";
 import React, { useEffect, useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
-import { useSelector } from "react-redux";
+import { useDispatch, useSelector } from "react-redux";
 import { ToastContainer, toast } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Navbar from "../Header/Navbar";
@@ -15,6 +15,11 @@ import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey, associateChecko
 import { ClipLoader } from 'react-spinners';
 import { Url } from "../../url/url";
 import UpdateUser from "../Utils/UpdateUser";
+import GuestSignIn from '../Cart/GuestSignIn';
+import { cartTotals } from '../Cart/totals';
+import { cartdata } from '../../redux/slice/cart';
+import { adduser } from '../../redux/slice/user';
+import { addressdata } from '../../redux/slice/address';
 
 const userDefaultValue = { "country": { value: 'IN', label: 'India', code: '+91' } }
 const allStateArr = [
@@ -61,6 +66,7 @@ export default function CheckoutWithoutAuth() {
     const productId = queryParams.get('productId');
     const productAllData = useSelector(d => d.product.data)
     const navigate = useNavigate();
+    const dispatch = useDispatch();
 
     const [cartAllData, setCartAllData] = useState([])
     const [mrp, setMrp] = useState(0)
@@ -108,6 +114,14 @@ export default function CheckoutWithoutAuth() {
 
     const openCheckout = async ({ token, profile }) => {
         if (!token || !profile?._id || token !== localStorage.getItem('usertoken')) return
+        // A cart checkout carries on in the signed-in checkout, with the toys moved into the account.
+        if (!productId) {
+            dispatch(adduser(profile))
+            dispatch(addressdata(profile._id))
+            await dispatch(cartdata(profile._id))
+            navigate('/cart?step=checkout', { replace: true })
+            return
+        }
         setVerifiedToken(token)
         setUser(profile)
         setOTPSuccess(true)
@@ -366,9 +380,18 @@ export default function CheckoutWithoutAuth() {
     const countryOptions = Object.keys(countries)
     return (
         <>
-            <ToastContainer />
+            <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
             <Navbar />
-            {cartAllData.length > 0 ?
+            {cartAllData.length > 0 && !checkingSession && !otpSuccess ?
+                <GuestSignIn
+                    lines={cartAllData.map(product => ({ id: product._id, product, quantity: Number(product.quantity) || 1 }))}
+                    totals={cartTotals(cartAllData.map(product => ({ product, quantity: Number(product.quantity) || 1 })))}
+                    values={userValue} codeSent={showOTP} code={otp} busy={loadingVerify} error={otpError} countryCodes={countryOptions}
+                    onChange={inputUserHandle} onCountry={handleCountryChange} onCode={setOTP}
+                    onSend={submitUserProfile} onVerify={checkOTPFunc}
+                    onChangeEmail={() => { setSHowOTP(false); setOTP(''); setOTPError('') }}
+                />
+            : cartAllData.length > 0 ?
                 <section className="h-100 h-custom min-vh-100 tn-cart tn-checkout">
                     <MDBContainer className="py-5 h-100 ">
                         <h1 className="tn-h1 tn-checkout-title">Checkout</h1>

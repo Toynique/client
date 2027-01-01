@@ -54,7 +54,7 @@ export default function CartWithoutAuth() {
 
   return (
     <>
-      <ToastContainer />
+      <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
       <Navbar />
       <Bag lines={lines} totals={cartTotals(lines)} onQuantity={quantitychange} onRemove={removeProduct}>
         <Link className="co-btn" to="/checkout">Checkout</Link>

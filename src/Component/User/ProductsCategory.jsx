@@ -51,7 +51,7 @@ const ProductsCategory = () => {
   return (
     <>
     <Navbar/>
-    <ToastContainer />
+    <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
     {categoryBanner.map((cv, i) => (
       <section key={cv._id || i}>
         <img src={cv.imageUrl} alt={cv.category || "Toynique category"} className='img-fluid' />

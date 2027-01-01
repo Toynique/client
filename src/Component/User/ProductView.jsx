@@ -86,7 +86,7 @@ const ProductView = () => {
 
   return (
     <>
-      <ToastContainer />
+      <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
       <Navbar />
       {product ? (
         <div className="sb-toy">

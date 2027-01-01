@@ -85,5 +85,13 @@
 .co-totals dt{font-weight:400}.co-totals dd{margin:0;font-weight:700;white-space:nowrap}
 .co-totals .co-grand{font-size:21px}.co-grand dt{font-weight:700}.co-grand small{font-size:12.5px;font-weight:400;color:#7A5238}
 .co-to b{display:block;text-transform:capitalize}
+.co-to + h2{margin-top:24px}
 .co-to{overflow-wrap:anywhere;line-height:1.7}
 @media (max-width:760px){.co-receipt{grid-template-columns:minmax(0,1fr)}}
+
+/* Guest sign-in step */
+.co-form{display:grid;gap:12px}
+.co-form label{margin:0;font-weight:700;font-size:14.5px}
+.co-form input,.co-form select{display:block;width:100%;box-sizing:border-box;min-height:50px;margin-top:6px;padding:0 14px;border:1.5px solid #E3C58E;border-radius:14px;background:#FFF8E8;color:#4A2312;font-size:16px;font-weight:400}
+.co-phone{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;margin-top:-6px}
+.co-phone input,.co-phone select{margin-top:0}

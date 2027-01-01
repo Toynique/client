@@ -38,12 +38,11 @@ const Glyph = ({ d }) => (
 
 const INERT = React.version.startsWith('18') ? '' : true
 const productPath = product => `/productview/${product.slug}/${product._id}`
-const prefersStill = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 const FLAGS = ['#F2B632', '#7FA9C4', '#E8907C', '#A9C47F', '#FFF3D6', '#B39DDB']
 
 export default function Storybook({ products }) {
   const [page, setPage] = useState(0)
-  const [playing, setPlaying] = useState(() => !prefersStill())
+  const [playing, setPlaying] = useState(true)
   const hovering = useRef(false)
   const touchX = useRef(0)
   const { add, added, close } = useAddToCart()

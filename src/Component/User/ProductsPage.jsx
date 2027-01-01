@@ -57,7 +57,7 @@ const ProductsPage = () => {
   return (
     <>
       <Navbar />
-      <ToastContainer />
+      <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
       {characterBanners.map(item => (
         <section key={item._id || item.character}>
           <img src={categoryImg[String(item.character).toLowerCase()]} alt={item.character} className='img-fluid w-100' />

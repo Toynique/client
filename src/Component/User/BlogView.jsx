@@ -30,7 +30,7 @@ const BlogView = () => {
   return (
     <>
     <Navbar/> 
-    <ToastContainer />   
+    <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />   
 
     <section className='py-5'>
         <div className="container">

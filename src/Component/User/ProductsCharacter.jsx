@@ -81,7 +81,7 @@ const ProductsCharacter = () => {
   return (
     <>
     <Navbar/> 
-    <ToastContainer /> 
+    <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} /> 
     {characterAllData && characterAllData.filter((item)=>{
         let characterSlug = character.toLowerCase().replace('-', ' '); 
         return item.character == characterSlug

@@ -25,7 +25,7 @@ const Index = () => {
 
   return (
     <>
-      <ToastContainer />
+      <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
       <Navbar />
       <main className="toy-home">
         {products.length > 0

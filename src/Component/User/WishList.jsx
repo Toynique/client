@@ -32,7 +32,7 @@ export default function WishList() {
   return (
 
     <>
-    <ToastContainer />
+    <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
     <Navbar/>
     {wishlist.list.length > 0 ?
     <main className='tn-page'>

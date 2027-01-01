@@ -244,7 +244,7 @@ export default function Quickbuy() {
     const countryOptions = Object.keys(countries)
     return (
         <>
-            <ToastContainer />
+            <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
             <Navbar />
             {cartAllData.length > 0 ?
                 <section className="h-100 h-custom min-vh-100 tn-cart tn-checkout">

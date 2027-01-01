@@ -88,7 +88,8 @@
 .sb-restart{left:40% !important;width:54% !important;bottom:2.5% !important}
 .sb-mini{width:52px;height:52px} .sb-bunting{top:0;height:60px}
 }
-@media (prefers-reduced-motion:reduce){.sb-leaf,.sb-book,.sb-pop,.sb-card,.sb-winwrap,.sb-shade{transition:none} .sb-drift,.sb-flit,.sb-twinkle,.sb-big,.sb-on .sb-winwrap .sb-win{animation:none}}
+/* The page turn stays on phones set to reduce motion: it is the point of the book, and Pause stops it. */
+@media (prefers-reduced-motion:reduce){.sb-book,.sb-pop,.sb-card,.sb-winwrap{transition:none} .sb-drift,.sb-flit,.sb-twinkle,.sb-big,.sb-on .sb-winwrap .sb-win{animation:none}}
 
 /* Additions for the live store */
 .sb-root{font-family:Nunito,sans-serif;color:#4A2312;background:#FDF3E0;overflow:hidden}

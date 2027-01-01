@@ -174,7 +174,7 @@ export default function LogIn() {
   return (
 
     <>
-      <ToastContainer />
+      <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
       <main className="tn-recovery tn-lux">
         <aside className="tn-recovery__visual"><img src={sideBanner} alt="Toynique Cradle Cuddlers gift boxes" /><p>Soft friends with stories to tell.</p></aside>
         <section className="tn-recovery__panel">

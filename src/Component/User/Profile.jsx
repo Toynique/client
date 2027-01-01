@@ -22,6 +22,7 @@ import { Rating } from "@mui/material";
 import { ratingdata } from "../../redux/slice/rating";
 import Swal from "sweetalert2";
 import UpdateUser from "../Utils/UpdateUser";
+import { rupees } from "../Storybook/useAddToCart";
 import ClipLoader from "react-spinners/ClipLoader";
 
 const Profile = () => {
@@ -417,7 +418,7 @@ const Profile = () => {
   return (
     <>
       <Navbar />
-      <ToastContainer />
+      <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
       <UserAddressUpdateModel show={showUpdateAddressModel} handleClose={handleCloseUpdateAddressModel} />
       <AddAddressModel show={showAddressModel} handleClose={handleCloseAddressModel} />
       <main className="tn-account">
@@ -465,7 +466,7 @@ const Profile = () => {
                       <h3>{formatDate(orderValue.createdAt)}</h3>
                       <small>Order {orderValue._id}</small>
                     </div>
-                    <span className={`tn-status ${cancelled ? 'tn-status-off' : ''}`}>{status}</span>
+                    <span className={`tn-status ${cancelled ? 'tn-status-off' : ''}`}>{status.toLowerCase() === 'pending' && orderValue.paymentType !== 'cod' && orderValue.paymentStatus !== 'success' ? 'Payment not completed' : status}</span>
                   </header>
                   <ul className="tn-items">
                     {orderValue?.product?.map((productValue, i) => {
@@ -493,7 +494,7 @@ const Profile = () => {
                     </div>
                     <div>
                       <dt>Toys</dt>
-                      <dd>&#8377;{orderValue?.totalproductPrice - orderValue?.offerDiscount}</dd>
+                      <dd>{rupees(Math.round((orderValue?.totalproductPrice - (orderValue?.offerDiscount || 0)) * 100) / 100)}</dd>
                       <dt>Delivery</dt>
                       <dd>{orderValue?.diliveryCharge ? <>&#8377;{orderValue.diliveryCharge}</> : 'Free'}</dd>
                     </div>
