@@ -1,29 +1,44 @@
-import React from 'react'
+import React, { useEffect, useState } from 'react'
 import './authArt.css'
 
 const STARS = [[60, 60], [150, 130], [235, 48], [300, 150], [372, 72], [455, 40], [540, 128], [90, 230], [505, 250], [210, 215]]
 const LETTERS = [['T', '#A3281C'], ['O', '#3D6890'], ['Y', '#D9A73E']]
 
-// The picture beside the sign-in forms: a bedtime playroom that moves. It shows no stock, so it never goes out of date.
+const MORE_STARS = [[-370, 180], [-250, 70], [-160, 250], [-60, 100], [20, 30], [640, 60], [760, 190], [880, 90], [980, 260], [600, 270]]
+
+// The picture behind the sign-in forms: a bedtime playroom that moves. It shows no stock, so it never goes out of date.
 export default function AuthArt() {
+  // Wide screens get a wider stage; a phone shows the original tall scene at the foot of the page.
+  const query = '(min-width: 768px)'
+  const [wide, setWide] = useState(() => window.matchMedia?.(query).matches ?? true)
+  useEffect(() => {
+    const media = window.matchMedia?.(query)
+    const change = () => setWide(media.matches)
+    media?.addEventListener?.('change', change)
+    return () => media?.removeEventListener?.('change', change)
+  }, [])
   return (
     <aside className="tn-recovery__visual tn-playtime">
-      <svg viewBox="0 0 600 700" preserveAspectRatio="xMidYMax slice" role="img" aria-label="A wooden toy train, a rocking horse and a hot-air balloon under the moon">
+      <svg viewBox={wide ? '-420 0 1440 700' : '0 0 600 700'} preserveAspectRatio={wide ? 'xMidYMax slice' : 'xMidYMax meet'} role="img" aria-label="A wooden toy train, a rocking horse and a hot-air balloon under the moon">
         <defs>
           <linearGradient id="tn-dusk" x1="0" y1="0" x2="0" y2="1">
             <stop offset="0" stopColor="#FFF8E8" /><stop offset=".65" stopColor="#FDF3E0" /><stop offset=".9" stopColor="#F8E6C2" />
           </linearGradient>
         </defs>
-        <rect width="600" height="700" fill="url(#tn-dusk)" />
+        <rect x="-420" width="1440" height="700" fill="url(#tn-dusk)" />
+        {wide && MORE_STARS.map(([x, y], i) => <path key={i} className="pt-star" style={{ animationDelay: `${-i * 0.6}s` }} d={`M${x} ${y - 9}l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z`} fill="#D9A73E" />)}
         {STARS.map(([x, y], i) => <path key={i} className="pt-star" style={{ animationDelay: `${-i * 0.45}s` }} d={`M${x} ${y - 9}l2.4 6.6 6.6 2.4-6.6 2.4-2.4 6.6-2.4-6.6-6.6-2.4 6.6-2.4z`} fill="#D9A73E" />)}
         <path className="pt-moon" d="M116 78a46 46 0 1 0 44 66 38 38 0 0 1-44-66z" fill="#E8BE62" />
 
+        <g className="pt-cloud-place">
         <g className="pt-cloud" fill="#FFFFFF" stroke="#E3C58E" strokeWidth="2">
           <path d="M40 330c0-20 24-28 38-16 6-30 56-32 64 0 22-8 38 6 36 16z" />
         </g>
         <g className="pt-cloud pt-cloud2" fill="#FFFFFF" stroke="#E3C58E" strokeWidth="2">
           <path d="M390 190c0-16 20-22 31-12 5-24 45-26 52 0 18-6 30 4 29 12z" />
         </g>
+        </g>
+        {wide && <g className="pt-cloud pt-cloud2" fill="#FFFFFF" stroke="#E3C58E" strokeWidth="2"><path d="M60 150c0-18 22-25 35-14 6-27 50-29 58 0 20-7 34 5 32 14z" /></g>}
 
         <g className="pt-balloon-place">
         <g className="pt-balloon">
@@ -35,9 +50,10 @@ export default function AuthArt() {
         </g>
         </g>
 
-        <path d="M0 470c90-70 190-60 280-8 100-62 220-66 320-12v250H0z" fill="#E6EFD3" />
-        <path d="M0 530c130-46 250-20 340 10 90-32 180-36 260-8v168H0z" fill="#DCE8C2" />
+        <path d="M-420 500c120-80 270-70 420-30 90-70 190-60 280-8 100-62 220-66 320-12 130-50 300-40 420 20v230H-420z" fill="#E6EFD3" />
+        <path d="M-420 545c140-50 290-40 420-15 130-46 250-20 340 10 90-32 180-36 260-8 150-40 310-30 420 5v163H-420z" fill="#DCE8C2" />
 
+        <g className="pt-horse-place">
         <g transform="translate(88 458)">
           <g className="pt-rock">
             <path d="M4 82q66 34 132 0" fill="none" stroke="#8A4B24" strokeWidth="9" strokeLinecap="round" />
@@ -50,9 +66,10 @@ export default function AuthArt() {
             <rect x="52" y="30" width="34" height="14" rx="6" fill="#A3281C" />
           </g>
         </g>
+        </g>
 
-        <rect y="606" width="600" height="94" fill="#DCE8C2" />
-        <path d="M0 606h600" stroke="#B5813F" strokeWidth="5" strokeDasharray="14 8" />
+        <rect x="-420" y="606" width="1440" height="94" fill="#DCE8C2" />
+        <path d="M-420 606h1440" stroke="#B5813F" strokeWidth="5" strokeDasharray="14 8" />
         <g className="pt-train">
           {LETTERS.map(([letter, colour], i) => (
             <g key={letter} transform={`translate(${i * 66} 0)`}>

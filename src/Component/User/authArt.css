@@ -24,9 +24,26 @@
   .pt-star{animation-duration:6s}
   .pt-puff{animation-duration:5s}
 }
-@media(max-width:767px){
-  .tn-lux .tn-playtime{height:250px}
-  /* The phone strip shows only the lower part of the scene, so the moon and balloon move down into it. */
-  .pt-moon{transform:translate(0,245px)}
-  .pt-balloon-place{transform:translate(260px,275px) scale(.45)}
+/* The scene fills the whole page and stays put while a long form scrolls over it. */
+.tn-lux.tn-recovery{display:block;background:#FFF8E8}
+.tn-lux.tn-recovery .tn-playtime{position:fixed;inset:0;z-index:0;align-self:stretch;height:100%;min-height:0;display:block;background:#FFF8E8}
+.tn-lux.tn-recovery .tn-recovery__panel{position:relative;z-index:1;min-height:100vh;box-sizing:border-box}
+/* Frosted glass: the playroom shows softly through the sign-in card. */
+.tn-lux.tn-recovery .tn-recovery__content{background:rgba(255,253,248,.55);-webkit-backdrop-filter:blur(14px) saturate(170%);backdrop-filter:blur(14px) saturate(170%);border:1px solid rgba(255,255,255,.85);border-radius:30px;outline:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.9),0 24px 60px rgba(72,42,10,.2)}
+.tn-lux.tn-recovery .MuiOutlinedInput-root,.tn-lux.tn-recovery form input:not([type=checkbox]):not(.MuiInputBase-input){border-radius:14px;background:rgba(255,255,255,.75)}
+.tn-lux.tn-recovery .tn-recovery__content .MuiButton-contained,.tn-lux.tn-recovery .tn-recovery__primary{border-radius:999px !important}
+@supports not ((backdrop-filter:blur(1px)) or (-webkit-backdrop-filter:blur(1px))){.tn-lux.tn-recovery .tn-recovery__content{background:rgba(255,253,248,.94)}}
+@media(min-width:768px){
+  .tn-lux.tn-recovery .tn-recovery__panel{justify-content:flex-end;padding-right:clamp(28px,9vw,190px)}
+  .pt-moon{transform:translate(-360px,50px)}
+  .pt-balloon-place{transform:translate(-170px,40px) scale(.85)}
+  .pt-cloud-place{transform:translate(-250px,0)}
+  .pt-horse-place{transform:translate(-300px,0)}
+  .pt-train{animation-name:pt-ride-wide;animation-duration:30s}
 }
+@keyframes pt-ride-wide{from{transform:translateX(-740px)}to{transform:translateX(1030px)}}
+@media(max-width:767px){
+  /* Room under the card for the train to go by. */
+  .tn-lux.tn-recovery .tn-recovery__panel{align-items:flex-start;padding:24px 16px 150px}
+}
+@media(max-width:767px){.tn-lux.tn-recovery .tn-recovery__content{padding-top:62px}}
