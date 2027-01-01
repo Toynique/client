@@ -4,6 +4,7 @@ import Photo from '../Storybook/Photo'
 import { themeFor } from '../Storybook/themes'
 import { priceOf, rupees } from '../Storybook/useAddToCart'
 import './checkout.css'
+import TrustBadges from '../Parts/TrustBadges'
 import { earlierLines } from '../../utils/guestCart'
 
 export const Steps = ({ at }) => (
@@ -30,6 +31,7 @@ export const Summary = ({ totals, count, children }) => (
       <div className="co-total"><dt>Total<small>Including all taxes</small></dt><dd>{rupees(totals.total)}</dd></div>
     </dl>
     {children}
+    <TrustBadges compact />
   </aside>
 )
 

@@ -1,5 +1,6 @@
 import React from 'react'
 import { Link } from 'react-router-dom'
+import TrustBadges from '../Parts/TrustBadges'
 
 // A sunny meadow: the last page of the storybook.
 const Footer = () => (
@@ -14,6 +15,7 @@ const Footer = () => (
       <p className='tn-foot-contact'>
         <a href="mailto:care@toyniquetoys.com">care@toyniquetoys.com</a>
       </p>
+      <TrustBadges />
       <nav aria-label='Footer'>
         <Link to="/">Home</Link>
         <Link to="/products">Shop all toys</Link>
