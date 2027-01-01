@@ -2,9 +2,7 @@ import React from 'react'
 import { Link } from 'react-router-dom'
 import { Art, Steps, Summary } from './Bag'
 import './checkout.css'
-
-// Buyers may be abroad and gifting to India, so their own number can be from these countries.
-const DIAL = [['IN', '🇮🇳 +91'], ['US', '🇺🇸 +1'], ['CA', '🇨🇦 +1'], ['GB', '🇬🇧 +44'], ['AU', '🇦🇺 +61'], ['AE', '🇦🇪 +971'], ['SG', '🇸🇬 +65']]
+import { DIAL } from '../../utils/dialCodes'
 
 // The first checkout step for someone who is not signed in: prove the email address, then carry on.
 export default function GuestSignIn({ lines, totals, values, codeSent, code, busy, error, onChange, onCountry, onCode, onSend, onVerify, onChangeEmail }) {
@@ -40,7 +38,7 @@ export default function GuestSignIn({ lines, totals, values, codeSent, code, bus
                 <label htmlFor="co-phone">Phone number</label>
                 <div className="co-phone">
                   <select aria-label="Country code" value={values.country.value} onChange={e => onCountry(e.target.value)}>
-                    {DIAL.map(([code, label]) => <option key={code} value={code}>{label}</option>)}
+                    {DIAL.map(([code, flag, number]) => <option key={code} value={code}>{flag} +{number}</option>)}
                   </select>
                   <input id="co-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" minLength={values.country.value === 'IN' ? 10 : 7} maxLength={values.country.value === 'IN' ? 10 : 12} value={values.phone || ''} onChange={onChange} required />
                 </div>

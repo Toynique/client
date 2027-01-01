@@ -65,7 +65,7 @@
 .tn-address-form label{display:block;flex:none;margin:0;font-size:14.5px;font-weight:700}
 .tn-address-form label small{font-weight:400;color:#7A5238}
 .tn-address-form input,.tn-address-form select,.tn-address-form textarea{display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:5px;padding:10px 14px;border:1.5px solid #E3C58E;border-radius:14px;background:#FFFFFF;color:#4A2312;font-size:16px;font-weight:400}
-.tn-address-phone{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;margin-top:-7px;flex:none}
+.tn-address-phone{display:grid;grid-template-columns:112px minmax(0,1fr);gap:10px;margin-top:-7px;flex:none}
 .tn-address-phone input{margin:0}
 .tn-address-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;flex:none}
 .tn-address .modal-footer{padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #EAD9B8}

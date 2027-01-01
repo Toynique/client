@@ -23,6 +23,7 @@ import AuthArt from './AuthArt'
 import './Forgot.css';
 import './passwordChecks.css';
 import PasswordChecks from './PasswordChecks';
+import { DIAL, fullNumber } from '../../utils/dialCodes';
 import logoImg from '/assets/img/logo-dark.png'
 
 
@@ -40,6 +41,8 @@ const SignUp = ()=>{
   const sending = useRef(false)
   const [entered, setEntered] = useState({ email: '', phone: '' })
   const [left, setLeft] = useState({})
+  const [dial, setDial] = useState('IN')
+  const [mobile, setMobile] = useState('')
   const [taken, setTaken] = useState({})
   // once a box holds a well-formed value, ask the server whether it is already registered
   const askTaken = async (name, value) => {
@@ -74,7 +77,7 @@ const SignUp = ()=>{
     const data = new FormData(event.currentTarget);
     const dataObj ={
       email: data.get("email"),
-      phone: data.get("phone"),
+      phone: fullNumber(dial, data.get("phone")),
       name: data.get("name"),
       password: data.get("password"),
       isVerify : 0
@@ -172,16 +175,34 @@ const SignUp = ()=>{
                             autoComplete="email"
                           />
                         </Grid>
-                        <Grid item xs={12}>
+                        <Grid item xs={4}>
                           <TextField
-                            {...watch('phone')}
+                            select fullWidth id="dial" label="Code" value={dial}
+                            SelectProps={{ native: true }} inputProps={{ 'aria-label': 'Country code' }}
+                            onChange={event => {
+                              const country = event.target.value
+                              setDial(country)
+                              setEntered(value => ({ ...value, phone: fullNumber(country, mobile) }))
+                            }}
+                          >
+                            {DIAL.map(([country, flag, code]) => <option key={country} value={country}>{flag} +{code}</option>)}
+                          </TextField>
+                        </Grid>
+                        <Grid item xs={8}>
+                          <TextField
+                            value={mobile}
+                            onChange={event => {
+                              setMobile(event.target.value)
+                              setEntered(value => ({ ...value, phone: fullNumber(dial, event.target.value) }))
+                            }}
+                            onBlur={() => setLeft(value => ({ ...value, phone: true }))}
                             error={Boolean(phoneError)} helperText={phoneError}
                             required
                             fullWidth
                             id="phone"
                             label="Mobile No."
                             name="phone"
-                            autoComplete="phone"
+                            type="tel" autoComplete="tel-national"
                           />
                         </Grid>
                         <Grid item xs={12}>

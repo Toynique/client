@@ -10,5 +10,8 @@ const usableEmail = email => {
 }
 
 export const emailProblem = email => usableEmail(String(email || '').trim()) ? '' : 'Please check your email address. It should look like name@example.com.'
-export const phoneProblem = phone => /^(\+?91|0)?[6-9]\d{9}$/.test(String(phone || '').replace(/[\s-]/g, ''))
-  ? '' : 'Please enter a 10-digit mobile number.'
+export const phoneProblem = phone => {
+  const digits = String(phone || '').replace(/[\s-]/g, '')
+  if (/^(\+?91|0)?[6-9]\d{9}$/.test(digits) || /^\+(?!91)[1-9]\d{7,14}$/.test(digits)) return ''
+  return digits.startsWith('+') && !digits.startsWith('+91') ? 'Please check your mobile number.' : 'Please enter a 10-digit mobile number.'
+}
