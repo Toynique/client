@@ -2,7 +2,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Button } from "react-bootstrap";
 import axios from "axios";
 import { Url } from "../../url/url";
-import Swal from "sweetalert2";
+import { notice } from '../../utils/notice';
 import { useDispatch, useSelector } from "react-redux";
 import { addressdata } from "../../redux/slice/address";
 import UpdateUser from "../Utils/UpdateUser";
@@ -117,13 +117,7 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
         const token = localStorage.getItem("usertoken");
         if (!token) throw new Error("Please sign in again to continue.");
         const response = await axios.post(`${Url}/api/address`, {...inputValue, secondaryNumber: fullNumber(DIAL, otherCountry, otherNumber), userId : userData._id, address: joinStreet(home.flat, home.building, inputValue.address) }, { headers: { Authorization: `Bearer ${token}` } }) 
-        Swal.fire({
-            position: "top-end",
-            icon: "success",
-            title: editing ? "Address updated" : "Address saved",
-            showConfirmButton: false,
-            timer: 1500
-          });
+        notice(editing ? 'Address updated' : 'Address saved', 'Your toys know where to go now.')
         }
         setInputValue(defaultValueObj)
         setHome({ flat: '', building: '' })
@@ -135,13 +129,7 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
         handleClose()
     } catch (error) {
         console.log(error);
-        Swal.fire({
-            position: "top-end",
-            icon: "error",
-            title: "Could not save the address",
-            showConfirmButton: false,
-            timer: 1500
-          });
+        notice('Could not save the address', 'Please try again.', { kind: 'bad', time: 4000 })
     }
     // console.log("Add Address submit function", inputValue);
   }

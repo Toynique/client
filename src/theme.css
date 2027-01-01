@@ -264,3 +264,17 @@ sup.tn-tm{position:static;top:auto;font-size:.55em;line-height:0;vertical-align:
 /* bulk orders: a quiet line above the address, each on its own row */
 .tn-footer p.tn-foot-contact{display:flex;flex-direction:column;align-items:center;gap:2px}
 .tn-footer .tn-foot-contact>span{font-size:14px;font-weight:400}
+/* the card that confirms a saved address */
+.tn-note{position:fixed;left:50%;top:calc(96px + env(safe-area-inset-top,0px));z-index:20000;transform:translateX(-50%);display:flex;align-items:center;gap:14px;width:max-content;max-width:calc(100vw - 32px);padding:14px 22px 16px 16px;overflow:hidden;border:2px solid #E3C58E;border-radius:22px;background:#FFF8E8;box-shadow:0 14px 34px rgba(60,35,5,.22);color:#4A2312;cursor:pointer;animation:tn-note-in .35s cubic-bezier(.2,1.3,.4,1)}
+.tn-note svg{flex:none;width:44px;height:44px}
+.tn-note circle{fill:#5C8A4A}
+.tn-note--bad circle{fill:#A4262C}
+.tn-note path{fill:none;stroke:#FFF8E8;stroke-width:3;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:1;animation:tn-note-draw .45s .2s ease-out both}
+.tn-note span{display:block;text-align:left}
+.tn-note b{display:block;font:400 19px/1.3 'Young Serif',Georgia,serif}
+.tn-note small{display:block;font:400 14px/1.4 'Nunito',sans-serif;color:#7A5238}
+.tn-note i{position:absolute;left:0;bottom:0;width:100%;height:3px;background:#D9A53F;transform-origin:left;animation:tn-note-time linear forwards}
+@keyframes tn-note-in{from{opacity:0;transform:translate(-50%,-14px)}}
+@keyframes tn-note-draw{from{stroke-dashoffset:1}}
+@keyframes tn-note-time{to{transform:scaleX(0)}}
+@media (prefers-reduced-motion:reduce){.tn-note,.tn-note path{animation:none}}
