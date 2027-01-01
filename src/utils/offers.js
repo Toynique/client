@@ -4,12 +4,15 @@ export const OFFER = { code: 'WELCOME10', percent: 10, until: '2027-01-31T23:59:
 const KEY = 'tnOfferSeen'
 const showsOn = path => path === '/' || path === '/products' || path.startsWith('/products/') || path.startsWith('/productview/')
 
-// Each browser is greeted once per offer, and never in the middle of signing in or paying.
+// Each browser is greeted once a day, and never in the middle of signing in or paying.
+// The day is the visitor's own calendar day.
+const seenMark = now => `${OFFER.code}|${now.getFullYear()}-${now.getMonth() + 1}-${now.getDate()}`
+
 export function offerToShow(path, storage, now = new Date()) {
   if (!showsOn(path) || now > new Date(OFFER.until)) return null
-  try { return storage.getItem(KEY) === OFFER.code ? null : OFFER } catch { return null }
+  try { return storage.getItem(KEY) === seenMark(now) ? null : OFFER } catch { return null }
 }
 
-export function rememberOffer(storage) {
-  try { storage.setItem(KEY, OFFER.code) } catch { /* private browsing: it may greet again */ }
+export function rememberOffer(storage, now = new Date()) {
+  try { storage.setItem(KEY, seenMark(now)) } catch { /* private browsing: it may greet again */ }
 }

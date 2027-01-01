@@ -48,7 +48,7 @@ export default function WelcomeOffer() {
           </svg>
         </div>
         <h2 id="tn-offer-title">Welcome! Have {offer.percent}% off</h2>
-        <p>A little gift for your first visit to Toynique.</p>
+        <p>A little gift for you from Toynique.</p>
         <div className="tn-offer-ticket">
           <b>{offer.code}</b>
           <button type="button" onClick={copy}>{copied ? 'Copied' : 'Copy code'}</button>
