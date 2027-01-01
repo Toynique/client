@@ -275,13 +275,13 @@
 @media (prefers-reduced-motion:reduce){.sb-heart svg,.wishicon svg{animation:none!important}}
 
 /* add to cart under each toy: the cell is now the card */
-.sb-shop .sb-cell{flex-direction:column;background:#FFFFFF;border-radius:24px;padding-bottom:14px;transition:transform .25s,box-shadow .25s}
-.sb-shop .sb-cell:hover{transform:translateY(-6px);box-shadow:0 14px 24px rgba(90,50,10,.18)}
-.sb-shop .sb-cell>.sb-item{padding-bottom:12px;background:none}
-.sb-shop .sb-cell>.sb-item:hover{transform:none;box-shadow:none}
-.sb-shop .sb-acts{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px}
-.sb-shop .sb-acts>.sb-quick{flex:1 1 auto;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:auto;margin:0;min-height:42px;padding:0 8px;font-size:14px;white-space:nowrap}
-@media (max-width:575px){.sb-shop .sb-acts{gap:5px;padding:0 6px}.sb-shop .sb-acts>.sb-quick{padding:0 3px;font-size:12px}}
+:is(.sb-shop,.sb-toycard) .sb-cell{flex-direction:column;background:#FFFFFF;border-radius:24px;padding-bottom:14px;transition:transform .25s,box-shadow .25s}
+:is(.sb-shop,.sb-toycard) .sb-cell:hover{transform:translateY(-6px);box-shadow:0 14px 24px rgba(90,50,10,.18)}
+:is(.sb-shop,.sb-toycard) .sb-cell>.sb-item{padding-bottom:12px;background:none}
+:is(.sb-shop,.sb-toycard) .sb-cell>.sb-item:hover{transform:none;box-shadow:none}
+:is(.sb-shop,.sb-toycard) .sb-acts{display:flex;flex-wrap:wrap;gap:6px;padding:0 10px}
+:is(.sb-shop,.sb-toycard) .sb-acts>.sb-quick{flex:1 1 auto;display:flex;align-items:center;justify-content:center;box-sizing:border-box;width:auto;margin:0;min-height:42px;padding:0 8px;font-size:14px;white-space:nowrap}
+@media (max-width:575px){:is(.sb-shop,.sb-toycard) .sb-acts{gap:5px;padding:0 6px}:is(.sb-shop,.sb-toycard) .sb-acts>.sb-quick{padding:0 3px;font-size:12px}}
 @media (max-width:991px){.sb-root .sb-room .sb-wrap{padding-top:64px}.sb-root .sb-room .sb-skip{justify-content:center;padding:18px 16px 0}}
 .sb-sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
 
@@ -360,3 +360,13 @@
 .sb-newname{border-radius:10px;animation:sb-newname 3.2s ease both}
 @keyframes sb-newname{0%{background:rgba(255,255,255,0);box-shadow:0 0 0 0 rgba(255,255,255,0)}25%,70%{background:rgba(255,255,255,.75);box-shadow:0 0 0 8px rgba(255,255,255,.75),0 0 30px 14px rgba(255,214,102,.9)}100%{background:rgba(255,255,255,0);box-shadow:0 0 0 0 rgba(255,255,255,0)}}
 @media (prefers-reduced-motion:reduce){.sb-balloons svg{animation-duration:26s!important}}
+
+/* The same card on Shop all toys, categories and characters. */
+.sb-toycard{height:100%;font-family:Nunito,sans-serif;color:#4A2312}
+.sb-toycard .sb-cell{height:100%}
+.sb-toycard a.sb-item{color:#4A2312;text-decoration:none}
+.sb-toycard .sb-acts{margin-top:auto}
+.sb-toycard a.sb-tab.sb-more{color:#4A2312 !important}
+@media (max-width:575px){.sb-toycard .sb-item{padding:8px 8px 12px}.sb-toycard .sb-item>span{padding:6px}}
+.sb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,40%),1fr));gap:18px;max-width:1152px;margin:0 auto}
+@media (max-width:575px){.sb-cards{gap:10px}}

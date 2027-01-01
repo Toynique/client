@@ -78,9 +78,9 @@ const ProductsCategory = () => {
           <div className="flex-grow-1 border borderPrimarySecond"></div>
         </div>}
         {visibleProducts.length > 0 ?
-        <div className="row">
+        <div className='sb-cards'>
           {visibleProducts.map((item, index) => (
-            <div key={item._id || index} className='col-lg-3 col-sm-4 col-6 p-2'>
+            <div key={item._id || index}>
               <ProductSmall productData={item} />
             </div>
           ))}

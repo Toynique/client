@@ -1,154 +1,41 @@
-import React, { useEffect, useState } from 'react'
-import { productParagraphs } from '../../utils/productText';
-import { Modal, Button } from 'react-bootstrap'; 
-import { CSSTransition } from 'react-transition-group'; 
-import { Link, useNavigate } from 'react-router-dom'  
+import React from 'react'
+import { Link } from 'react-router-dom'
 import useWishlist from '../Storybook/useWishlist'
-import UserAddressUpdateModel from './UserAddressUpdateModel';
-import AddedPanel from '../Storybook/AddedPanel';
-import useAddToCart, { priceOf, rupees } from '../Storybook/useAddToCart';
-import Slider from 'react-slick';
+import useAddToCart, { priceOf, rupees } from '../Storybook/useAddToCart'
+import AddedPanel from '../Storybook/AddedPanel'
+import Heart from '../Storybook/Heart'
 import Photo from '../Storybook/Photo'
+import { themeFor, shortName } from '../Storybook/themes'
+import '../Storybook/storybook.css'
 
-
-const ProductSmall = (props) => {
-    const navigation = useNavigate()
-    const {productData, newActive, saleActive=true} = props
-    const [showModal, setShowModal] = useState(false)
-    const [loginReason, setLoginReason] = useState('cart')
-    const [auth, setAuth]= useState(false)
-    const [showSlider, setShowSlider] = useState(false)
-
+// The same toy card as the home page's "Take a friend home".
+const ProductSmall = ({ productData: product }) => {
     const wishlist = useWishlist()
-    const saved = wishlist.isSaved(productData._id)
     const { add, added, close } = useAddToCart()
+    const theme = themeFor(product)
+    const name = shortName(product)
+    const signedIn = localStorage.getItem('usertoken') && localStorage.getItem('userdata')
+    const inStock = product.totalProduct > 0
 
-    var settings = {
-      autoplay: true,
-      autoplaySpeed: 1500,
-      dots: false,
-      infinite: true,
-      speed: 1000,
-      slidesToShow: 1,
-      slidesToScroll: 1, 
-      pauseOnHover: false,
-    pauseOnFocus: false,
-    };
-
-    const productMouseEnter = ()=>{ 
-      setShowSlider(true)
-    }
-    const productMouseExist = ()=>{ 
-      setShowSlider(false)
-    }
-
-    useEffect(()=>{
-      authCheck()
-    },[])
-
-    const authCheck = ()=>{
-      const userdata = localStorage.getItem('userdata') 
-        const usertoken = localStorage.getItem('usertoken')
-        if(userdata && usertoken){
-          setAuth(true)
-        }
-        else{
-          setAuth(false)
-        }
-    }
-    const handleShow = (reason = 'cart') =>{
-        setLoginReason(reason) 
-        setShowModal(true)
-      }; 
-    const handleClose = () => setShowModal(false) 
-    const logInFunc = ()=>{ 
-        localStorage.setItem('locationHistory', window.location.pathname)
-        navigation('/login')
-    }
-
-
-   
   return (
-    <div className="toy-card p-2">
+    <div className="sb-toycard">
         <AddedPanel product={added} onClose={close} />
-        <div className='text-center d-block product-img-box'>
-            <Link to={`/productview/${productData.slug}/${productData._id}`} onMouseEnter={productMouseEnter} onMouseLeave={productMouseExist} > 
-                <Slider {...settings} className='w-100' >
-                {!showSlider ? 
-                <Photo src={productData.thumbnailImage} width={640} loading="lazy" alt={productData.altTag || productData.productName} className='border img-fluid h-100 w-100' /> :
-                  productData.images?.map((productImage, i)=>(
-                    <Photo key={i} src={productImage} width={640} loading="lazy" alt={productData.altTag || productData.productName} className='border img-fluid h-100 w-100'/>
-                  )) 
-                  }
-                </Slider>  
-            </Link>
-            <div className="saveicon">
-              <button className=' btn border-0 p-1 lh-1 text-muted wishicon d-block' type='button' disabled={wishlist.busy} aria-pressed={Boolean(saved)} aria-label={saved ? 'Remove from wishlist' : 'Add to wishlist'} onClick={()=>wishlist.toggle(productData._id)} > 
-              <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true" fill={saved ? '#e54865' : 'none'} stroke={saved ? '#e54865' : 'currentColor'} strokeWidth="1.8"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/></svg>
-              </button>
-              {/* {auth? 
-            <button className=' btn border-0 p-1 lh-1 text-muted carticon d-block' onClick={()=>addtocart(productData)}> 
-              <img src={cartIcon} alt="image" />
-              </button> : 
-            <button className=' btn border-0 p-1 lh-1 text-muted carticon d-block' onClick={()=>addMyCart(productData)}> 
-              <img src={cartIcon} alt="image" />
-              </button> } */}
-            </div>
-
-            {newActive && <div className="newIcon position-absolute top-0 start-0 bgPrimary text-white py-0 px-1 fs-12 text-uppercase"> 
-                <small className='text-uppercase'>new</small>
-                </div>}
-            {saleActive && productData.discount > 0 ?
-            <div className="newIcon position-absolute top-0 start-0 bgDanger text-white py-0 px-lg-2 px-1  text-uppercase fs-12">  
-                <small className='text-uppercase align-items-center'>Flat {productData.discount} 
-                </small>
-            </div>: null}
-            {!(productData.totalProduct > 0) ?
-            <div className="position-absolute bottom-0 start-50 translate-middle-x bgPrimarySecond text-white px-3 text-uppercase max-width">out of stock</div>:null}
-        </div>
-        <div className='category-name-box '> 
-            <Link to={`/productview/${productData.slug}/${productData._id}`} className='pt-2 d-block text-center'>{productData.productName}</Link>
-        </div>
-        <div className='category-name-box'> 
-            <Link to={`/productview/${productData.slug}/${productData._id}`} className='pt-lg-2 pt-1 d-block mb-lg-2 mb-1 text-ellipsis'>{productParagraphs(productData)[0]}</Link>
-        </div>
-        
-        <p className='toy-card-price'>
-            <b>{rupees(priceOf(productData))}</b>
-            {productData.discount > 0 && <><s>{rupees(productData.salePrice)}</s> <span>{productData.discount}% off</span></>}
-        </p>
-        <div className='toy-card-actions'>
-          <button type="button" className="rounded-pill btn btnPrimary" onClick={()=>add(productData)}>Add to cart</button>
-          {/* <Link className="rounded-pill btn btnPrimary py-1 px-3 fs-14 fs-sm-8 flex-grow-1" to={`/checkout?productId=${productData._id}`} >Quick Buy</Link> */}
-          <Link className="rounded-pill btn toy-card-buy" to={`${auth ? `/quick-buy/${productData._id}` :  `/checkout?productId=${productData._id}` }`} >Buy now</Link>
-        </div>
-
-        <CSSTransition
-      in={showModal}
-      timeout={900}
-      classNames="popup"
-      unmountOnExit
-    >
-      <Modal show={showModal} onHide={handleClose} centered animation={true} aria-labelledby="toynique-login-title">
-        <Modal.Header closeButton className="border-0 pb-0" />
-        <Modal.Body className="text-center px-4 pt-0 pb-4">
-          <div className="d-inline-flex align-items-center justify-content-center rounded-circle mb-3" style={{width:64,height:64,background:'#f8efeb',color:'#542416'}}>
-            <i aria-hidden="true" className={loginReason === 'wishlist' ? 'fa-regular fa-heart fa-xl' : 'fa-solid fa-cart-shopping fa-xl'} />
+        <div className="sb-cell">
+          <Link to={`/productview/${product.slug}/${product._id}`} className="sb-item">
+            <span style={{ background: theme.tint }}><span><Photo src={product.images?.[0] || product.thumbnailImage} width={640} alt={product.altTag || product.productName} loading="lazy" /></span></span>
+            <strong>{name}</strong>{theme.animal && <em>the {theme.animal}</em>}<b>{rupees(priceOf(product))}</b>
+            {product.discount > 0 && <small><s>{rupees(product.salePrice)}</s> {product.discount}% off</small>}
+          </Link>
+          <div className="sb-acts">
+            <button type="button" className="sb-tab sb-go sb-quick" disabled={!inStock} onClick={() => add(product)}>
+              {inStock ? <>Add to cart<span className="sb-sr"> {name}</span></> : 'Out of stock'}
+            </button>
+            {inStock && <Link className="sb-tab sb-more sb-quick" to={signedIn ? `/quick-buy/${product._id}` : `/checkout?productId=${product._id}`}>Buy now<span className="sb-sr"> {name}</span></Link>}
           </div>
-          <h2 id="toynique-login-title" className="fs-4 fw-semibold mb-2" style={{color:'#542416'}}>{loginReason === 'wishlist' ? 'Save a little happiness' : 'Ready to shop?'}</h2>
-          <p className="text-muted mb-4">{loginReason === 'wishlist' ? 'Sign in to save your favourite cuddly companions and find them whenever you return.' : 'Sign in to keep your shopping cart and continue your order.'}</p>
-          <button type="button" className="btn w-100 rounded-pill py-2 fw-semibold text-white" style={{background:'#542416'}} onClick={logInFunc}>Sign in / Create an account</button>
-          <button type="button" className="btn w-100 mt-2 text-muted" onClick={handleClose}>Continue shopping</button>
-        </Modal.Body>
-      </Modal>
-    </CSSTransition>
+          <Heart saved={wishlist.isSaved(product._id)} name={name} disabled={wishlist.busy} onClick={() => wishlist.toggle(product._id)} />
+        </div>
     </div>
   )
 }
-
-ProductSmall.defaultProps = {
-    // saleActive: true,
-    newActive:false
-  };
 
 export default ProductSmall

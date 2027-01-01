@@ -87,9 +87,9 @@ const ProductsPage = () => {
           </div>
 
           {visibleProducts.length > 0 ? (
-            <div className='row g-2 g-md-3'>
+            <div className='sb-cards'>
               {visibleProducts.map(item => (
-                <div key={item._id} className='col-6 col-sm-4 col-lg-3'>
+                <div key={item._id}>
                   <ProductSmall productData={item} newActive={queryKey === 'newarrivals' || sortBy === 'newArrival'} />
                 </div>
               ))}
