@@ -12,10 +12,20 @@ import { placeFromPin } from "../../utils/pinLookup";
 const defaultValueObj = {"country": { value: 'IN', label: 'India', code: '+91' }, nearBy : "", receiver : "", address : "",  state : "", city : "", pincode : "",  primaryNumber : "", secondaryNumber : "" 
 }
 
-const AddAddressModel = ({ show, handleClose }) => {
+// A saved address, as the form needs it (every field a string).
+const formFrom = saved => {
+  const values = Object.fromEntries(Object.entries(defaultValueObj).map(([key, blank]) =>
+    [key, key === 'country' ? saved.country || blank : String(saved[key] ?? '')]))
+  return { ...values, _id: saved._id }
+}
+
+// With `editing` set, the window changes that saved address; without it, it adds a new one.
+const AddAddressModel = ({ show, handleClose, editing }) => {
     const dispatch = useDispatch()
 
-    const [inputValue, setInputValue] = useState(defaultValueObj)  
+    const [inputValue, setInputValue] = useState(() => editing ? formFrom(editing) : defaultValueObj)
+    // an address being edited keeps its saved city and state until the PIN code is changed
+    const savedPin = editing ? String(editing.pincode ?? '') : ''
   const allStateArr = [
     "Andaman and Nicobar Islands",
     "Andhra Pradesh",
@@ -57,7 +67,7 @@ const AddAddressModel = ({ show, handleClose }) => {
   // Six digits of an Indian PIN code fill in city and state. Both stay editable.
   const pin = inputValue.country.value === 'IN' && /^[1-9][0-9]{5}$/.test(inputValue.pincode) ? inputValue.pincode : ''
   useEffect(() => {
-    if (!pin) return
+    if (!pin || pin === savedPin) return
     const stop = new AbortController()
     fetch(`https://api.postalpincode.in/pincode/${pin}`, { signal: stop.signal })
       .then(res => res.json())
@@ -86,7 +96,7 @@ const AddAddressModel = ({ show, handleClose }) => {
         Swal.fire({
             position: "top-end",
             icon: "success",
-            title: "Address saved",
+            title: editing ? "Address updated" : "Address saved",
             showConfirmButton: false,
             timer: 1500
           });
@@ -111,7 +121,7 @@ const AddAddressModel = ({ show, handleClose }) => {
   return (
     <Modal show={show} onHide={handleClose} className="tn-address" fullscreen="sm-down" scrollable centered>
       <Modal.Header closeButton>
-        <Modal.Title as="h2">New delivery address</Modal.Title>
+        <Modal.Title as="h2">{editing ? 'Edit address' : 'New delivery address'}</Modal.Title>
       </Modal.Header>
       <form className="tn-address-form" onSubmit={submitAddress}>
         <Modal.Body>
@@ -148,7 +158,7 @@ const AddAddressModel = ({ show, handleClose }) => {
           </label>
         </Modal.Body>
         <Modal.Footer>
-          <Button type="submit">Save address</Button>
+          <Button type="submit">{editing ? 'Save changes' : 'Save address'}</Button>
         </Modal.Footer>
       </form>
     </Modal>

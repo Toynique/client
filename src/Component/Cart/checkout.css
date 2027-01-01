@@ -42,6 +42,10 @@
 .co-option input{flex:none;width:20px;height:20px;margin-top:2px;accent-color:#4A2312}
 .co-option>span{min-width:0;overflow-wrap:anywhere}
 .co-option b{display:block}
+.co-address{position:relative}
+.co-address .co-option{padding-right:82px}
+.co-address .co-option:has(input:checked){padding-right:81px}
+.co-edit{position:absolute;top:12px;right:12px;min-width:58px;min-height:40px;padding:0 14px;border:1.5px solid #E3C58E;border-radius:999px;background:#FFFFFF;color:#4A2312;font-size:14px;font-weight:700}
 .co-option input[name="address"]+span b{text-transform:capitalize}
 .co-option span span{display:block;font-size:14.5px;color:#7A5238}
 .co-add{width:100%;min-height:50px;margin-top:12px;border:1.5px dashed #B5813F;border-radius:18px;background:none;color:#4A2312;font-weight:700}

@@ -9,7 +9,7 @@ const PAYMENTS = [
   { value: 'cod', title: 'Cash on Delivery', note: 'Pay when your toy reaches you' }
 ]
 
-export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onPlace }) {
+export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEditAddress, onPlace }) {
   const user = useSelector(store => store.user[0])
   const addresses = useSelector(store => store.address.data)
   const list = Array.isArray(addresses) ? addresses : []
@@ -41,7 +41,8 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onPl
             {error && <p className="co-error" role="alert">{error}</p>}
             <div className="co-options" role="radiogroup" aria-labelledby="co-address-title">
               {list.map(item => (
-                <label key={item._id} className="co-option">
+                <div key={item._id} className="co-address">
+                <label className="co-option">
                   <input type="radio" name="address" checked={address?._id === item._id} onChange={() => { setChosen(item._id); setError('') }} />
                   <span>
                     <b>{item.receiver}</b>
@@ -49,6 +50,8 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onPl
                     <span>Phone {[item.primaryNumber, item.secondaryNumber].filter(Boolean).join(', ')}</span>
                   </span>
                 </label>
+                <button type="button" className="co-edit" aria-label={`Edit address of ${item.receiver}`} onClick={() => onEditAddress(item)}>Edit</button>
+                </div>
               ))}
             </div>
             <button type="button" className="co-add" onClick={onAddAddress}>+ Add a new address</button>

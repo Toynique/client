@@ -42,6 +42,7 @@ const Profile = () => {
   const [userId, setUserId] = useState();
   const [ratingModal, setRatingModal] = useState(false)
   const [showAddressModel, setShowAddressModel] = useState(false);
+  const [editingAddress, setEditingAddress] = useState(null);
   const [myRatingProducts, setMyRatingProducts] = useState([]);
   const [ratingFormValue, setRatingFormValue] = useState()
   const [ratingErr, setRatingErr] = useState('')
@@ -421,6 +422,7 @@ const Profile = () => {
       <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
       <UserAddressUpdateModel show={showUpdateAddressModel} handleClose={handleCloseUpdateAddressModel} />
       <AddAddressModel show={showAddressModel} handleClose={handleCloseAddressModel} />
+      {editingAddress && <AddAddressModel show editing={editingAddress} handleClose={() => setEditingAddress(null)} />}
       <main className="tn-account">
         <header className="tn-account-head">
           <h1>Hello, {user?.name ? user.name.trim().split(/\s+/)[0] : 'there'}</h1>
@@ -443,7 +445,10 @@ const Profile = () => {
                 <div className="tn-saved-item" key={addressValue._id}>
                   <p>{addressValue.address}, {addressValue.city}, {addressValue.state}, {addressValue.pincode}</p>
                   <p>{[addressValue.primaryNumber, addressValue.secondaryNumber].filter(Boolean).join(', ')}</p>
-                  <button type="button" className="tn-link tn-danger" onClick={() => removeAddressFunc(addressValue._id)}>Remove</button>
+                  <div className="tn-row">
+                    <button type="button" className="tn-link" onClick={() => setEditingAddress(addressValue)}>Edit</button>
+                    <button type="button" className="tn-link tn-danger" onClick={() => removeAddressFunc(addressValue._id)}>Remove</button>
+                  </div>
                 </div>
               ))}
             </details>}
