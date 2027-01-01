@@ -112,7 +112,7 @@ const ProductView = () => {
                 {ratingData && (
                   <div className="d-flex align-items-center">
                     <Rating name="half-rating-read" defaultValue={ratingData.avrageRating} precision={0.5} readOnly />
-                    <small className="ms-2">({ratingData.avrageRating}) {ratingData.totalRatingCount} Reviews</small>
+                    <small className="ms-2">({ratingData.avrageRating}) {ratingData.totalRatingCount} {ratingData.totalRatingCount === 1 ? 'rating' : 'ratings'}</small>
                   </div>
                 )}
                 {theme.rhyme.length > 0 && <p className="sb-rhyme">{theme.rhyme[0]}<br />{theme.rhyme[1]}</p>}

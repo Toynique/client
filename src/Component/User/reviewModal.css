@@ -23,3 +23,5 @@
 .tn-review-done .tn-link{margin-top:10px}
 @media(prefers-reduced-motion:reduce){.tn-review-pick button{transition:none}.tn-review-pick button:hover{transform:none}}
 .tn-review-done p{margin:0 0 16px}
+.tn-review label.tn-review-consent{display:flex;gap:10px;align-items:flex-start;margin-bottom:12px;font-weight:400;font-size:14px}
+.tn-review-consent input{width:20px;height:20px;flex:none;accent-color:#3D6890}

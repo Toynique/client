@@ -1,19 +1,27 @@
 import React, { useEffect, useState } from 'react'
 import allReviews from '../../data/reviews'
+import axios from 'axios'
+import { Url } from '../../url/url'
 import './storybook.css'
 
-const MINIMUM = 3
+const MINIMUM = 1
 const stillPreferred = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
 
 export default function Reviews({ reviews = allReviews }) {
-  const shown = reviews.filter(review => review.consent === true && review.name && review.text)
+  const [chosen, setChosen] = useState([])
+  useEffect(() => {
+    let current = true
+    axios.get(`${Url}/api/rating/home`).then(({ data }) => { if (current && Array.isArray(data)) setChosen(data) }).catch(() => {})
+    return () => { current = false }
+  }, [])
+  const shown = [...chosen, ...reviews].filter(review => review.consent === true && review.name && review.text)
   const [at, setAt] = useState(0)
   const [playing, setPlaying] = useState(() => !stillPreferred())
   const [held, setHeld] = useState(false)
   const count = shown.length
 
   useEffect(() => {
-    if (!playing || held || count < MINIMUM) return undefined
+    if (!playing || held || count < 2) return undefined
     const timer = setInterval(() => setAt(current => (current + 1) % count), 6000)
     return () => clearInterval(timer)
   }, [playing, held, count])
@@ -38,11 +46,11 @@ export default function Reviews({ reviews = allReviews }) {
         ))}
       </div>
       <div className="sb-reviews__controls">
-        {shown.map((review, index) => (
+        {count > 1 && shown.map((review, index) => (
           <button type="button" key={review.id} className="sb-reviews__dot" aria-label={`Show review ${index + 1}`}
             aria-current={index === at % count} onClick={() => setAt(index)} />
         ))}
-        <button type="button" className="sb-reviews__play" onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : 'Play'}</button>
+        {count > 1 && <button type="button" className="sb-reviews__play" onClick={() => setPlaying(!playing)}>{playing ? 'Pause' : 'Play'}</button>}
       </div>
     </section>
   )

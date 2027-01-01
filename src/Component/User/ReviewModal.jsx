@@ -20,6 +20,8 @@ export default function ReviewModal({ items, onClose }) {
   const [stars, setStars] = useState(0)
   const [comment, setComment] = useState('')
   const [earlier, setEarlier] = useState(false)
+  const [consent, setConsent] = useState(false)
+  const [waiting, setWaiting] = useState(false)
   const [error, setError] = useState('')
   const [sending, setSending] = useState(false)
   const [done, setDone] = useState(false)
@@ -29,13 +31,13 @@ export default function ReviewModal({ items, onClose }) {
   // Saving replaces this customer's review of the toy, so show what they wrote before.
   useEffect(() => {
     let current = true
-    setStars(0); setComment(''); setEarlier(false); setError(''); setDone(false)
+    setStars(0); setComment(''); setConsent(false); setEarlier(false); setError(''); setDone(false)
     if (!id) return
-    axios.get(`${Url}/api/rating/productrating?productId=${id}`).then(({ data }) => {
-      const mine = Array.isArray(data) && data.find(review => review.userId === readUser()?._id)
-      if (!current || !mine) return
+    axios.get(`${Url}/api/rating/mine?productId=${id}`).then(({ data: mine }) => {
+      if (!current || !mine?.rating) return
       setStars(value => value || Number(mine.rating))
       setComment(value => value || mine.comment || '')
+      setConsent(mine.homeConsent === true)
       setEarlier(true)
     }).catch(() => {})
     return () => { current = false }
@@ -48,7 +50,8 @@ export default function ReviewModal({ items, onClose }) {
     if (!user) return setError('Please log in again to send your review.')
     setError(''); setSending(true)
     try {
-      await axios.post(`${Url}/api/rating/create`, { productId: id, rating: stars, comment: comment.trim(), userId: user._id, userName: user.name })
+      const { data } = await axios.post(`${Url}/api/rating/create`, { productId: id, rating: stars, comment: comment.trim(), homeConsent: consent && Boolean(comment.trim()), userId: user._id, userName: user.name })
+      setWaiting(data?.status === 'pending')
       setDone(true)
       dispatch(ratingdata())
     } catch {
@@ -69,7 +72,7 @@ export default function ReviewModal({ items, onClose }) {
           <div className="tn-review-done" role="status">
             <h2>Thank you!</h2>
             <p className="tn-review-stars" aria-label={`${stars} out of 5 stars`}>{'★'.repeat(stars)}</p>
-            <p>Your review of {shortName(toy)} is saved. It helps other parents choose.</p>
+            <p>Your review of {shortName(toy)} is saved.{waiting ? ' We\u2019ll check it before it appears on the website.' : ' It helps other parents choose.'}</p>
             <button type="button" className="btn btn-primary" onClick={onClose}>Done</button>
             {others.length > 0 && <button type="button" className="tn-link" onClick={() => setToyId(others[0]._id)}>Rate {shortName(others[0])} too</button>}
           </div>
@@ -85,9 +88,10 @@ export default function ReviewModal({ items, onClose }) {
             <p className="tn-review-word">{WORDS[stars] || 'Tap a star'}</p>
             <label htmlFor="tn-review-comment">Tell other parents about it <small>(optional)</small></label>
             <textarea id="tn-review-comment" rows="3" maxLength="2000" placeholder="What does your little one love about it?" value={comment} onChange={e => setComment(e.target.value)} />
+            <label className="tn-review-consent"><input type="checkbox" checked={consent} onChange={e => setConsent(e.target.checked)} /> You may show my first name and review on your home page</label>
             {error && <p className="tn-review-error" role="alert">{error}</p>}
             <button type="submit" className="btn btn-primary" disabled={sending}>{sending ? 'Sending…' : earlier ? 'Update my review' : 'Send my review'}</button>
-            <p className="tn-review-note">Your name and review appear on this toy's page.</p>
+            <p className="tn-review-note">We may check reviews before they appear, with your name, on this toy's page.</p>
           </form>
         )}
       </Modal.Body>
