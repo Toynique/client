@@ -40,7 +40,7 @@ export const STORIES = [
     tint: '#E1F0D9',
     toys: ['trunks', 'hunk'],
     body: [
-      { h: 'The age on the label' }, { p: 'Buy for the age printed on the toy. Toynique toys are for ages 12 months and up. For babies under 12 months, keep soft toys out of the cot while they sleep.' },
+      { h: 'The age on the label' }, { p: 'Buy for the age printed on the toy. Toynique toys are for ages 3 years and up. They are not made for babies or children under 3.' },
       { h: 'The safety mark' }, { p: 'In India, toys need a BIS (ISI) mark with a licence number. You can look the number up in the BIS Care app.' },
       { h: 'Seams and small parts' }, { p: 'Gently pull at the seams, eyes, nose and anything stitched on. Nothing should give way. Repeat the check now and then as the toy gets older.' },
       { h: 'The care label' }, { p: 'Read it before the first wash. Let the toy dry fully before it goes back to your child.' }
