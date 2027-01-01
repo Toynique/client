@@ -141,3 +141,5 @@
 .co-coupon.is-applied b{display:block;font-size:18px}
 .co-coupon.is-applied .co-link{color:#A3281C}
 @media (max-width:640px){.co-coupon{padding:18px 20px}}
+
+.co-or{margin:6px 0 12px}

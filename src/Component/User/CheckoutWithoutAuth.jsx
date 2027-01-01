@@ -121,22 +121,21 @@ export default function CheckoutWithoutAuth() {
             navigate('/cart?step=checkout', { replace: true })
             return
         }
-        setVerifiedToken(token)
-        setUser(profile)
-        setOTPSuccess(true)
-        setSHowOTP(false)
-        setOTPError('')
-        try {
-            const { data } = await axios.get(`${Url}/api/address/user?userId=${profile._id}`, {
-                headers: { Authorization: 'Bearer ' + token }
-            })
-            if (token !== localStorage.getItem('usertoken') || !Array.isArray(data)) return
-            setUserAllAddresses(data)
-            setAddress(data.find(item => item._id === profile.address))
-        } catch {
-            if (token !== localStorage.getItem('usertoken')) requireVerification()
-            else toast.info('Saved addresses unavailable. Enter a delivery address below.')
-        }
+        // Buy now carries on in the same signed-in checkout as everywhere else, for that one toy.
+        dispatch(adduser(profile))
+        dispatch(addressdata(profile._id))
+        dispatch(cartdata(profile._id))
+        navigate(`/quick-buy/${productId}`, { replace: true })
+    }
+
+    const googleSignIn = async ({ data }) => {
+        const { token, responsedata: profile } = data || {}
+        if (!token || !profile?._id) return setOTPError('Unable to sign in with Google. Please try again.')
+        localStorage.setItem('usertoken', token)
+        localStorage.setItem('userdata', JSON.stringify(profile))
+        localStorage.removeItem('userLoginData')
+        localStorage.removeItem('guestUser')
+        await openCheckout({ token, profile })
     }
 
     const cartProductsFunc = async () => {
@@ -383,6 +382,7 @@ export default function CheckoutWithoutAuth() {
             <Navbar />
             {cartAllData.length > 0 && !checkingSession && !otpSuccess ?
                 <GuestSignIn
+                    buyNow={Boolean(productId)} onGoogle={googleSignIn}
                     lines={cartAllData.map(product => ({ id: product._id, product, quantity: Number(product.quantity) || 1 }))}
                     totals={cartTotals(cartAllData.map(product => ({ product, quantity: Number(product.quantity) || 1 })))}
                     values={userValue} codeSent={showOTP} code={otp} busy={loadingVerify} error={otpError}
