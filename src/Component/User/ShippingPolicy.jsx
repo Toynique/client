@@ -12,12 +12,11 @@ const ShipingPolicy = () => {
           <p>
             At toyniquetoys.com, we strive to ensure that your orders are delivered
             to you in a timely and efficient manner. We currently offer the
-            following shipping methods:
+            following shipping method:
           </p>
           <div>
           <ul className="ps-3" type={"circle"}>
             <li> Standard Shipping: Delivery within 5-7 business days.</li>
-            <li>Expedited Shipping: Delivery within 2-3 business days.</li>
           </ul>
           </div>
           <p>
@@ -34,22 +33,16 @@ const ShipingPolicy = () => {
           </p>
           <h3 className="mt-3">3. Shipping Rates</h3>
           <p>
-            Shipping rates are calculated based on the weight of your order and
-            the shipping method selected during checkout. The exact shipping
-            cost will be displayed at the time of purchase.
+            Delivery is free on all orders.
           </p>
           <h3 className="mt-3">4. International Shipping</h3>
           <p>
-            At this time, we only offer shipping within [list of countries].
-            International customers are responsible for any customs duties,
-            taxes, or fees that may apply to their orders.
+            At this time, we deliver within India only.
           </p>
           <h3 className="mt-3">5. Order Tracking</h3>
           <p>
-            Once your order has been shipped, you will receive a confirmation
-            email with a tracking number. You can use this tracking number to
-            monitor the progress of your shipment through our website or the
-            carrier's tracking system.
+            When your order has been shipped, we will send you an email. You can
+            follow its progress under My orders on this website.
           </p>
           <h3 className="mt-3">6. Shipping Address</h3>
           <p>
@@ -67,8 +60,8 @@ const ShipingPolicy = () => {
           </p>
           <h3 className="mt-3">8. Returns and Exchanges</h3>
           <p>
-            For information on returns and exchanges, please refer to our
-            [Return Policy] page.
+            For information on returns and exchanges, please refer to our{" "}
+            <a href="/refund-cancellation">Cancellation and Refund Policy</a>.
           </p>
           <h3 className="mt-3">9. Contact Information</h3>
           <p>

@@ -53,6 +53,7 @@
 .co-mini li{display:flex;gap:16px;align-items:center;padding:8px 0}
 .co-mini .co-art{width:66px;height:80px;padding:8px 4px 4px;flex:none}
 .co-mini b{display:block}
+.co-mini li>.co-qty{margin-left:auto;flex:none}
 .co-empty{text-align:center;padding-top:80px}
 .co-empty .co-btn{width:auto;display:inline-flex}
 .tn-address .modal-content{border:1px solid #E3C58E;border-radius:28px;background:#FFF8E8;color:#4A2312;overflow:hidden}

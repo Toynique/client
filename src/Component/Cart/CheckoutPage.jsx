@@ -11,7 +11,7 @@ const PAYMENTS = [
   { value: 'cod', title: 'Cash on Delivery', note: 'Pay when your toy reaches you' }
 ]
 
-export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEditAddress, onPlace }) {
+export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEditAddress, onPlace, onQuantity, backLabel = 'Back to cart' }) {
   const user = useSelector(store => store.user[0])
   const addresses = useSelector(store => store.address.data)
   const list = Array.isArray(addresses) ? addresses : []
@@ -44,8 +44,8 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEd
       <Steps at={1} />
       <div className="co-grid">
         <div>
-          <button type="button" className="co-link" onClick={onBack}>← Back to cart</button>
-          <EarlierNote lines={lines}><button type="button" className="co-link" onClick={onBack}>Review cart</button></EarlierNote>
+          <button type="button" className="co-link" onClick={onBack}>← {backLabel}</button>
+          {!onQuantity && <EarlierNote lines={lines}><button type="button" className="co-link" onClick={onBack}>Review cart</button></EarlierNote>}
           <section className="co-panel" aria-labelledby="co-address-title">
             <h1 id="co-address-title">Delivery address</h1>
             {error && <p className="co-error" role="alert">{error}</p>}
@@ -88,7 +88,12 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEd
               {lines.map(line => (
                 <li key={line.id}>
                   <Art product={line.product} />
-                  <span><b>{line.product.productName}</b>Quantity {line.quantity}</span>
+                  <span><b>{line.product.productName}</b>{!onQuantity && `Quantity ${line.quantity}`}</span>
+                  {onQuantity && <div className="co-qty" role="group" aria-label={`Quantity of ${line.product.productName}`}>
+                    <button type="button" aria-label="One fewer" disabled={line.quantity <= 1} onClick={() => onQuantity(line.quantity - 1)}>−</button>
+                    <span aria-live="polite">{line.quantity}</span>
+                    <button type="button" aria-label="One more" disabled={line.quantity >= 50} onClick={() => onQuantity(line.quantity + 1)}>+</button>
+                  </div>}
                 </li>
               ))}
             </ul>

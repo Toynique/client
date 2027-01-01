@@ -13,14 +13,8 @@ const Refund = () => {
 process carefully as they will give you important information and guidelines about your
 rights and obligations as our customer, concerning any purchase you make through us. The
 policy concerning the returns, shall be following the clauses as set forth:
-toyniquetoys.com, and many sellers on toyniquetoys.com, offer returns for most items within 14 days of
-receipt of delivery. You can use this page to learn about our return policies
-We thank you and appreciate your purchase with us. Please read the policy, conditions and
-process carefully as they will give you important information and guidelines about your
-rights and obligations as our customer, concerning any purchase you make through us. The
-policy concerning the returns, shall be following the clauses as set forth:
-toyniquetoys.com, and many sellers on toyniquetoys.com, offer returns for most items within 14 days of
-receipt of delivery. You can use this page to learn about our return policies
+toyniquetoys.com offers returns for most items within 14 days of
+receipt of delivery. You can use this page to learn about our return policies.
 </p>
 
 <h2 className="mt-3 mb-2">RETURN POLICY</h2>
@@ -29,14 +23,11 @@ receipt of delivery. You can use this page to learn about our return policies
 comply with the specifications as per your original order, you are required to get in
 touch with the customer service team. <br />
 1.2 Upon receiving your complaint, Toynique team shall verify the authenticity and the nature of
-the complaint. If Toynique team is convinced that the complaint is genuine, Toynique team will inform the relevant seller of such a complaint and request for a replacement. However, in the
+the complaint. If Toynique team is convinced that the complaint is genuine, Toynique team will arrange a replacement. However, in the
 event of frivolous and unjustified complaints regarding the quality and content of the
-products, other than not requesting the seller for a replacement, Toynique team reserves the
+products, other than not providing a replacement, Toynique team reserves the
 right to pursue necessary legal actions against you and you will be solely liable for all
-costs incurred by Toynique team in this regard. You expressly acknowledge that the seller
-selling the defective product/ service will be solely responsible to you for any claims
-that you may have in relation to such defective product/ service and Toynique team shall not in
-any manner be held liable for the same. <br />
+costs incurred by Toynique team in this regard. <br />
 1.3 Before accepting shipment of any product, kindly ensure that the product’s packaging
 is not damaged or tampered with. If you observe that the package is damaged or
 tampered with, Toynique team requests you to refuse to accept delivery and inform Toynique team at
@@ -50,7 +41,7 @@ allowed to return the product within the time frame displayed on the website at
 the time of purchase; <br />
 B. Please notify Toynique team of receipt of damaged/ defective product within 48-hours of
 delivery to you. If you are unable to do so within 48-hours,
-Toynique team/seller/manufacturer/service provider shall not be held liable for the failure
+Toynique team shall not be held liable for the failure
 to replace the order; <br /> 
 C. Toynique team will arrange pick-up of the damaged/defective product through its own
 logistics partner. In the event Toynique team is unable to do so, Toynique team will notify you
