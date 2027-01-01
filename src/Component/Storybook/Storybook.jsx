@@ -9,6 +9,7 @@ import { themeFor, shortName } from './themes'
 import { CLOUD, SCENES } from './scenes'
 import createTune from './music'
 import NameForm from './NameForm'
+import NightPage from './NightPage'
 import { loadName, rhymeFor, saveName } from '../../utils/childName'
 import './storybook.css'
 
@@ -174,12 +175,7 @@ export default function Storybook({ products }) {
     )
   }
 
-  const closing = (
-    <div className="sb-paper">
-      <Scene index={0} />
-      <div className="sb-card sb-closing"><h2 className="sb-h">And every little explorer finds a friend</h2><p className="sb-p">{child ? `Which friend is ${child}’s?` : 'Which one will be yours?'}</p></div>
-    </div>
-  )
+  const closing = <NightPage name={child} />
 
   return (
     <div className="sb-root" onKeyDown={event => { if (event.key === 'ArrowRight') to(at + 1); if (event.key === 'ArrowLeft') to(at - 1) }}>
@@ -205,7 +201,7 @@ export default function Storybook({ products }) {
               <div className="sb-cover-edge" style={{ left: at === 0 ? '49%' : '-1.4%', width: at === 0 ? '52.4%' : '102.8%' }} />
               <div className="sb-base">
                 <div className="sb-paper sb-on" {...(at === last ? {} : { inert: INERT })}>
-                  <h2 className="sb-h sb-gridh">{child ? `Find ${child}’s cuddly friend` : 'Find your cuddly friend'}</h2>
+                  <h2 className="sb-h sb-gridh"><span className="sb-day-only">{child ? `Find ${child}’s cuddly friend` : 'Find your cuddly friend'}</span><span className="sb-night-only">☾ Goodnight, {child || 'little one'}</span></h2>
                   <div className="sb-grid">
                     {ordered.map((product, i) => (
                       <button type="button" key={product._id} className="sb-pick" style={{ background: themeFor(product).tint }} tabIndex={at === last ? 0 : -1} onClick={() => to(i + 1)}>

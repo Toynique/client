@@ -1,0 +1,19 @@
+.sb-root .sb-night{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1cqw;box-sizing:border-box;padding:4% 6% 5%;background:linear-gradient(#232F55,#34467A);text-align:center;color:#FFF8E8}
+.sb-night svg{display:block;flex:1;min-height:0;width:100%}
+.sb-root .sb-night .sb-night__title{margin:0;font:400 max(20px,3.2cqw)/1.15 'Young Serif',Georgia,serif;color:#FFF1C4}
+.sb-night p{margin:0;font:400 max(13px,1.7cqw) 'Kalam','Comic Sans MS',cursive}
+.sb-halo{transform-box:fill-box;transform-origin:center;animation:sb-glow 5s ease-in-out infinite alternate}
+@keyframes sb-glow{from{transform:scale(.88);opacity:.55}to{transform:scale(1.12);opacity:1}}
+.sb-star{transform-box:fill-box;transform-origin:center;animation:sb-twinkle-star 2.6s ease-in-out infinite alternate}
+@keyframes sb-twinkle-star{to{transform:scale(.5);opacity:.35}}
+.sb-flake{animation:sb-flake 7s linear infinite}
+@keyframes sb-flake{0%{opacity:0;transform:translateY(-40px)}20%{opacity:.9}100%{opacity:0;transform:translateY(110px)}}
+.sb-night-only{display:none}
+/* Phones show one page at a time, so the toy grid itself turns to night. */
+@media (max-width:700px){
+  .sb-root .sb-base .sb-paper{background:linear-gradient(#232F55,#34467A)}
+  .sb-root .sb-base .sb-gridh{color:#FFF1C4}
+  .sb-night-only{display:inline}
+  .sb-day-only{display:none}
+}
+@media (prefers-reduced-motion:reduce){.sb-halo,.sb-star{animation:none} .sb-flake{animation-duration:14s}}
