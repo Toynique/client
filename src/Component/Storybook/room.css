@@ -1,16 +1,13 @@
-/* The room around the storybook: a night window on the left, a shelf on the right. */
-.sb-side{position:absolute;top:170px;height:auto;overflow:visible}
-.sb-window{left:16px}
-.sb-shelf{right:16px}
+/* The room around the storybook: a pair of arches, night on the left and lamplight on the right. */
+.sb-side{position:absolute;height:auto;overflow:visible}
 .sb-halo{transform-box:fill-box;transform-origin:center;animation:sb-glow 5s ease-in-out infinite alternate}
 @keyframes sb-glow{from{transform:scale(.88);opacity:.55}to{transform:scale(1.12);opacity:1}}
 .sb-star{transform-box:fill-box;transform-origin:center;animation:sb-twinkle-star 2.6s ease-in-out infinite alternate}
 @keyframes sb-twinkle-star{to{transform:scale(.5);opacity:.35}}
 .sb-flake{animation:sb-flake 7s linear infinite}
 @keyframes sb-flake{0%{opacity:0;transform:translateY(-40px)}20%{opacity:.9}100%{opacity:0;transform:translateY(110px)}}
-.sb-hang{transform-box:view-box;transform-origin:112px -108px;animation:sb-swing 5s ease-in-out infinite alternate}
-.sb-hang-late{transform-origin:214px -108px;animation-duration:6.5s}
-@keyframes sb-swing{from{transform:rotate(-2.5deg)}to{transform:rotate(2.5deg)}}
+.sb-hang{transform-box:view-box;transform-origin:160px 20px;animation:sb-swing 5s ease-in-out infinite alternate}
+@keyframes sb-swing{from{transform:rotate(-3deg)}to{transform:rotate(3deg)}}
 .sb-block{transform-box:fill-box;transform-origin:center;animation:sb-tumble .7s ease both;font-family:'Young Serif',Georgia,serif}
 @keyframes sb-tumble{from{opacity:0;transform:translateY(-34px) rotate(-70deg)}to{opacity:1;transform:none}}
 /* Devices set to reduce motion keep only the soft glow. */
