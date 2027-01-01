@@ -3,7 +3,7 @@ import PolicyPage, { CARE } from '../Legal/PolicyPage'
 
 const Refund = () => (
   <PolicyPage path="/refund-cancellation" title="Cancellation & Refund Policy"
-    intro="We want every Toynique™ friend to arrive safely and be loved. If something is not right, here is how we put it right.">
+    intro={<>We want every Toynique<sup className="tn-tm">™</sup> friend to arrive safely and be loved. If something is not right, here is how we put it right.</>}>
     <h2>Cancelling an order</h2>
     <ul>
       <li><strong>Cash on delivery or not yet paid:</strong> cancel from My orders at any time before your order is dispatched.</li>

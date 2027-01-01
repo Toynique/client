@@ -30,7 +30,7 @@ export default function PolicyPage({ path, title, intro, children }) {
           {children}
           <h2>Who we are</h2>
           <address>
-            Toynique™ is a brand of Rudved Enterprises (OPC) Private Limited<br />
+            Toynique<sup className="tn-tm">™</sup> is a brand of Rudved Enterprises (OPC) Private Limited<br />
             9112A, 9th Floor, Gaur City Mall, Greater Noida West,<br />
             Gautambuddh Nagar, Uttar Pradesh 201304, India<br />
             {CARE}

@@ -258,3 +258,6 @@ div.swal2-actions button.swal2-cancel{background:#9C3B2E !important}
   .tn-bar>.tn-wish{display:inline-flex;order:1}
   .tn-bar .tn-nav .tn-menu-wish{display:none}
 }
+
+/* the ™ beside the brand name: small and raised */
+sup.tn-tm{position:static;top:auto;font-size:.55em;line-height:0;vertical-align:.5em;margin-left:.05em;letter-spacing:0}

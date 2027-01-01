@@ -1,4 +1,5 @@
 import React, { useEffect } from 'react'
+import withTm from '../Parts/withTm'
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { useSelector } from 'react-redux'
 import Navbar from '../Header/Navbar'
@@ -27,7 +28,7 @@ export default function StoryView() {
         <Link to="/blog" className="tn-back">All stories</Link>
         <article>
           <StoryArt story={story} />
-          <span className="tn-kind">{story.kind}</span>
+          <span className="tn-kind">{withTm(story.kind)}</span>
           <h1>{story.title}</h1>
           <div className={story.story ? 'tn-tale' : undefined}>
             {story.body.filter(block => !block.h).map((block, i) => (
@@ -41,7 +42,7 @@ export default function StoryView() {
               {story.body.filter(block => block.h).map(block => (
                 <li key={block.h}>
                   <h2>{block.h}</h2>
-                  <p>{block.text}</p>
+                  <p>{withTm(block.text)}</p>
                   {block.say && <p className="tn-say">{block.say}</p>}
                 </li>
               ))}
