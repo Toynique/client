@@ -21,8 +21,10 @@ export function useSides(room, stage) {
 }
 
 const COLOURS = ['#3D6890', '#E8907C', '#F2B632', '#8FB06A', '#9A86C8']
-const STARS = [[70, 120, 9], [140, 70, 6], [135, 165, 5], [255, 185, 8], [62, 235, 6], [195, 55, 5], [100, 175, 4], [262, 120, 5], [205, 240, 6]]
-const FLAKES = Array.from({ length: 20 }, (_, i) => ({ x: 40 + (i * 67) % 240, y: 60 + (i * 53) % 230, size: 11 + i % 7, delay: -((i * 0.7) % 5) }))
+const STARS = [[112, 128, 8], [160, 82, 5], [236, 206, 6], [86, 220, 4]]
+const FLAKES = Array.from({ length: 10 }, (_, i) => ({ x: 70 + (i * 67) % 180, y: 90 + (i * 53) % 190, size: 9 + i % 4, delay: -((i * 0.9) % 7) }))
+const star = (x, y, r) => `M${x} ${y - r}Q${x} ${y} ${x + r} ${y}Q${x} ${y} ${x} ${y + r}Q${x} ${y} ${x - r} ${y}Q${x} ${y} ${x} ${y - r}Z`
+const ARCH = 'M50 362V160a110 110 0 0 1 220 0V362Z'
 
 const Blocks = ({ word, width, floor, middle }) => {
   const letters = blockLetters(word)
@@ -42,56 +44,44 @@ const Blocks = ({ word, width, floor, middle }) => {
   })
 }
 
-const Plank = ({ y }) => <rect x="5" y={y} width="320" height="14" rx="5" fill="#C99555" />
-
+// Both sides share one height, so the sill and the shelf line up.
 export function RoomWindow({ width }) {
   const snow = isFestive(new Date())
   return (
     <svg className="sb-side sb-window" style={{ width }} viewBox="0 0 320 400" aria-hidden="true">
       <defs>
-        <clipPath id="sb-pane"><rect x="32" y="32" width="256" height="326" rx="128" /></clipPath>
-        <linearGradient id="sb-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#1F3160" /><stop offset="1" stopColor="#5A6FA8" /></linearGradient>
-        <radialGradient id="sb-halo"><stop offset="0" stopColor="#FFF1B8" stopOpacity=".75" /><stop offset="1" stopColor="#FFF1B8" stopOpacity="0" /></radialGradient>
-        <linearGradient id="sb-trail"><stop offset="0" stopColor="#FFFFFF" stopOpacity="0" /><stop offset="1" stopColor="#FFFFFF" /></linearGradient>
+        <clipPath id="sb-pane"><path d={ARCH} /></clipPath>
+        <linearGradient id="sb-night" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stopColor="#3B5384" /><stop offset="1" stopColor="#8A9DC8" /></linearGradient>
+        <radialGradient id="sb-halo"><stop offset="0" stopColor="#FFF1C4" stopOpacity=".6" /><stop offset="1" stopColor="#FFF1C4" stopOpacity="0" /></radialGradient>
       </defs>
-      <rect x="20" y="20" width="280" height="350" rx="140" fill="#B5813F" />
       <g clipPath="url(#sb-pane)">
         <rect width="320" height="400" fill="url(#sb-night)" />
-        <circle className="sb-halo" cx="222" cy="108" r="70" fill="url(#sb-halo)" />
-        <path d="M222 74a36 36 0 1 0 30 56 30 30 0 0 1-30-56z" fill="#FFF1B8" />
-        {STARS.map(([x, y, r], i) => <path key={x + '-' + y} className="sb-star" style={{ animationDelay: `${-i * 0.47}s` }} d={`M${x} ${y - r}L${x + r / 4} ${y - r / 4} ${x + r} ${y} ${x + r / 4} ${y + r / 4} ${x} ${y + r} ${x - r / 4} ${y + r / 4} ${x - r} ${y} ${x - r / 4} ${y - r / 4}Z`} fill="#FFE28A" />)}
-        <rect className="sb-shoot" x="20" y="70" width="70" height="2.5" rx="1.25" fill="url(#sb-trail)" />
-        <path d="M32 300Q110 245 190 300T288 285V370H32Z" fill={snow ? '#E6EFF7' : '#7E9E6A'} />
-        <path d="M95 300l24-52 24 52zM135 305l17-36 17 36z" fill="#2F6B57" />
-        <rect x="196" y="282" width="40" height="30" fill="#8A5A2B" /><path d="M190 284l26-22 26 22z" fill="#C4574A" />
-        <rect className="sb-lit" x="209" y="291" width="13" height="12" rx="2" fill="#FFD66B" />
+        <circle className="sb-halo" cx="208" cy="140" r="64" fill="url(#sb-halo)" />
+        <path d="M208 110a31 31 0 1 0 26 48 26 26 0 0 1-26-48z" fill="#FFF1C4" />
+        {STARS.map(([x, y, r], i) => <path key={x} className="sb-star" style={{ animationDelay: `${-i * 0.6}s` }} d={star(x, y, r)} fill="#FFF1C4" />)}
+        <path d="M40 318Q110 278 178 318T290 304V370H40Z" fill={snow ? '#F4F7FB' : '#A9C47F'} />
         {snow && <g>{FLAKES.map((f, i) => <text key={i} className="sb-flake" x={f.x} y={f.y} fontSize={f.size} fill="#FFFFFF" style={{ animationDelay: `${f.delay}s` }}>{'❄\uFE0E'}</text>)}</g>}
       </g>
-      <path d="M160 32V358M32 210H288" stroke="#B5813F" strokeWidth="9" />
-      <path className="sb-curtain" d="M10 25Q75 140 22 365H2V25Z" fill="#E8907C" />
-      <path className="sb-curtain sb-curtain-right" d="M310 25Q245 140 298 365H318V25Z" fill="#E8907C" />
-      <rect y="10" width="320" height="14" rx="7" fill="#8A5A2B" />
-      <rect x="6" y="368" width="308" height="20" rx="8" fill="#C99555" />
+      <path d={ARCH} fill="none" stroke="#FFF8E8" strokeWidth="14" />
+      <path d={ARCH} fill="none" stroke="#C99555" strokeWidth="1.5" strokeDasharray="6 5" />
+      <rect x="32" y="362" width="256" height="10" rx="5" fill="#C99555" />
     </svg>
   )
 }
 
 export function RoomShelf({ word, width }) {
   return (
-    <svg className="sb-side sb-shelf" style={{ width }} viewBox="0 200 330 190" aria-hidden="true">
-      <Blocks word={word} width={310} floor={272} middle={165} />
-      <Plank y={272} />
-      {/* A toy train chugging along the bottom shelf */}
-      <g transform="translate(0 370)">
-        <g className="sb-train">
-          <rect x="8" y="-30" width="30" height="22" rx="4" fill="#E8907C" /><rect x="44" y="-30" width="30" height="22" rx="4" fill="#A9C47F" />
-          <rect x="80" y="-36" width="44" height="28" rx="6" fill="#3D6890" /><rect x="80" y="-52" width="20" height="20" rx="4" fill="#3D6890" />
-          <rect x="85" y="-47" width="10" height="9" rx="2" fill="#FFF1B8" /><rect x="108" y="-48" width="9" height="13" fill="#8A5A2B" />
-          {[16, 30, 52, 66, 91, 113].map(x => <circle key={x} cx={x} cy="-7" r="7" fill="#4A2312" />)}
-          {[0, 1, 2].map(i => <circle key={i} className="sb-puff" style={{ animationDelay: `${i * 0.5}s` }} cx="113" cy="-56" r="6" fill="#FFFFFF" />)}
-        </g>
+    <svg className="sb-side sb-shelf" style={{ width }} viewBox="0 0 320 400" aria-hidden="true">
+      <g className="sb-hang">
+        <path d="M112 -108V150" stroke="#C99555" strokeWidth="1.5" />
+        <path d={star(112, 172, 24)} fill="#F2B632" />
       </g>
-      <Plank y={370} />
+      <g className="sb-hang sb-hang-late">
+        <path d="M214 -108V96" stroke="#C99555" strokeWidth="1.5" />
+        <path d="M190 120a16 16 0 0 1 8-30 22 22 0 0 1 40 6 13 13 0 0 1 1 24z" fill="#FFF8E8" stroke="#C99555" strokeWidth="1.5" strokeDasharray="5 4" />
+      </g>
+      <Blocks word={word} width={290} floor={362} middle={160} />
+      <rect x="6" y="362" width="308" height="10" rx="5" fill="#C99555" />
     </svg>
   )
 }
