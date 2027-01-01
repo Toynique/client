@@ -4,7 +4,7 @@ import { Art, Steps, Summary } from './Bag'
 import './checkout.css'
 
 // The first checkout step for someone who is not signed in: prove the email address, then carry on.
-export default function GuestSignIn({ lines, totals, values, codeSent, code, busy, error, countryCodes, onChange, onCountry, onCode, onSend, onVerify, onChangeEmail }) {
+export default function GuestSignIn({ lines, totals, values, codeSent, code, busy, error, onChange, onCode, onSend, onVerify, onChangeEmail }) {
   return (
     <main className="co">
       <Steps at={1} />
@@ -36,9 +36,7 @@ export default function GuestSignIn({ lines, totals, values, codeSent, code, bus
                 </label>
                 <label htmlFor="co-phone">Phone number</label>
                 <div className="co-phone">
-                  <select aria-label="Country" value={values.country.value} onChange={e => onCountry(e.target.value)}>
-                    {countryCodes.map(country => <option key={country} value={country}>{country}</option>)}
-                  </select>
+                  <span className="tn-cc">🇮🇳 +91</span>
                   <input id="co-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" minLength={10} maxLength={10} value={values.phone || ''} onChange={onChange} required />
                 </div>
                 <button type="submit" className="co-btn" disabled={busy}>{busy ? 'Please wait…' : 'Email me a code'}</button>

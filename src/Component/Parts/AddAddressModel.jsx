@@ -1,6 +1,5 @@
 import React, { useEffect, useState } from "react";
 import { Modal, Button } from "react-bootstrap";
-import { countries } from 'countries-list';
 import axios from "axios";
 import { Url } from "../../url/url";
 import Swal from "sweetalert2";
@@ -75,10 +74,6 @@ const AddAddressModel = ({ show, handleClose }) => {
     const value = e.target.value; 
     setInputValue({...inputValue, [name]: value});
   }
-  const handleCountryChange = (selectedCountry) => {   
-      const countryObj = {value: selectedCountry, label: countries[selectedCountry].name, code: `+${countries[selectedCountry].phone}`} 
-      setInputValue({...inputValue, ['country']: countryObj});
-  };
   const submitAddress = async(e)=>{
     e.preventDefault()
     let userData =  localStorage.getItem('userdata')
@@ -113,8 +108,6 @@ const AddAddressModel = ({ show, handleClose }) => {
     // console.log("Add Address submit function", inputValue);
   }
 
-  const countryOptions = Object.keys(countries)
-
   return (
     <Modal show={show} onHide={handleClose} className="tn-address" fullscreen="sm-down" scrollable centered>
       <Modal.Header closeButton>
@@ -127,9 +120,7 @@ const AddAddressModel = ({ show, handleClose }) => {
           </label>
           <label htmlFor="tn-phone">Phone number</label>
           <div className="tn-address-phone">
-            <select aria-label="Country" value={inputValue.country.value} onChange={e => handleCountryChange(e.target.value)} required>
-              {countryOptions.map(code => <option key={code} value={code}>{code}</option>)}
-            </select>
+            <span className="tn-cc">🇮🇳 +91</span>
             <input id="tn-phone" type="tel" name="primaryNumber" inputMode="numeric" autoComplete="tel-national" minLength={10} maxLength={10} value={inputValue.primaryNumber} onChange={inputHandle} required />
           </div>
           <label>Flat, house and street

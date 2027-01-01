@@ -9,7 +9,6 @@ import 'react-toastify/dist/ReactToastify.css';
 import Navbar from "../Header/Navbar";
 import Footer from "../Footer/Footer";
 import { countries } from 'countries-list';
-import ReactCountryFlag from "react-country-flag";
 import axios from "axios";
 import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey, associateCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency';
 import { ClipLoader } from 'react-spinners';
@@ -377,7 +376,7 @@ export default function CheckoutWithoutAuth() {
 
 
 
-    const countryOptions = Object.keys(countries)
+    const countryOptions = ['IN'] // we deliver within India only
     return (
         <>
             <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
@@ -386,8 +385,8 @@ export default function CheckoutWithoutAuth() {
                 <GuestSignIn
                     lines={cartAllData.map(product => ({ id: product._id, product, quantity: Number(product.quantity) || 1 }))}
                     totals={cartTotals(cartAllData.map(product => ({ product, quantity: Number(product.quantity) || 1 })))}
-                    values={userValue} codeSent={showOTP} code={otp} busy={loadingVerify} error={otpError} countryCodes={countryOptions}
-                    onChange={inputUserHandle} onCountry={handleCountryChange} onCode={setOTP}
+                    values={userValue} codeSent={showOTP} code={otp} busy={loadingVerify} error={otpError}
+                    onChange={inputUserHandle} onCode={setOTP}
                     onSend={submitUserProfile} onVerify={checkOTPFunc}
                     onChangeEmail={() => { setSHowOTP(false); setOTP(''); setOTPError('') }}
                 />
@@ -448,7 +447,7 @@ export default function CheckoutWithoutAuth() {
                                                                                 <select name="" id="" value={userValue.country.value} className="border-0 border-none no-border shadow-none  " onChange={(e) => handleCountryChange(e.target.value)} required>
                                                                                     {countryOptions.map((countryCode) => {
                                                                                         return (
-                                                                                            <option value={countryCode} key={countryCode}><ReactCountryFlag countryCode={countryCode} /> {countryCode} </option>
+                                                                                            <option value={countryCode} key={countryCode}>🇮🇳 +91</option>
                                                                                         )
                                                                                     })}
                                                                                 </select>
@@ -516,7 +515,7 @@ export default function CheckoutWithoutAuth() {
                                                                                     <select name="" id="" value={guestAddress?.country?.value} className="border-0 border-none no-border shadow-none  " onChange={(e) => handleCountryGuest(e.target.value)} required>
                                                                                         {countryOptions.map((countryCode) => {
                                                                                             return (
-                                                                                                <option value={countryCode} key={countryCode}><ReactCountryFlag countryCode={countryCode} /> {countryCode} </option>
+                                                                                                <option value={countryCode} key={countryCode}>🇮🇳 +91</option>
                                                                                             )
                                                                                         })}
                                                                                     </select>

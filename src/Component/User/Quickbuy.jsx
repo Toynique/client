@@ -12,7 +12,6 @@ import 'react-toastify/dist/ReactToastify.css';
 import Navbar from "../Header/Navbar";
 import Footer from "../Footer/Footer";
 import { countries } from 'countries-list';
-import ReactCountryFlag from "react-country-flag";
 import axios from "axios";
 import { getCheckoutIdempotencyKey, clearCheckoutIdempotencyKey, associateCheckoutIdempotencyKey } from '../../utils/checkoutIdempotency'; 
 import { Url } from "../../url/url";
@@ -241,7 +240,7 @@ export default function Quickbuy() {
 
 
 
-    const countryOptions = Object.keys(countries)
+    const countryOptions = ['IN'] // we deliver within India only
     return (
         <>
             <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
@@ -301,7 +300,7 @@ export default function Quickbuy() {
                                                                                     <select name="" id="" value={guestAddress?.country?.value} className="border-0 border-none no-border shadow-none  " onChange={(e) => handleCountryGuest(e.target.value)} required>
                                                                                         {countryOptions.map((countryCode) => {
                                                                                             return (
-                                                                                                <option value={countryCode} key={countryCode}><ReactCountryFlag countryCode={countryCode} /> {countryCode} </option>
+                                                                                                <option value={countryCode} key={countryCode}>🇮🇳 +91</option>
                                                                                             )
                                                                                         })}
                                                                                     </select>

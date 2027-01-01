@@ -61,7 +61,7 @@
 .tn-address-form label small{font-weight:400;color:#7A5238}
 .tn-address-form input,.tn-address-form select,.tn-address-form textarea{display:block;width:100%;box-sizing:border-box;min-height:48px;margin-top:5px;padding:10px 14px;border:1.5px solid #E3C58E;border-radius:14px;background:#FFFFFF;color:#4A2312;font-size:16px;font-weight:400}
 .tn-address-phone{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;margin-top:-7px;flex:none}
-.tn-address-phone input,.tn-address-phone select{margin:0}
+.tn-address-phone input{margin:0}
 .tn-address-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px;flex:none}
 .tn-address .modal-footer{padding:12px 20px calc(12px + env(safe-area-inset-bottom));border-top:1px solid #EAD9B8}
 .tn-address .modal-footer .btn{width:100%;min-height:52px;margin:0;border:0;border-radius:999px;background:#4A2312;color:#FFF8E8;font-weight:700}
@@ -109,3 +109,4 @@
 .co-form input,.co-form select{display:block;width:100%;box-sizing:border-box;min-height:50px;margin-top:6px;padding:0 14px;border:1.5px solid #E3C58E;border-radius:14px;background:#FFF8E8;color:#4A2312;font-size:16px;font-weight:400}
 .co-phone{display:grid;grid-template-columns:96px minmax(0,1fr);gap:10px;margin-top:-6px}
 .co-phone input,.co-phone select{margin-top:0}
+.tn-cc{display:flex;align-items:center;justify-content:center;min-height:48px;border:1.5px solid #E3C58E;border-radius:14px;background:#F8EBD0;color:#4A2312;font-weight:700;white-space:nowrap}
