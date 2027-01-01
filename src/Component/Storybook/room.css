@@ -1,0 +1,41 @@
+/* The room around the storybook: a bedtime window on the left, a toy shelf on the right. */
+.sb-side{position:absolute;top:150px;height:auto;overflow:visible}
+.sb-window{left:12px}
+.sb-shelf{right:12px}
+.sb-halo{transform-box:fill-box;transform-origin:center;animation:sb-glow 4s ease-in-out infinite alternate}
+@keyframes sb-glow{from{transform:scale(.85);opacity:.6}to{transform:scale(1.15);opacity:1}}
+.sb-star{transform-box:fill-box;transform-origin:center;animation:sb-twinkle-star 2.2s ease-in-out infinite alternate}
+@keyframes sb-twinkle-star{from{transform:scale(1);opacity:1}to{transform:scale(.45) rotate(45deg);opacity:.35}}
+.sb-shoot{opacity:0;animation:sb-shooting 7s ease-in infinite}
+@keyframes sb-shooting{0%,78%{opacity:0;transform:translate(0,0) rotate(24deg)}82%{opacity:1}92%,100%{opacity:0;transform:translate(200px,90px) rotate(24deg)}}
+.sb-flake{animation:sb-flake 5s linear infinite}
+@keyframes sb-flake{0%{opacity:0;transform:translate(0,-60px)}15%{opacity:1}50%{transform:translate(10px,45px)}100%{opacity:.2;transform:translate(-4px,150px)}}
+.sb-lit{animation:sb-flicker 2.6s ease-in-out infinite alternate}
+@keyframes sb-flicker{from{opacity:.65}to{opacity:1}}
+.sb-curtain{transform-box:fill-box;transform-origin:top left;animation:sb-sway 6s ease-in-out infinite alternate}
+.sb-curtain-right{transform-origin:top right;animation-name:sb-sway-right}
+@keyframes sb-sway{from{transform:skewX(-1.5deg) scaleX(.94)}to{transform:skewX(1.5deg) scaleX(1.06)}}
+@keyframes sb-sway-right{from{transform:skewX(1.5deg) scaleX(.94)}to{transform:skewX(-1.5deg) scaleX(1.06)}}
+.sb-bulb{animation:sb-bulb 1.8s ease-in-out infinite alternate}
+@keyframes sb-bulb{from{opacity:.45;filter:none}to{opacity:1;filter:drop-shadow(0 0 7px currentColor)}}
+.sb-rocket{animation:sb-hover 3.2s ease-in-out infinite alternate}
+@keyframes sb-hover{from{transform:translateY(0) rotate(-3deg)}to{transform:translateY(-16px) rotate(3deg)}}
+.sb-flame{transform-box:fill-box;transform-origin:top center;animation:sb-burn .25s ease-in-out infinite alternate}
+@keyframes sb-burn{to{transform:scaleY(1.35)}}
+.sb-spin{transform-box:fill-box;transform-origin:center;animation:sb-turn 5s ease-in-out infinite}
+@keyframes sb-turn{0%,60%{transform:rotate(0) scale(1)}75%{transform:rotate(180deg) scale(1.18)}90%,100%{transform:rotate(360deg) scale(1)}}
+.sb-ring{animation:sb-bounce 4.5s ease-in-out infinite}
+@keyframes sb-bounce{0%,70%,100%{transform:translateY(0)}80%{transform:translateY(-10px)}90%{transform:translateY(0)}}
+.sb-block{transform-box:fill-box;transform-origin:center;animation:sb-tumble .7s ease both;font-family:'Young Serif',Georgia,serif}
+@keyframes sb-tumble{from{opacity:0;transform:translateY(-34px) rotate(-70deg)}to{opacity:1;transform:none}}
+.sb-train{animation:sb-chug 12s ease-in-out infinite alternate}
+@keyframes sb-chug{from{transform:translateX(0)}to{transform:translateX(190px)}}
+.sb-puff{transform-box:fill-box;transform-origin:center;opacity:0;animation:sb-puff 1.5s ease-out infinite}
+@keyframes sb-puff{0%{opacity:.95;transform:translate(0,0) scale(.5)}100%{opacity:0;transform:translate(-18px,-24px) scale(1.5)}}
+/* Phones and computers set to reduce motion keep only the soft glows. */
+@media (prefers-reduced-motion:reduce){
+  .sb-halo,.sb-star,.sb-shoot,.sb-curtain,.sb-rocket,.sb-flame,.sb-spin,.sb-ring,.sb-train,.sb-puff{animation:none}
+  .sb-block{animation-name:sb-appear}
+  .sb-flake{animation-duration:12s}
+}
+@keyframes sb-appear{from{opacity:0}to{opacity:1}}

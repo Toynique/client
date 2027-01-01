@@ -8,6 +8,7 @@ import useWishlist from './useWishlist'
 import { themeFor, shortName } from './themes'
 import { CLOUD, SCENES } from './scenes'
 import createTune from './music'
+import { RoomShelf, RoomWindow, useSides } from './Room'
 import './storybook.css'
 
 const Scene = ({ index, mirrored }) => (
@@ -50,6 +51,8 @@ export default function Storybook({ products }) {
   const wishlist = useWishlist()
   const minis = useRef(null)
   const room = useRef(null)
+  const stage = useRef(null)
+  const sides = useSides(room, stage)
   const [muted, setMuted] = useState(() => localStorage.getItem('toynique-music') === 'off')
   const [paused, setPaused] = useState(false)
   const [audible, setAudible] = useState(false) // false until the browser lets sound through
@@ -112,6 +115,8 @@ export default function Storybook({ products }) {
   // The tap leaves the pointer over the book; that must not hold the pages still.
   const openBook = () => { hovering.current = false; setPage(1); setPlaying(true); setPaused(false) }
   const addAndPause = product => { setPlaying(false); add(product) }
+  // The shelf blocks spell the name of the toy on the open page.
+  const word = at > 0 && at < last ? shortName(ordered[at - 1]) : 'Toy'
   // Only fetch photos for the pages near the open one.
   const near = leaf => Math.abs(leaf - at) <= 2
 
@@ -182,9 +187,11 @@ export default function Storybook({ products }) {
           {Array.from({ length: 18 }, (_, i) => { const x = 20 + i * 66; return <path key={x} d={`M${x} ${10 + 22 * (1 - ((x - 600) / 600) ** 2)}l22 46 22-46Z`} fill={FLAGS[i % FLAGS.length]} /> })}
         </svg>
         <div className="sb-lamp" /><div className="sb-rug" />
+        {sides > 0 && <RoomWindow width={sides} />}
+        {sides > 0 && <RoomShelf word={word} width={sides} />}
         <div className="sb-wrap" onTouchStart={event => { touchX.current = event.changedTouches[0].clientX; setPlaying(false) }} onFocus={() => setPlaying(false)}
           onTouchEnd={event => { const moved = event.changedTouches[0].clientX - touchX.current; if (Math.abs(moved) > 45) to(at + (moved < 0 ? 1 : -1)) }}>
-          <div className="sb-stage" onMouseEnter={() => { hovering.current = true }} onMouseLeave={() => { hovering.current = false }}>
+          <div className="sb-stage" ref={stage} onMouseEnter={() => { hovering.current = true }} onMouseLeave={() => { hovering.current = false }}>
             <div className={`sb-intro ${at === 0 ? '' : 'sb-intro-off'}`} {...(at === 0 ? {} : { inert: INERT })}>
               <h1>Soft friends with stories to tell</h1>
               <p>Plush toys your little one can hug, name and grow up with. Made in India, for ages 12 months and up.</p>
