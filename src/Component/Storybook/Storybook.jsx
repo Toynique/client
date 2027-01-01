@@ -156,7 +156,7 @@ export default function Storybook({ products }) {
     <div className="sb-paper sb-coverface">
       <div className="sb-stitch" />
       <img src="/assets/img/logo-dark.png" alt="Toynique, thoughtfully crafted toys" style={{ position: 'absolute', left: '24%', top: '9%', width: '52%' }} />
-      <h1 className="sb-title">{child ? <><span key={child} className="sb-newname">{child}’s</span> world</> : 'A little world'}<br />of big cuddles</h1>
+      <h1 className="sb-title">{child ? `${child}, world` : 'A little world'}<br />of big cuddles</h1>
       <div className="sb-peekbox"><Window product={ordered[Math.min(5, count - 1)]} className="sb-full" alt="" /></div>
       <svg className="sb-hill" viewBox="0 0 400 120" preserveAspectRatio="none" aria-hidden="true">
         <path d="M0 55C70 10 140 30 200 62S330 22 400 44V120H0Z" fill="#A9C47F" />
