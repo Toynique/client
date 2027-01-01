@@ -210,7 +210,7 @@ export default function Storybook({ products }) {
                       </button>
                     ))}
                     {/* The button takes the free places in the last row, so it can never sit on a toy. */}
-                    <button type="button" className="sb-tab sb-restart" style={{ gridColumn: `span ${4 - (count % 4)}` }} tabIndex={at === last ? 0 : -1} onClick={() => to(0)}>Back to the beginning</button>
+                    <button type="button" className="sb-tab sb-restart" style={{ gridColumn: `span ${4 - (count % 4)}` }} tabIndex={at === last ? 0 : -1} onClick={() => to(0)}>Start again</button>
                   </div>
                 </div>
               </div>
