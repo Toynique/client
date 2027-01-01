@@ -9,11 +9,21 @@
 .sb-flake{animation:sb-flake 7s linear infinite}
 @keyframes sb-flake{0%{opacity:0;transform:translateY(-40px)}20%{opacity:.9}100%{opacity:0;transform:translateY(110px)}}
 .sb-night-only{display:none}
-/* Phones show one page at a time, so the toy grid itself turns to night. */
+/* Light pages by day. */
+.sb-root .sb-time-morning.sb-night{background:linear-gradient(#FFF3DA,#FFE4BC);color:#4A2312}
+.sb-root .sb-time-day.sb-night{background:linear-gradient(#E6F5FD,#FFF5DE);color:#4A2312}
+.sb-root .sb-time-evening.sb-night{background:linear-gradient(#4E3A68,#8A5270)}
+.sb-root .sb-time-morning .sb-night__title,.sb-root .sb-time-day .sb-night__title{color:#4A2312}
+.sb-cloudlet{animation:sb-cloudlet 9s ease-in-out infinite alternate;translate:0 0}
+@keyframes sb-cloudlet{to{translate:22px 0}}
+/* Phones show one page at a time, so the toy grid takes the colour of the hour. */
 @media (max-width:700px){
-  .sb-root .sb-base .sb-paper{background:linear-gradient(#232F55,#34467A)}
-  .sb-root .sb-base .sb-gridh{color:#FFF1C4}
+  .sb-root .sb-time-morning .sb-paper{background:linear-gradient(#FFE9BF,#FFF5DE)}
+  .sb-root .sb-time-day .sb-paper{background:linear-gradient(#CDEBFA,#FFF5DE)}
+  .sb-root .sb-time-evening .sb-paper{background:linear-gradient(#4E3A68,#8A5270)}
+  .sb-root .sb-time-night .sb-paper{background:linear-gradient(#232F55,#34467A)}
+  .sb-root .sb-time-evening .sb-gridh,.sb-root .sb-time-night .sb-gridh{color:#FFF1C4}
   .sb-night-only{display:inline}
   .sb-day-only{display:none}
 }
-@media (prefers-reduced-motion:reduce){.sb-halo,.sb-star{animation:none} .sb-flake{animation-duration:14s}}
+@media (prefers-reduced-motion:reduce){.sb-halo,.sb-star,.sb-cloudlet{animation:none} .sb-flake{animation-duration:14s}}

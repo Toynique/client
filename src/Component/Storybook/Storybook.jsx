@@ -10,6 +10,7 @@ import { CLOUD, SCENES } from './scenes'
 import createTune from './music'
 import NameForm from './NameForm'
 import NightPage from './NightPage'
+import { GREETINGS, partOfDay } from '../../utils/daytime'
 import { loadName, rhymeFor, saveName } from '../../utils/childName'
 import './storybook.css'
 
@@ -199,9 +200,9 @@ export default function Storybook({ products }) {
             </div>
             <div className={`sb-book ${at === 0 ? 'sb-closed' : ''}`} style={{ transform: `translateX(${at === 0 ? '-25%' : '0%'})` }}>
               <div className="sb-cover-edge" style={{ left: at === 0 ? '49%' : '-1.4%', width: at === 0 ? '52.4%' : '102.8%' }} />
-              <div className="sb-base">
+              <div className={`sb-base sb-time-${partOfDay(new Date().getHours())}`}>
                 <div className="sb-paper sb-on" {...(at === last ? {} : { inert: INERT })}>
-                  <h2 className="sb-h sb-gridh"><span className="sb-day-only">{child ? `Find ${child}’s cuddly friend` : 'Find your cuddly friend'}</span><span className="sb-night-only">☾ Goodnight, {child || 'little one'}</span></h2>
+                  <h2 className="sb-h sb-gridh"><span className="sb-day-only">{child ? `Find ${child}’s cuddly friend` : 'Find your cuddly friend'}</span><span className="sb-night-only">{GREETINGS[partOfDay(new Date().getHours())].icon} {GREETINGS[partOfDay(new Date().getHours())].hello}, {child || 'little one'}</span></h2>
                   <div className="sb-grid">
                     {ordered.map((product, i) => (
                       <button type="button" key={product._id} className="sb-pick" style={{ background: themeFor(product).tint }} tabIndex={at === last ? 0 : -1} onClick={() => to(i + 1)}>
