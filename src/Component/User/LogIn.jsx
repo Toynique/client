@@ -4,7 +4,6 @@ import React, { useEffect, useState } from 'react';
 import Button from '@mui/material/Button';
 import CssBaseline from '@mui/material/CssBaseline';
 import TextField from '@mui/material/TextField';
-import Swal from 'sweetalert2';
 import { useNavigate } from 'react-router-dom';
 // import Link from '@mui/material/Link';
 import Grid from '@mui/material/Grid';
@@ -27,7 +26,6 @@ import './passwordChecks.css';
 import logoImg from '/assets/img/logo-dark.png'
 import { Url } from '../../url/url';
 import axios from 'axios';
-import { toast, ToastContainer } from 'react-toastify';
 import { addressdata } from '../../redux/slice/address';
 
 
@@ -88,13 +86,6 @@ export default function LogIn() {
           if (status === 203) {
             const userrespdata = resp.data
             const id = userrespdata._id
-            Swal.fire({
-              position: 'top-end',
-              icon: 'warning',
-              title: 'registation verification is pending',
-              showConfirmButton: false,
-              timer: 1500
-            })
             setIsLoading(false)
             navigate(`/user-verification-check/${id}`)
           }
@@ -130,7 +121,7 @@ export default function LogIn() {
           setOTP(true)
           if (response.status === 200) { 
             setUserMsg(response.data.userMsg)
-            toast.info("OTP Sent", { autoClose: 1500, });
+            
           }
           else if (response.status === 202) { 
             setErrMsg(response.data.message)
@@ -174,7 +165,6 @@ export default function LogIn() {
   return (
 
     <>
-      <ToastContainer autoClose={2500} pauseOnHover={false} pauseOnFocusLoss={false} />
       <main className="tn-recovery tn-lux">
         <AuthArt />
         <section className="tn-recovery__panel">
@@ -207,7 +197,7 @@ export default function LogIn() {
                     </p>}
                     <Box component="form"  onSubmit={event => handleSubmit(event)} noValidate sx={{ mt: 1 }}>
                       {/* <Box component="form" noValidate sx={{ mt: 1 }}> */}
-                      <small className='fs-12 text-muted mb-1'>{userMsg}</small>
+                      {sendOTP && loginWithOTP && userMsg && <p role="status" className="tn-auth-note">We have sent your code. {userMsg}.</p>}
                       {errMsg && <p role="alert" className="tn-auth-error">{errMsg}</p>}
                       <TextField
                         margin="normal"
