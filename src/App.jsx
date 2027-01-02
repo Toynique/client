@@ -9,20 +9,21 @@ import "slick-carousel/slick/slick.css";
 import "slick-carousel/slick/slick-theme.css";
 import WelcomeOffer from './Component/Season/WelcomeOffer';
 import PageTitle from './Component/Utils/PageTitle';
-const NotFound = lazy(() => import('./Component/User/NotFound'));
+const NotFound = lazy(freshImport(() => import('./Component/User/NotFound')));
 import { lazy, Suspense, useEffect } from 'react';
+import { freshImport } from './utils/freshPage';
 import ScreenGuard from './Component/Parts/ScreenGuard';
 import {useDispatch} from 'react-redux' 
 
 
 // All pages 
-const Index = lazy(() => import('./Component/User/Index')); 
-const SignUp = lazy(() => import('./Component/User/SignUp'));
-const LogIn = lazy(() => import('./Component/User/LogIn'));
-const Cart = lazy(() => import('./Component/User/Cart'));
-const Forgot = lazy(() => import('./Component/User/Forgot')); 
-const Profile = lazy(() => import('./Component/User/Profile'));
-const WishList = lazy(() => import('./Component/User/WishList')); 
+const Index = lazy(freshImport(() => import('./Component/User/Index'))); 
+const SignUp = lazy(freshImport(() => import('./Component/User/SignUp')));
+const LogIn = lazy(freshImport(() => import('./Component/User/LogIn')));
+const Cart = lazy(freshImport(() => import('./Component/User/Cart')));
+const Forgot = lazy(freshImport(() => import('./Component/User/Forgot'))); 
+const Profile = lazy(freshImport(() => import('./Component/User/Profile')));
+const WishList = lazy(freshImport(() => import('./Component/User/WishList'))); 
 
 import {categorydata} from './redux/slice/category'
 import {subcategorydata} from './redux/slice/subcategory'
@@ -31,35 +32,35 @@ import {cartdata} from './redux/slice/cart'
 import {wishlistdata} from './redux/slice/wishlist'
 
 
-const VerifyAccountGmail = lazy(() => import('./Component/User/VerifyAccountGmail'));
-const VerifactionCheck = lazy(() => import('./Component/User/VerifactionCheck'));
-const PrivateComponenet = lazy(() => import('./Component/User/PrivateComponenet'));
-const PrivacyPolicy = lazy(() => import('./Component/User/PrivacyPolicy'));
-const Term = lazy(() => import('./Component/User/Term'));
-const Refund = lazy(() => import('./Component/User/Refund'));
+const VerifyAccountGmail = lazy(freshImport(() => import('./Component/User/VerifyAccountGmail')));
+const VerifactionCheck = lazy(freshImport(() => import('./Component/User/VerifactionCheck')));
+const PrivateComponenet = lazy(freshImport(() => import('./Component/User/PrivateComponenet')));
+const PrivacyPolicy = lazy(freshImport(() => import('./Component/User/PrivacyPolicy')));
+const Term = lazy(freshImport(() => import('./Component/User/Term')));
+const Refund = lazy(freshImport(() => import('./Component/User/Refund')));
 import { adduser } from './redux/slice/user'; 
 import ScrollToTop from './scrollToTop';
 import Snow from './Component/Season/Snow';
-const Blog = lazy(() => import('./Component/User/Blog'));
+const Blog = lazy(freshImport(() => import('./Component/User/Blog')));
 import { blogdata } from './redux/slice/blog';
-const BlogView = lazy(() => import('./Component/User/BlogView'));
-const StoryView = lazy(() => import('./Component/Journal/StoryView'));
-const ShipingPolicy = lazy(() => import('./Component/User/ShippingPolicy'));
-const Complaint = lazy(() => import('./Component/Legal/Complaint'))
-const OurStory = lazy(() => import('./Component/User/OurStory'));
+const BlogView = lazy(freshImport(() => import('./Component/User/BlogView')));
+const StoryView = lazy(freshImport(() => import('./Component/Journal/StoryView')));
+const ShipingPolicy = lazy(freshImport(() => import('./Component/User/ShippingPolicy')));
+const Complaint = lazy(freshImport(() => import('./Component/Legal/Complaint')))
+const OurStory = lazy(freshImport(() => import('./Component/User/OurStory')));
 import { addressdata } from './redux/slice/address';
 import { characterdata } from './redux/slice/character';
 import { subcharacterdata } from './redux/slice/subcharacter';
-const ProductView = lazy(() => import('./Component/User/ProductView'));
-const ProductsPage = lazy(() => import('./Component/User/ProductsPage'));
-const Collection = lazy(() => import('./Component/User/Collection'));
+const ProductView = lazy(freshImport(() => import('./Component/User/ProductView')));
+const ProductsPage = lazy(freshImport(() => import('./Component/User/ProductsPage')));
+const Collection = lazy(freshImport(() => import('./Component/User/Collection')));
 import { ratingdata } from './redux/slice/rating';
-const CartWithoutAuth = lazy(() => import('./Component/User/CartWithoutAuth'));
-const CheckoutWithoutAuth = lazy(() => import('./Component/User/CheckoutWithoutAuth'));
+const CartWithoutAuth = lazy(freshImport(() => import('./Component/User/CartWithoutAuth')));
+const CheckoutWithoutAuth = lazy(freshImport(() => import('./Component/User/CheckoutWithoutAuth')));
 import { bannerdata } from './redux/slice/banner';
-const ConfirmOrder = lazy(() => import('./Component/User/ConfirmOrder'));
-const PaymentFailed = lazy(() => import('./Component/User/PaymentFailed'));
-const Quickbuy = lazy(() => import('./Component/User/Quickbuy'));
+const ConfirmOrder = lazy(freshImport(() => import('./Component/User/ConfirmOrder')));
+const PaymentFailed = lazy(freshImport(() => import('./Component/User/PaymentFailed')));
+const Quickbuy = lazy(freshImport(() => import('./Component/User/Quickbuy')));
 import UpdateUser from './Component/Utils/UpdateUser';
 
 // Attach the signed-in customer's token only to requests sent to the Toynique API.
@@ -85,11 +86,11 @@ const PageLoading = () => <div className="tn-loading" aria-busy="true" />
 
 // Fetch the pages people tap most once the first screen has settled.
 const warmPages = () => {
-  import('./Component/User/ProductsPage')
-  import('./Component/User/ProductView')
-  import('./Component/User/Blog')
-  import('./Component/User/CartWithoutAuth')
-  import('./Component/User/CheckoutWithoutAuth')
+  import('./Component/User/ProductsPage').catch(() => {})
+  import('./Component/User/ProductView').catch(() => {})
+  import('./Component/User/Blog').catch(() => {})
+  import('./Component/User/CartWithoutAuth').catch(() => {})
+  import('./Component/User/CheckoutWithoutAuth').catch(() => {})
 }
 
 function App() {
