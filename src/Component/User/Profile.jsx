@@ -1,4 +1,5 @@
 import TaxNote from '../Parts/TaxNote'
+import { payOnline } from '../../utils/razorpay'
 import { CreditsPanel, PendingRefund, RefundChoice, choiceReady, emptyChoice } from '../Credits/Credits'
 import { passwordError } from '../../utils/customerPassword';
 import PasswordChecks from './PasswordChecks';
@@ -341,6 +342,24 @@ const Profile = () => {
       setCancelLoading(false)
     }
   }
+  const [paying, setPaying] = useState(null)
+  // Mirrors the server: dispatched cash on delivery orders only, ₹25 off. The server decides.
+  const dueOnline = order => order.paymentType === 'cod' && order.currentOrderStatus === 'dispatched' && !order.returned?.at && !order.paymentReviewId
+    ? Math.max(0, Math.round((order.totalproductPrice - (order.offerDiscount || 0) + (order.diliveryCharge || 0)) * 100 - (order.creditPaise || 0)) - 2500) / 100 : 0
+  const payNow = async (order) => {
+    setPaying(order._id)
+    const auth = { headers: { Authorization: `Bearer ${localStorage.getItem('usertoken') || ''}` } }
+    try {
+      const { data } = await axios.post(`${Url}/api/order/paynow/${order._id}`, {}, auth)
+      const result = await payOnline(data, dueOnline(order), response => axios.post(`${Url}/api/order/paynow/verify/${order._id}`, response, auth))
+      if (result === 'paid') Swal.fire({ icon: 'success', title: 'Payment received', text: 'Nothing to pay at the door.' })
+      else if (result === 'pending') Swal.fire({ icon: 'info', title: 'We are checking your payment', text: 'Please do not pay again. This page updates once it is confirmed.' })
+    } catch (error) {
+      Swal.fire({ icon: 'error', title: 'Payment not started', text: error.response?.data?.message || error.message })
+    }
+    setPaying(null)
+    orderListFunc()
+  }
   const updateUserFunc = () => {
     const userData = localStorage.getItem('userdata')
     if (userData) {
@@ -475,6 +494,10 @@ const Profile = () => {
                       : returned.refundPaise ? <>Refund: {rupees(Math.round(returned.refundPaise / 100))}{returned.deductionPaise ? ` (after ${rupees(Math.round(returned.deductionPaise / 100))} shipping, both ways)` : ''}.</>
                         : 'There is no payment to refund.'}
                   </p>}
+                  {dueOnline(orderValue) >= 1 && <div className="cr-pending">
+                    <p className="cr-note">Pay online now and save ₹25: {rupees(dueOnline(orderValue))} instead of cash at the door. This closes once your parcel is out for delivery.</p>
+                    <button type="button" className="btn btn-primary" disabled={paying === orderValue._id} onClick={() => payNow(orderValue)}>{paying === orderValue._id ? 'Please wait…' : `Pay ${rupees(dueOnline(orderValue))} now`}</button>
+                  </div>}
                   {orderValue.refund?.status === 'awaiting_choice' && <PendingRefund order={orderValue} onDone={() => { orderListFunc(); setCreditsVersion(version => version + 1) }} />}
                   {orderValue.creditPaise > 0 && <p className="tn-cancel-note">Toynique Credits used: {rupees(orderValue.creditPaise / 100)}</p>}
                   {!cancelled && <div className="tn-row">

@@ -12,6 +12,7 @@ const Refund = () => (
       <li>If we cannot fulfil your order and you paid online, we refund your original payment method automatically.</li>
             <li>If a cancelled parcel still reaches you, please refuse it.</li>
       <li>If you ordered without an account, email {CARE} with your order number within the same time limits.</li>
+      <li>Chose cash on delivery? While your parcel is on its way you can pay online from My orders and save ₹25, until it is out for delivery. The order is then treated as paid online, including when you cancel or return it.</li>
       <li>We do not charge a cancellation fee.</li>
     </ul>
     <h2>Returns</h2>
