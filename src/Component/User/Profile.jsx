@@ -2,7 +2,7 @@ import TaxNote from '../Parts/TaxNote'
 import { passwordError } from '../../utils/customerPassword';
 import PasswordChecks from './PasswordChecks';
 import { cancelOrderNotice } from '../../utils/cancelOrderNotice';
-import { cancelWindowClosed } from '../../utils/cancelWindow';
+import { canShowCancel, cancelWindowClosed } from '../../utils/cancelWindow';
 import React, { useEffect, useState } from "react";
 import "../../Css/Profile.css";
 import Navbar from "../Header/Navbar";
@@ -406,7 +406,6 @@ const Profile = () => {
               <Link to="/products" className="btn btn-primary">Shop all toys</Link>
             </div>}
             {orderList.map((orderValue) => {
-              const isShipped = orderValue.orderStatus.some(status => status.status === 'dispatched' || status.status === 'cancelled');
               const status = orderValue.currentOrderStatus || '';
               const cancelled = status.toLowerCase() === 'cancelled';
               const returned = orderValue.returned?.at ? orderValue.returned : null;
@@ -468,8 +467,8 @@ const Profile = () => {
                     {canReport && <a className="tn-link" href={`mailto:care@toyniquetoys.com?subject=${encodeURIComponent(`Problem with order ${orderValue._id}`)}`}>{age < 48 * 60 * 60 * 1000 ? 'Report a problem' : 'Warranty claim'}</a>}
                     {orderValue.currentOrderStatus === 'delivered' && <button type="button" className="btn btn-primary" disabled={loading} onClick={() => downloadInvoice(orderValue._id)}>{loading ? 'Preparing…' : 'Download invoice'}</button>}
                     {!unpaid(orderValue) && !returned && <button type="button" className="btn btn-primary" onClick={() => setReviewItems(orderValue?.product)}>Rate your toys</button>}
-                    {!isShipped && <button type="button" className="tn-link tn-danger" disabled={cancelWindowClosed(orderValue)} onClick={() => openCancelModule(orderValue._id)}>Cancel order</button>}
-                    {!isShipped && cancelWindowClosed(orderValue) && <span className="tn-cancel-note">Online payments can be cancelled within 24 hours of ordering.</span>}
+                    {canShowCancel(orderValue) && <button type="button" className="tn-link tn-danger" disabled={cancelWindowClosed(orderValue)} onClick={() => openCancelModule(orderValue._id)}>Cancel order</button>}
+                    {canShowCancel(orderValue) && cancelWindowClosed(orderValue) && <span className="tn-cancel-note">Online payments can be cancelled within 24 hours of ordering.</span>}
                   </div>}
                 </article>
               );

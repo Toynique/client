@@ -12,3 +12,12 @@ test('paid orders close to cancellation after 24 hours', () => {
 test('cash on delivery has no time limit', () => {
   assert.equal(cancelWindowClosed({ ...paid, paymentType: 'cod' }, Date.parse('2027-02-01T00:00:00Z')), false);
 });
+
+test('a paid order keeps the cancel button for 24 hours after dispatch, cash does not', async () => {
+  const { canShowCancel } = await import('../src/utils/cancelWindow.js');
+  const sent = { ...paid, currentOrderStatus: 'dispatched', orderStatus: [{ status: 'dispatched' }] };
+  assert.equal(canShowCancel(sent, Date.parse('2027-01-01T20:00:00Z')), true);
+  assert.equal(canShowCancel(sent, Date.parse('2027-01-03T10:00:00Z')), false);
+  assert.equal(canShowCancel({ ...sent, paymentType: 'cod' }, Date.parse('2027-01-01T20:00:00Z')), false);
+  assert.equal(canShowCancel({ ...sent, currentOrderStatus: 'delivered' }, Date.parse('2027-01-01T20:00:00Z')), false);
+});
