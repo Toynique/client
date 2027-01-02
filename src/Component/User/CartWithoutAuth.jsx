@@ -1,11 +1,11 @@
 import React, { useEffect, useState } from "react";
-import { Link } from "react-router-dom";
+import { Link, Navigate } from "react-router-dom";
 import { useSelector } from "react-redux";
 import { ToastContainer } from 'react-toastify';
 import 'react-toastify/dist/ReactToastify.css';
 import Navbar from "../Header/Navbar";
 import Footer from "../Footer/Footer";
-import { CART_EVENT } from "../Storybook/useAddToCart";
+import { CART_EVENT, isSignedIn, readGuestCart } from "../Storybook/useAddToCart";
 import Bag from "../Cart/Bag";
 import { cartTotals } from "../Cart/totals";
 
@@ -51,6 +51,9 @@ export default function CartWithoutAuth() {
 
 
   const lines = cartAllData.map(product => ({ id: product._id, product, quantity: Number(product.quantity) || 1 }))
+
+  // A signed-in customer's cart is kept with the account, not in this browser.
+  if (isSignedIn() && readGuestCart().length === 0) return <Navigate to="/cart" replace />
 
   return (
     <>

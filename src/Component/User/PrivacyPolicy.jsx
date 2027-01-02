@@ -2,7 +2,7 @@ import React from 'react'
 import PolicyPage, { CARE } from '../Legal/PolicyPage'
 
 const PrivacyPolicy = () => (
-  <PolicyPage path="/privacy-policy" title="Privacy Policy"
+  <PolicyPage path="/privacy-policy" title="Privacy Policy" updated="2 January 2027"
     intro="You trust us with your details when you shop for someone little. This page explains what we collect, why, and the choices you have.">
     <h2>What we collect</h2>
     <ul>
@@ -35,6 +35,7 @@ const PrivacyPolicy = () => (
     <p>Some of these companies may process information outside India.</p>
     <h2>Cookies and browser storage</h2>
     <p>Your browser’s storage keeps your cart, saved toys, sign-in and preferences such as music and snow. We use Vercel Web Analytics to count visits and see which pages are popular. Services such as Google sign-in, Razorpay and the providers of our fonts and page files may receive technical details, and may set their own cookies. Looking up a PIN code sends that PIN code to a postal lookup service. While you type a delivery address, the text may be sent to Google to suggest matching addresses.</p>
+    <p>To count visitors, your browser keeps a random number and sends it to us while the website is open. When something on the website fails, we record the error, the page and the type of device and browser, so that we can fix it. These two records are designed not to include your name, phone number, address or anything you type, and are deleted after 90 days.</p>
     <h2>Keeping it safe and how long we keep it</h2>
     <p>We use an encrypted (HTTPS) connection and limit who can access customer information, though no system can be guaranteed completely secure. We keep information only as long as we need it for your account, your orders and our legal duties.</p>
     <h2>Your choices</h2>
