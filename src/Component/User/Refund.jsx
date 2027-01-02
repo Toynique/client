@@ -2,12 +2,12 @@ import React from 'react'
 import PolicyPage, { CARE } from '../Legal/PolicyPage'
 
 const Refund = () => (
-  <PolicyPage path="/refund-cancellation" title="Cancellation & Refund Policy" updated="2 January 2027"
+  <PolicyPage path="/refund-cancellation" title="Cancellation & Refund Policy"
     intro={<>We want every Toynique<sup className="tn-tm">™</sup> friend to arrive safely and be loved. If something is not right, here is how we put it right.</>}>
     <h2>Cancelling an order</h2>
     <ul>
-      <li>You can cancel any order from My orders within 24 hours of placing it, as long as it has not been dispatched. This applies to cash on delivery and online payments. After 24 hours the Cancel button is greyed out and the order cannot be cancelled.</li>
-      <li>If you paid online and cancel in time, we will refund you.</li>
+      <li><strong>Cash on delivery or not yet paid:</strong> cancel from My orders at any time before your order is dispatched.</li>
+      <li><strong>Paid online:</strong> cancel from My orders within 24 hours of placing the order, as long as it has not been dispatched, and we will refund you. After 24 hours the Cancel button is greyed out and the order cannot be cancelled.</li>
       <li>If you ordered without an account, email {CARE} with your order number within the same time limits.</li>
       <li>Once an order can no longer be cancelled, you can still return it after delivery as described below.</li>
       <li>We do not charge a cancellation fee.</li>
