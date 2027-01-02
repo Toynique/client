@@ -110,6 +110,7 @@ const ProductView = () => {
                   <strong>{rupees(priceOf(product))}</strong>
                   {wasPriceOf(product) && <s>{rupees(wasPriceOf(product))}</s>}<TaxNote />
                 </div>
+                {product.mrp > 0 && <p className="sb-mrp-note">MRP {rupees(product.mrp)} (inclusive of all taxes)</p>}
                 <div className="sb-actions">
                   <button type="button" className="sb-tab sb-go" disabled={soldOut} onClick={() => add(product)}>{soldOut ? "Out of stock" : "Add to cart"}</button>
                   {!soldOut && <button type="button" className="sb-tab sb-more" onClick={buyNow}>Buy now</button>}

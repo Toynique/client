@@ -23,8 +23,7 @@ export const Summary = ({ totals, count, children }) => (
   <aside className="co-summary" aria-labelledby="co-summary-title">
     <h2 id="co-summary-title">Price details</h2>
     <dl>
-      <div><dt>Price ({count} {count === 1 ? 'toy' : 'toys'})</dt><dd>{rupees(Math.max(totals.mrp, totals.sale))}</dd></div>
-      {totals.mrp > totals.sale && <div className="co-save"><dt>Discount</dt><dd>−{rupees(Math.round((totals.mrp - totals.sale) * 100) / 100)}</dd></div>}
+      <div><dt>Price ({count} {count === 1 ? 'toy' : 'toys'})</dt><dd>{rupees(totals.sale)}</dd></div>
       {totals.offer > 0 && <div className="co-save"><dt>Extra offer</dt><dd>−{rupees(totals.offer)}</dd></div>}
       {totals.coupon > 0 && <div className="co-save"><dt>Coupon</dt><dd>−{rupees(totals.coupon)}</dd></div>}
       <div><dt>Delivery</dt><dd className="co-save">{totals.delivery ? rupees(totals.delivery) : 'Free'}</dd></div>
@@ -71,7 +70,7 @@ export default function Bag({ lines, totals, onQuantity, onRemove, children }) {
                 <div className="co-line">
                   <Link className="co-name" to={`/productview/${line.product.slug}/${line.product._id}`}>{line.product.productName}</Link>
                   {earlier.has(line.id) && <span className="co-tag">Saved earlier</span>}
-                  <p className="co-each">{rupees(priceOf(line.product))} each{line.product.mrp > priceOf(line.product) && <s>{rupees(line.product.mrp)}</s>}</p>
+                  <p className="co-each">{rupees(priceOf(line.product))} each{line.product.salePrice > priceOf(line.product) && <s>{rupees(line.product.salePrice)}</s>}</p>
                   <div className="co-actions">
                     <div className="co-qty" role="group" aria-label={`Quantity of ${line.product.productName}`}>
                       <button type="button" aria-label="One fewer" disabled={line.quantity <= 1} onClick={() => onQuantity(line.id, line.quantity - 1)}>−</button>

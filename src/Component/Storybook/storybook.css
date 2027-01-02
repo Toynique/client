@@ -377,3 +377,4 @@
 @media (max-width:575px){.sb-toycard .sb-item{padding:8px 8px 12px}.sb-toycard .sb-item>span{padding:6px}}
 .sb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,40%),1fr));gap:18px;max-width:1152px;margin:0 auto}
 @media (max-width:575px){.sb-cards{gap:10px}}
+.sb-mrp-note{margin:2px 0 12px;font-size:13px;opacity:.7}

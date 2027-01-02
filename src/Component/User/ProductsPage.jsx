@@ -23,7 +23,7 @@ const ProductsPage = () => {
   const baseProducts = useMemo(() => {
     const products = Array.isArray(productAllData) ? productAllData : []
     if (queryKey === 'bestdeals') {
-      return products.filter(item => Number(item.salePrice) < Number(item.mrp) || Number(item.discount) > 0)
+      return products.filter(item => Number(item.discount) > 0)
     }
     if (queryKey === 'newarrivals') return products.slice(0, 20)
     return products
@@ -34,7 +34,7 @@ const ProductsPage = () => {
     const price = item => Number(item.salePrice || 0) - Math.ceil(Number(item.salePrice || 0) * Number(item.discount || 0) / 100)
     switch (sortBy) {
       case 'bestDeal':
-        return products.filter(item => Number(item.salePrice) < Number(item.mrp) || Number(item.discount) > 0)
+        return products.filter(item => Number(item.discount) > 0)
       case 'newArrival':
         return products.slice(0, 20)
       case 'inStock':
@@ -48,7 +48,7 @@ const ProductsPage = () => {
     }
   }, [baseProducts, sortBy])
 
-  const hasDeals = baseProducts.some(item => Number(item.salePrice) < Number(item.mrp) || Number(item.discount) > 0)
+  const hasDeals = baseProducts.some(item => Number(item.discount) > 0)
 
   const characterBanners = (characterAllData || []).filter(item => categoryImg[String(item.character || '').toLowerCase()])
 

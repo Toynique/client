@@ -8,10 +8,8 @@ export const CART_EVENT = 'toynique:cart'
 export const priceOf = product => product.discount > 0
   ? product.salePrice - Math.ceil((product.salePrice * product.discount) / 100)
   : product.salePrice
-export const wasPriceOf = product => {
-  const was = product.mrp > priceOf(product) ? product.mrp : product.salePrice
-  return was > priceOf(product) ? was : null
-}
+// Only a real product offer is struck through. MRP is declared quietly on the product page, never as a saving.
+export const wasPriceOf = product => product.salePrice > priceOf(product) ? product.salePrice : null
 export const rupees = value => '₹' + Number(value).toLocaleString('en-IN', { minimumFractionDigits: value % 1 ? 2 : 0, maximumFractionDigits: 2 })
 
 export const readGuestCart = () => {

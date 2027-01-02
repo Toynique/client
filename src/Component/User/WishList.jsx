@@ -59,7 +59,7 @@ export default function WishList() {
                         </div>
                         <p className='toy-card-price'>
                             <b>₹{price}</b>
-                            {product.mrp > price && <s>₹{product.mrp}</s>}
+                            {product.salePrice > price && <s>₹{product.salePrice}</s>}
                             <TaxNote />
                         </p>
                         <div className="toy-card-actions">
