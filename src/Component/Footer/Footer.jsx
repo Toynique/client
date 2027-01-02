@@ -27,6 +27,7 @@ const Footer = () => (
         <Link to="/term">Terms of Service</Link>
         <Link to="/refund-cancellation">Cancellation &amp; Refund Policy</Link>
         <Link to="/shipping-policy">Shipping Policy</Link>
+        <Link to="/complaint">Complaints</Link>
       </nav>
       <p className='tn-foot-note'>© Toynique<sup className="tn-tm">™</sup>. All rights reserved.</p>
     </div>

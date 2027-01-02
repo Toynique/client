@@ -11,3 +11,6 @@
 .tn-policy-date{color:#6E4E38;font-size:14px!important}
 .tn-policy-intro{font-size:17px!important}
 @media (max-width:600px){.tn-policy{padding:16px 12px 40px}.tn-policy article{padding:22px 18px}.tn-policy h1{font-size:25px}}
+
+.tn-complaint label{display:block;margin-bottom:14px;font-weight:800}
+.tn-complaint .form-control{display:block;width:100%;margin-top:4px;font-weight:400}

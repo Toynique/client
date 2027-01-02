@@ -15,6 +15,7 @@ const Refund = () => (
     </ul>
     <h2>Returns</h2>
     <p><strong>We do not accept returns for a change of mind.</strong> Once your order is delivered, we take a toy back only if it has a manufacturing defect (see the warranty below), was damaged by the courier, or is wrong, missing or not as described.</p>
+    <p>If your order is later than the delivery time in our <Link to="/shipping-policy">Shipping Policy</Link>, you may refuse it or return it for a full refund, unless the delay was caused by events beyond our control.</p>
     <ul>
       <li>If the outer package looks damaged or tampered with, please refuse the delivery and tell us.</li>
       <li>For a toy that arrives damaged, defective or wrong, email {CARE} within 48 hours of delivery with your order number and, if you can, photos.</li>
@@ -30,7 +31,7 @@ const Refund = () => (
     </ul>
     <h2>Refusing a delivery</h2>
     <ul>
-      <li><strong>Paid online:</strong> if you refuse a parcel that is not damaged, defective or wrong, we refund what you paid less the actual shipping cost we paid, both ways.</li>
+      <li><strong>Paid online:</strong> if you refuse a parcel that is not damaged, defective, wrong or late, we refund what you paid less the actual shipping cost we paid, both ways.</li>
       <li><strong>Cash on delivery:</strong> there is nothing to refund. We may ask you to pay online for later orders.</li>
     </ul>
     <p>Orders placed before 2 January 2027 keep the return terms shown when they were placed.</p>
