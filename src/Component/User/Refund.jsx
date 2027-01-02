@@ -33,7 +33,7 @@ const Refund = () => (
     <h2>Refusing a delivery</h2>
     <ul>
       <li><strong>Paid online:</strong> if you refuse a parcel that is not damaged, defective, wrong or late, we deduct the actual shipping cost we paid, both ways, and refund the rest after the parcel reaches us, to your original payment method, or as Toynique Credits if you ask us for that.</li>
-      <li><strong>Cash on delivery:</strong> there is nothing to refund. We may ask you to pay online for later orders.</li>
+      <li><strong>Cash on delivery:</strong> if you have not paid, there is nothing to refund. If you paid us while the parcel was on its way, we refund you by UPI or bank transfer after it reaches us; shipping both ways is deducted as for online payments. We may ask you to pay online for later orders.</li>
     </ul>
     <p>Orders placed before 2 January 2027 keep the return terms shown when they were placed.</p>
     <h2>Sending a toy back</h2>
