@@ -17,3 +17,4 @@
 .tn-features strong{display:block;font-family:'Young Serif',Georgia,serif;font-weight:400;font-size:17px;color:#521D10}
 .tn-features ul{display:flex;flex-wrap:wrap;list-style:none;margin:12px 0 4px;padding:0}
 .tn-features li{margin:0 8px 8px 0;padding:5px 12px;font-size:13px;font-weight:700;background:#FAF2E0;border:1px solid #DEC48F;border-radius:999px}
+.tn-features ul::before{content:"Helps with";width:100%;margin-bottom:8px;font-weight:800;font-size:13px;color:#80583F}
