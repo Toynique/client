@@ -32,3 +32,10 @@ test('an unpaid online order has no timeline', () => {
   assert.deepEqual(orderTimeline(o), []);
   assert.equal(statusLabel(o), 'Payment not completed');
 });
+
+test('a cancelled order says who cancelled it', () => {
+  const by = entry => { const o = order('cancelled'); o.orderStatus.push({ status: 'cancelled', time: at(4), ...entry }); return [statusLabel(o), orderTimeline(o).at(-1).label]; };
+  assert.deepEqual(by({ reason: 'Cancelled by the shop' }), ['Rejected by Store', 'Rejected by Store']);
+  assert.deepEqual(by({ by: 'customer', reason: 'Ordered by mistake' }), ['Cancelled by customer', 'Cancelled by customer']);
+  assert.deepEqual(by({ reason: 'Ordered by mistake' }), ['Cancelled', 'Cancelled']);
+});

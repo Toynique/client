@@ -169,7 +169,7 @@ section.tn-cart a[href="#!"]{display:inline-flex;align-items:center;justify-cont
 .tn-order>header h3{margin:0}
 .tn-order small{overflow-wrap:anywhere;color:#80583F}
 .tn-status{flex:none;padding:4px 14px;border-radius:999px;background:#DCE8C2;font-weight:800;font-size:14px;text-transform:capitalize}
-.tn-status-off{background:#F4DAD2}
+.tn-status-off{background:#F4DAD2;text-transform:none}
 .tn-items{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:14px 0;padding:0;list-style:none}
 .tn-items li{display:flex;gap:12px;align-items:center}
 .tn-items img{width:76px;height:76px;flex:none;object-fit:cover;border-radius:16px;background:#FFFFFF;border:2px solid var(--tn-stitch)}

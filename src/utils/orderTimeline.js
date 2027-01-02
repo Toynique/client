@@ -1,4 +1,13 @@
 // Turns the order's recorded status history into the steps a customer sees.
+// Says who cancelled. Orders cancelled before this was recorded are told apart by the standard reason.
+export function cancelLabel(order) {
+  const entry = [...(order?.orderStatus || [])].reverse().find(item => item?.status === 'cancelled')
+  const reason = String(entry?.reason || '')
+  if (entry?.by === 'store' || (!entry?.by && /\b(cancelled|rejected) by the shop\b/i.test(reason))) return 'Rejected by Store'
+  if (entry?.by === 'customer' || (!entry?.by && reason === 'Customer cancelled order')) return 'Cancelled by customer'
+  return 'Cancelled'
+}
+
 export const ORDER_STEPS = [
   { key: 'pending', label: 'Order placed' },
   { key: 'confirmed', label: 'Order confirmed' },
@@ -16,7 +25,7 @@ export const unpaid = order => lower(order?.currentOrderStatus) === 'pending'
 export function statusLabel(order) {
   if (unpaid(order)) return 'Payment not completed';
   const current = lower(order?.currentOrderStatus);
-  if (current === 'cancelled') return 'Cancelled';
+  if (current === 'cancelled') return cancelLabel(order);
   return ORDER_STEPS.find(step => step.key === current)?.label || order?.currentOrderStatus || '';
 }
 
@@ -33,7 +42,7 @@ export function orderTimeline(order) {
     // Only what really happened before the cancellation.
     const done = ORDER_STEPS.filter(step => times[step.key])
       .map(step => ({ ...step, time: times[step.key], state: 'done' }));
-    return [...done, { key: 'cancelled', label: 'Cancelled', time: times.cancelled, state: 'cancelled' }];
+    return [...done, { key: 'cancelled', label: cancelLabel(order), time: times.cancelled, state: 'cancelled' }];
   }
 
   const reached = ORDER_STEPS.findIndex(step => step.key === current);
