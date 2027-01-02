@@ -3,6 +3,11 @@ import ReactDOM from 'react-dom/client'
 import {Provider} from 'react-redux'
 import App from './App.jsx' 
 import { store } from './redux/Store.js'
+import axios from 'axios'
+import { Url } from './url/url'
+import { watchFaults } from './utils/faultReporter'
+
+watchFaults(Url, axios)
 
 ReactDOM.createRoot(document.getElementById('root')).render(
 

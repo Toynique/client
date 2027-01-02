@@ -1,5 +1,6 @@
 import React from 'react'
 import { shouldReload } from '../../utils/staleScreen'
+import { report } from '../../utils/faultReporter'
 
 // Stands between a screen that fails to load and a blank page.
 export default class ScreenGuard extends React.Component {
@@ -8,6 +9,7 @@ export default class ScreenGuard extends React.Component {
     static getDerivedStateFromError() { return { failed: true } }
 
     componentDidCatch(error) {
+        report('crash', error?.message)
         let last = 0
         try { last = sessionStorage.getItem('tn-reloaded') } catch { return }
         if (!shouldReload(error, last, Date.now())) return
