@@ -7,8 +7,8 @@
 .tn-suggest__hint{display:block;margin-top:4px;font-size:12.5px;font-weight:400;color:#7A5238}
 .tn-address .tn-address-form .tn-suggest{margin-top:-12px}
 .tn-address .tn-address-form .tn-address-phone{grid-template-columns:132px minmax(0,1fr)}
-/* a whole line for the country list, so that every country name shows in full */
-.tn-address .tn-address-form .tn-address-phone--any{grid-template-columns:minmax(0,1fr)}
+/* country code and number side by side */
+.tn-address .tn-address-form .tn-address-phone--any{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
 
 /* a box that keeps its label with it */
 .tn-address .tn-address-form .tn-field{flex:none}

@@ -176,7 +176,7 @@ const SignUp = ()=>{
                             autoComplete="email"
                           />
                         </Grid>
-                        <Grid item xs={12}>
+                        <Grid item xs={5} sm={4}>
                           <TextField
                             select fullWidth id="dial" label="Code" value={dial}
                             SelectProps={{ native: true }} inputProps={{ 'aria-label': 'Country code' }}
@@ -189,7 +189,7 @@ const SignUp = ()=>{
                             {DIAL.map(([country, , code, name]) => <option key={country} value={country}>+{code} {name}</option>)}
                           </TextField>
                         </Grid>
-                        <Grid item xs={12}>
+                        <Grid item xs={7} sm={8}>
                           <TextField
                             value={mobile}
                             onChange={event => {

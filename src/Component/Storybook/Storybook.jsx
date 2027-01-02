@@ -219,8 +219,13 @@ export default function Storybook({ products }) {
         </svg>
         <div className="sb-lamp" /><div className="sb-rug" />
         {count > 0 && <div className="sb-phoneshop">
-          <p>Soft friends {ordered.some(p => priceOf(p) !== priceOf(ordered[0])) ? 'from' : 'at'} <b>{rupees(Math.min(...ordered.map(priceOf)))}</b><TaxNote /></p>
-          <Link className="sb-tab sb-go" to="/products">Shop all toys</Link>
+          <Link className="sb-allpill" to="/products">
+            <span className="sb-faces" aria-hidden="true">
+              {ordered.slice(0, 3).map(toy => <span key={toy._id} style={{ background: themeFor(toy).tint }}><Photo src={toy.images?.[0]} width={256} alt="" /></span>)}
+            </span>
+            <b>Shop all toys</b>
+            <i aria-hidden="true">&rsaquo;</i>
+          </Link>
         </div>}
         <div className="sb-wrap" onTouchStart={event => { touchX.current = event.changedTouches[0].clientX; setPlaying(false) }} onFocus={() => setPlaying(false)}
           onTouchEnd={event => { const moved = event.changedTouches[0].clientX - touchX.current; if (Math.abs(moved) > 45) to(at + (moved < 0 ? 1 : -1)) }}>
