@@ -39,8 +39,8 @@ const OurStory = () => {
         <div className="os-letter">
           <h2>Soft enough to fall asleep with</h2>
           <p>Long days end better with something to hold. Our Cradle Cuddlers are super-soft plush characters from our Pet and Wild lines, ready for car rides, nap time and the last hug before the light goes out.</p>
-          <h2>A little rhyme on the ear</h2>
-          <p>Look at your new friend’s ear tag and you will find a rhyme. Read it together, make up a silly voice, and read it again. That is how a toy becomes somebody with a name.</p>
+          <h2>A little hello on the tag</h2>
+          <p>Look at your new friend’s tag and you will find a hello from them. Read it together, make up a silly voice, and read it again. That is how a toy becomes somebody with a name.</p>
           <h2>Made for little hands</h2>
           <p>Little ones squeeze, drag and chew the things they love. Our toys are BIS certified.</p>
           <h2>To the grown-ups</h2>

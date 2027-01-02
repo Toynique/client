@@ -128,6 +128,7 @@ const ProductView = () => {
                 {/* From the Toynique catalogue and the safety tag sewn on the toy. */}
                 <p className="sb-row"><strong>Age</strong><span>12 months and up</span></p>
                 <p className="sb-row"><strong>Filling</strong><span>Soft plush and beans, with the beans held in a net mesh</span></p>
+                <p className="sb-row"><strong>Quantity</strong><span>1 plush toy</span></p>
                 <p className="sb-row"><strong>Made in</strong><span>India</span></p>
                 <p className="sb-row"><strong>Safety</strong><span>BIS certified to IS 9873 (Part 1), licence CM/L 8800110713</span></p>
                 {/* From the pack tag, the same on every toy. */}
