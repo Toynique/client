@@ -17,6 +17,7 @@ import useAddToCart, { priceOf, wasPriceOf, rupees, isSignedIn } from "../Storyb
 import AddedPanel from "../Storybook/AddedPanel";
 import { CloudClip, Window } from "../Storybook/Storybook";
 import SizeGuide from "../Storybook/SizeGuide";
+import BoxPanel from "../Storybook/BoxPanel";
 import Photo from "../Storybook/Photo";
 import { themeFor, shortName } from "../Storybook/themes";
 import { SCENES } from "../Storybook/scenes";
@@ -127,8 +128,13 @@ const ProductView = () => {
                 <p className="sb-row"><strong>Filling</strong><span>Soft plush and beans, with the beans held in a net mesh</span></p>
                 <p className="sb-row"><strong>Made in</strong><span>India</span></p>
                 <p className="sb-row"><strong>Safety</strong><span>BIS certified to IS 9873 (Part 1), licence CM/L 8800110713</span></p>
+                {/* From the pack tag, the same on every toy. */}
+                <p className="sb-row"><strong>Care</strong><span>Dry clean only. Do not bleach, tumble dry or iron.</span></p>
+                <p className="sb-row"><strong>Manufactured by</strong><span>Think CMYK Studios, C-26, Sector 65, Noida, Uttar Pradesh 201301</span></p>
+                <p className="sb-row"><strong>Marketed by</strong><span>Rudved Enterprises (OPC) Private Limited, 9112A, Gaur City Mall, Sector 4, Greater Noida West, Uttar Pradesh</span></p>
                 <ProductDetailCollapse product={product} />
               </div>
+              <BoxPanel />
               {size?.measurement === "cm" && height > 0 && <SizeGuide name={name} photo={photos[0]} centimetres={height} />}
             </div>
           <section>
