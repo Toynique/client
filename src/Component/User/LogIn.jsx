@@ -67,7 +67,7 @@ export default function LogIn() {
   // A separate button, so a half-typed code is never submitted by "Resend".
   const resendCode = async event => {
     const email = new FormData(event.currentTarget.form).get('email')
-    if (!email) return setErrMsg('Please enter an Email or Phone Number')
+    if (!email) return setErrMsg('Please enter your email address.')
     setErrMsg('')
     setIsLoading(true)
     try {
@@ -150,7 +150,7 @@ export default function LogIn() {
         }
         else {
           setIsLoading(false)
-          setErrMsg('Please enter an Email or Phone Number')
+          setErrMsg('Please enter your email address.')
         }
         setIsLoading(false)
       }
@@ -221,7 +221,7 @@ export default function LogIn() {
                         required
                         fullWidth
                         id="email"
-                        label={`Email  ${loginWithOTP ? " / Phone" : " Address"}`}
+                        label="Email Address"
                         // label="Email Address"
                         name="email"
                         autoComplete="email"
