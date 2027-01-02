@@ -19,8 +19,8 @@ const Refund = () => (
       <li>For a toy that arrives damaged, defective or wrong, email {CARE} within 48 hours of delivery with your order number and, if you can, photos.</li>
       <li>Once we have checked your request, we will send a replacement, or refund you in full if we cannot. You pay no shipping for these returns.</li>
     </ul>
-    <h2>6-month warranty</h2>
-    <p>Every toy has a warranty against manufacturing defects for 6 months from delivery.</p>
+    <h2>6-month brand warranty</h2>
+    <p>Every toy has a Toynique brand warranty against manufacturing defects for 6 months from delivery.</p>
     <ul>
       <li>Email {CARE} with your order number, photos and a short description of the fault.</li>
       <li>If we confirm a manufacturing defect, we will repair or replace the toy. If we can do neither, we will refund its price. A defect reported within 48 hours of delivery is handled as a return, described above.</li>
