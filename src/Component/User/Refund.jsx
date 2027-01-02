@@ -41,6 +41,7 @@ const Refund = () => (
     <h2>Refunds</h2>
     <ul>
       <li>We refund the amount you actually paid, after any discounts.</li>
+      <li>We email you when your refund has been sent to your payment method or bank, or added to your Toynique Credits.</li>
       <li><strong>Paid online:</strong> when you cancel, your choice of your original payment method or Toynique Credits (instantly). For returned or refused parcels, and orders we cannot fulfil, your original payment method. Refunds to it take 5–7 business days.</li>
       <li><strong>Cash on delivery:</strong> for an accepted return, you choose in My orders: a bank transfer to your UPI ID or Toynique Credits.</li>
       <li>A coupon code that has been used is not reissued after a cancellation or return.</li>
