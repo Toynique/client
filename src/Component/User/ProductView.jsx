@@ -136,9 +136,12 @@ const ProductView = () => {
                 <p className="sb-row"><strong>Safety</strong><span>BIS certified to IS 9873 (Part 1), licence CM/L 8800110713</span></p>
                 {/* From the pack tag, the same on every toy. */}
                 <p className="sb-row"><strong>Care</strong><span>Dry clean only. Do not bleach, tumble dry or iron.</span></p>
-                <p className="sb-row"><strong>Manufactured by</strong><span>Think CMYK Studios, C-26, Sector 65, Noida, Uttar Pradesh 201301</span></p>
-                <p className="sb-row"><strong>Marketed by</strong><span>Rudved Enterprises (OPC) Private Limited, 9112A, Gaur City Mall, Sector 4, Greater Noida West, Uttar Pradesh</span></p>
                 <ProductDetailCollapse product={product} />
+                <details className="sb-maker">
+                  <summary>Manufacturer details</summary>
+                  <p className="sb-row"><strong>Manufactured by</strong><span>Think CMYK Studios, C-26, Sector 65, Noida, Uttar Pradesh 201301</span></p>
+                  <p className="sb-row"><strong>Marketed by</strong><span>Rudved Enterprises (OPC) Private Limited, 9112A, Gaur City Mall, Sector 4, Greater Noida West, Uttar Pradesh</span></p>
+                </details>
               </div>
               {helloCard(product) && <div className="sb-card sb-panel" style={{ textAlign: 'center' }}>
                 <h2>{name}&#39;s own card</h2>

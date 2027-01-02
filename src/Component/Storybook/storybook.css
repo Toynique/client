@@ -378,3 +378,5 @@
 .sb-cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(200px,40%),1fr));gap:18px;max-width:1152px;margin:0 auto}
 @media (max-width:575px){.sb-cards{gap:10px}}
 .sb-mrp-note{margin:2px 0 12px;font-size:13px;opacity:.7}
+.sb-maker{margin-top:14px;border-top:1px solid #EBD9B8}
+.sb-maker summary{padding:12px 0;font-weight:800;cursor:pointer;color:#521D10}
