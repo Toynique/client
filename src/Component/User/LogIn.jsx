@@ -64,6 +64,23 @@ export default function LogIn() {
   }
 
 
+  // A separate button, so a half-typed code is never submitted by "Resend".
+  const resendCode = async event => {
+    const email = new FormData(event.currentTarget.form).get('email')
+    if (!email) return setErrMsg('Please enter an Email or Phone Number')
+    setErrMsg('')
+    setIsLoading(true)
+    try {
+      const response = await axios.post(`${Url}/user/createOTP`, { input: email, email })
+      if (response.status === 200) setUserMsg(response.data.userMsg)
+      else setErrMsg(response.data?.message || 'Unable to send a code. Please try again.')
+    } catch (error) {
+      setErrMsg(error?.response?.data?.message || 'Unable to send a code. Please try again.')
+    } finally {
+      setIsLoading(false)
+    }
+  }
+
   const handleSubmit = async (event) => {
     event.preventDefault();
     setIsLoading(true)
@@ -210,20 +227,6 @@ export default function LogIn() {
                         autoComplete="email"
                         autoFocus
                       />
-                      <div className='text-end'>
-                        {sendOTP && loginWithOTP ?
-                          <Button
-                            type="submit"
-                            variant="contained"
-                            disabled={isLoading}
-                            sx={{ mt: 1, mb: 1 }}
-                            className='bgPrimary btn-sm fs-10'
-                          >
-                            Resend OTP
-                          </Button> : ""}
-                      </div>
-
-
                       {!loginWithOTP &&
                         <TextField
                           margin="normal"
@@ -239,11 +242,13 @@ export default function LogIn() {
                           margin="normal"
                           fullWidth
                           name="otp"
-                          label="OTP"
+                          label="Enter the code"
                           type="number"
                           id="otp"
                         // autoComplete="current-password"
                         />}
+                      {sendOTP && loginWithOTP &&
+                        <p className="tn-resend">Didn’t get it? <button type="button" className="tn-lux-switch" disabled={isLoading} onClick={resendCode}>Resend code</button></p>}
 
                       <Button
                         type="submit"
