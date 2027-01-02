@@ -17,6 +17,7 @@ const PrivacyPolicy = () => (
     <ul>
       <li>To take, deliver and support your order, and handle returns and refunds.</li>
       <li>To sign you in, send one-time codes and send messages about your order.</li>
+      <li>To email you one reminder if you leave toys in your cart or a payment does not go through. Every reminder has a link to stop them.</li>
       <li>To prevent fraud and misuse, and to keep the website secure.</li>
       <li>To understand how the website is used and improve it.</li>
       <li>To tell you about our offers. You can opt out at any time by emailing {CARE}.</li>
