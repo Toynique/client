@@ -60,9 +60,9 @@ const ProductView = () => {
     if (!product) return undefined;
     const description = document.querySelector('meta[name="description"]');
     const previous = [document.title, description?.content];
-    document.title = `${product.productName} | Plush toy by Toynique™`;
+    document.title = `${product.productName} | Soft toy in a gift box | Toynique™`;
     const about = productParagraphs(product).join(' ');
-    if (description && about) description.content = about;
+    if (description && about) description.content = `${product.productName} soft toy in a gift box with a lullaby inside. Ages 12 months and up. ${about}`;
     return () => { document.title = previous[0]; if (description) description.content = previous[1]; };
   }, [product]);
 
@@ -111,6 +111,7 @@ const ProductView = () => {
                   {wasPriceOf(product) && <s>{rupees(wasPriceOf(product))}</s>}<TaxNote />
                 </div>
                 {product.mrp > 0 && <p className="sb-mrp-note">MRP {rupees(product.mrp)} (inclusive of all taxes)</p>}
+                <p className="sb-note">Comes in a Cradle Cuddlers gift box, with a lullaby printed inside.</p>
                 <div className="sb-actions">
                   <button type="button" className="sb-tab sb-go" disabled={soldOut} onClick={() => add(product)}>{soldOut ? "Out of stock" : "Add to cart"}</button>
                   {!soldOut && <button type="button" className="sb-tab sb-more" onClick={buyNow}>Buy now</button>}
@@ -129,6 +130,8 @@ const ProductView = () => {
                 <p className="sb-row"><strong>Age</strong><span>12 months and up</span></p>
                 <p className="sb-row"><strong>Filling</strong><span>Soft plush and beans, with the beans held in a net mesh</span></p>
                 <p className="sb-row"><strong>Quantity</strong><span>1 plush toy</span></p>
+                {product.sku && <p className="sb-row"><strong>Model number</strong><span>{product.sku}</span></p>}
+                {product.batch && <p className="sb-row"><strong>Batch number</strong><span>{product.batch}</span></p>}
                 <p className="sb-row"><strong>Made in</strong><span>India</span></p>
                 <p className="sb-row"><strong>Safety</strong><span>BIS certified to IS 9873 (Part 1), licence CM/L 8800110713</span></p>
                 {/* From the pack tag, the same on every toy. */}
