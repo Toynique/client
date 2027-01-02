@@ -33,7 +33,7 @@ const Refund = () => (
       <li><strong>Paid online:</strong> if you refuse a parcel that is not damaged, defective or wrong, we refund what you paid less the actual shipping cost we paid, both ways.</li>
       <li><strong>Cash on delivery:</strong> there is nothing to refund. We may ask you to pay online for later orders.</li>
     </ul>
-    <p>Orders placed before 3 January 2027 keep the return terms shown when they were placed.</p>
+    <p>Orders placed before 2 January 2027 keep the return terms shown when they were placed.</p>
     <h2>Sending a toy back</h2>
     <p>We arrange a pick-up through our delivery partner. If pick-up is not possible at your address, we will let you know and ask you to send it by a reputed courier within one day of our message. Please agree the courier charge with us first; we will reimburse it. Pack the toy well so it is not damaged on the way. We check returned toys before confirming a replacement or refund. Keep the toy unused, with its packaging, tags and invoice.</p>
     <h2>Refunds</h2>
