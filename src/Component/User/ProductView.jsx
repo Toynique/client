@@ -18,6 +18,7 @@ import AddedPanel from "../Storybook/AddedPanel";
 import { CloudClip, Window } from "../Storybook/Storybook";
 import SizeGuide from "../Storybook/SizeGuide";
 import BoxPanel from "../Storybook/BoxPanel";
+import { helloCard } from "../Storybook/helloCards";
 import Photo from "../Storybook/Photo";
 import { themeFor, shortName } from "../Storybook/themes";
 import { SCENES } from "../Storybook/scenes";
@@ -134,6 +135,10 @@ const ProductView = () => {
                 <p className="sb-row"><strong>Marketed by</strong><span>Rudved Enterprises (OPC) Private Limited, 9112A, Gaur City Mall, Sector 4, Greater Noida West, Uttar Pradesh</span></p>
                 <ProductDetailCollapse product={product} />
               </div>
+              {helloCard(product) && <div className="sb-card sb-panel" style={{ textAlign: 'center' }}>
+                <h2>{name}&#39;s own card</h2>
+                {helloCard(product).map(line => <p key={line}>{line}</p>)}
+              </div>}
               <BoxPanel />
               {size?.measurement === "cm" && height > 0 && <SizeGuide name={name} photo={photos[0]} centimetres={height} />}
             </div>
