@@ -20,6 +20,7 @@ const Term = () => (
     <h2>Our toys</h2>
     <p>Each product page gives the age guidance, materials and certification. Please follow the age guidance and supervise young children at play. Colours can look slightly different on your screen.</p>
     <h2>Delivery, returns and cancellation</h2>
+    <p>We do not accept returns for a change of mind. If you paid online and refuse a parcel that has no fault, the shipping cost both ways is deducted from your refund.</p>
     <p>See our <Link to="/shipping-policy">Shipping Policy</Link> and our <Link to="/refund-cancellation">Cancellation & Refund Policy</Link>. We currently deliver within India only.</p>
     <h2>Our content</h2>
     <p>The Toynique<sup className="tn-tm">™</sup> name, designs, pictures, text and music on this website belong to us or to those who have permitted us to use them. You are welcome to view and share links to our pages. Please do not copy, sell or reuse the content without our written permission.</p>

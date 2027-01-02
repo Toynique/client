@@ -25,6 +25,7 @@ export const unpaid = order => lower(order?.currentOrderStatus) === 'pending'
 export function statusLabel(order) {
   if (unpaid(order)) return 'Payment not completed';
   const current = lower(order?.currentOrderStatus);
+  if (order?.returned?.at) return 'Returned';
   if (current === 'cancelled') return cancelLabel(order);
   return ORDER_STEPS.find(step => step.key === current)?.label || order?.currentOrderStatus || '';
 }
@@ -37,6 +38,12 @@ export function orderTimeline(order) {
   }
   times.pending = times.pending || order.createdAt;
   const current = lower(order.currentOrderStatus);
+
+  if (order.returned?.at) {
+    const done = ORDER_STEPS.filter(step => times[step.key])
+      .map(step => ({ ...step, time: times[step.key], state: 'done' }));
+    return [...done, { key: 'returned', label: 'Returned', time: order.returned.at, state: 'cancelled' }];
+  }
 
   if (current === 'cancelled') {
     // Only what really happened before the cancellation.

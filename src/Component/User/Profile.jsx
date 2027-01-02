@@ -409,6 +409,10 @@ const Profile = () => {
               const isShipped = orderValue.orderStatus.some(status => status.status === 'dispatched' || status.status === 'cancelled');
               const status = orderValue.currentOrderStatus || '';
               const cancelled = status.toLowerCase() === 'cancelled';
+              const returned = orderValue.returned?.at ? orderValue.returned : null;
+              // Faults are reported within 48 hours of delivery.
+              const deliveredAt = status === 'delivered' && orderValue.orderStatus.find(entry => entry.status === 'delivered')?.time;
+              const canReport = !returned && deliveredAt && Date.now() - new Date(deliveredAt).getTime() < 48 * 60 * 60 * 1000;
               return (
                 <article className="tn-panel tn-order" key={orderValue._id}>
                   <header>
@@ -416,7 +420,7 @@ const Profile = () => {
                       <h3>{formatDate(orderValue.createdAt)}</h3>
                       <small>Order {orderValue._id}</small>
                     </div>
-                    <span className={`tn-status ${cancelled ? 'tn-status-off' : ''}`}>{statusLabel(orderValue)}</span>
+                    <span className={`tn-status ${cancelled || returned ? 'tn-status-off' : ''}`}>{statusLabel(orderValue)}</span>
                   </header>
                   <OrderTimeline order={orderValue} />
                   <ul className="tn-items">
@@ -454,9 +458,15 @@ const Profile = () => {
                       <div><dt>Delivery</dt><dd>{orderValue?.diliveryCharge ? <>&#8377;{orderValue.diliveryCharge}</> : 'Free'}</dd></div>
                     </dl>
                   </div>
+                  {returned && <p className="tn-cancel-note">
+                    {returned.resolution === 'replacement' ? 'We are sending you a replacement.'
+                      : returned.refundPaise ? <>Refund: {rupees(Math.round(returned.refundPaise / 100))}{returned.deductionPaise ? ` (after ${rupees(Math.round(returned.deductionPaise / 100))} shipping, both ways)` : ''}.</>
+                        : 'There is no payment to refund.'}
+                  </p>}
                   {!cancelled && <div className="tn-row">
+                    {canReport && <a className="tn-link" href={`mailto:care@toyniquetoys.com?subject=${encodeURIComponent(`Problem with order ${orderValue._id}`)}`}>Report a problem</a>}
                     {orderValue.currentOrderStatus === 'delivered' && <button type="button" className="btn btn-primary" disabled={loading} onClick={() => downloadInvoice(orderValue._id)}>{loading ? 'Preparing…' : 'Download invoice'}</button>}
-                    {!unpaid(orderValue) && <button type="button" className="btn btn-primary" onClick={() => setReviewItems(orderValue?.product)}>Rate your toys</button>}
+                    {!unpaid(orderValue) && !returned && <button type="button" className="btn btn-primary" onClick={() => setReviewItems(orderValue?.product)}>Rate your toys</button>}
                     {!isShipped && <button type="button" className="tn-link tn-danger" disabled={cancelWindowClosed(orderValue)} onClick={() => openCancelModule(orderValue._id)}>Cancel order</button>}
                     {!isShipped && cancelWindowClosed(orderValue) && <span className="tn-cancel-note">Online payments can be cancelled within 24 hours of ordering.</span>}
                   </div>}

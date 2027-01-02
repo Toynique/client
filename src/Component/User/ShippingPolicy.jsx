@@ -19,6 +19,8 @@ const ShipingPolicy = () => (
     <p>We email you when your order is dispatched, and you can follow its progress under My orders.</p>
     <h2>Your address</h2>
     <p>Please check your address and phone number at checkout. We cannot be responsible for a delivery that goes astray because they were wrong or incomplete.</p>
+    <h2>If you refuse a parcel</h2>
+    <p>If you paid online and refuse a parcel that has no fault, the actual shipping cost both ways is deducted from your refund.</p>
     <h2>Missing or damaged items</h2>
     <p>Please email {CARE} within 48 hours of delivery with your order number and, if you can, photos. Our <Link to="/refund-cancellation">Cancellation & Refund Policy</Link> explains what happens next.</p>
   </PolicyPage>
