@@ -7,9 +7,13 @@
     cursor: pointer;
 }
 
-/* Key features: one left edge, a heading for each feature, bullets in line with the text */
-.tn-features{text-align:left;padding-top:6px}
-.tn-features p{margin:0 0 16px;line-height:1.6}
-.tn-features strong{display:block;margin-bottom:2px}
-.tn-features ul{margin:-8px 0 8px;padding-left:1.15em;-webkit-columns:150px 2;columns:150px 2;-webkit-column-gap:24px;column-gap:24px}
-.tn-features li{padding:2px 0;line-height:1.5;-webkit-column-break-inside:avoid;break-inside:avoid}
+/* Key features: short lines marked with the bunting colours, skills as small tags */
+.tn-features{text-align:left;padding-top:4px}
+.tn-features p{position:relative;margin:0;padding:11px 0 11px 24px;line-height:1.45;border-bottom:1px solid #EBD9B8}
+.tn-features p::before{content:"";position:absolute;left:2px;top:17px;width:10px;height:10px;border-radius:50%;background:#D9453B}
+.tn-features p:nth-of-type(4n+2)::before{background:#F2B430}
+.tn-features p:nth-of-type(4n+3)::before{background:#2E8F5B}
+.tn-features p:nth-of-type(4n)::before{background:#3D6890}
+.tn-features strong{display:block;font-family:'Young Serif',Georgia,serif;font-weight:400;font-size:17px;color:#521D10}
+.tn-features ul{display:flex;flex-wrap:wrap;list-style:none;margin:12px 0 4px;padding:0}
+.tn-features li{margin:0 8px 8px 0;padding:5px 12px;font-size:13px;font-weight:700;background:#FAF2E0;border:1px solid #DEC48F;border-radius:999px}
