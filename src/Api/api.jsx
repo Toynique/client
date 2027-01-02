@@ -81,27 +81,12 @@ export const loginUser = async(data) =>{
 }
 export const resendVerifyMail = async(id) => {
     try {
-        await axios.get(`${Url}/user/resendverifymail/${id}`)  
-        Swal.fire({
-            position: 'top-end',
-            icon: 'success',
-            // title: 'mail send',
-            text: "A verification email has been sent to your registered email address. Please check your inbox (and spam folder).",
-            showConfirmButton: true,
-            // timer: 1500
-        })
-    } catch (error) { 
-        Swal.fire({
-            position: 'top-end',
-            icon: 'error',
-            title: 'something went wrong',
-            showConfirmButton: false,
-            timer: 1500
-        })  
+        await axios.get(`${Url}/user/resendverifymail/${id}`)
+        return true
+    } catch {
+        return false
     }
 }
-
-
 
 export const removeCartProduct = async (cartId)=>{
     try {
