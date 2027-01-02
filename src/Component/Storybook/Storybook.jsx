@@ -219,13 +219,10 @@ export default function Storybook({ products }) {
         </svg>
         <div className="sb-lamp" /><div className="sb-rug" />
         {count > 0 && <div className="sb-phoneshop">
-          <Link className="sb-allpill" to="/products">
-            <span className="sb-faces" aria-hidden="true">
-              {ordered.slice(0, 3).map(toy => <span key={toy._id} style={{ background: themeFor(toy).tint }}><Photo src={toy.images?.[0]} width={256} alt="" /></span>)}
-            </span>
-            <b>Shop all toys</b>
-            <i aria-hidden="true">&rsaquo;</i>
-          </Link>
+          <nav className="sb-switch" aria-label="Ways to browse">
+            <button type="button" aria-current="page" onClick={() => { if (at === 0) to(1) }}>Storybook</button>
+            <Link to="/products">All toys</Link>
+          </nav>
         </div>}
         <div className="sb-wrap" onTouchStart={event => { touchX.current = event.changedTouches[0].clientX; setPlaying(false) }} onFocus={() => setPlaying(false)}
           onTouchEnd={event => { const moved = event.changedTouches[0].clientX - touchX.current; if (Math.abs(moved) > 45) to(at + (moved < 0 ? 1 : -1)) }}>

@@ -285,15 +285,11 @@
 .sb-phoneshop{display:none}
 @media (max-width:991px){
 .sb-root .sb-phoneshop{position:relative;z-index:3;display:flex;justify-content:center;margin:0 12px;padding:54px 0 0}
-.sb-root .sb-allpill{display:flex;align-items:center;gap:12px;min-height:54px;padding:5px 7px 5px 8px;border-radius:999px;background:#FFF8E8;color:#4A2312;text-decoration:none;box-shadow:0 0 0 1.5px #E3C58E,0 5px 0 rgba(60,35,10,.16);outline:1.5px dashed #D9B36C;outline-offset:-5px;-webkit-tap-highlight-color:transparent}
-.sb-root .sb-allpill:active{transform:translateY(3px);box-shadow:0 0 0 1.5px #E3C58E,0 2px 0 rgba(60,35,10,.16)}
-.sb-root .sb-allpill:focus-visible{outline:3px solid #3D6890;outline-offset:3px}
-.sb-root .sb-faces{display:flex;flex:none}
-.sb-root .sb-faces>span{display:block;width:40px;height:40px;border-radius:50%;overflow:hidden;border:2px solid #FFF8E8;margin-left:-14px}
-.sb-root .sb-faces>span:first-child{margin-left:0}
-.sb-root .sb-faces img{display:block;width:100%;height:100%;object-fit:cover}
-.sb-root .sb-allpill b{font:400 18px/1.2 'Young Serif',Georgia,serif;white-space:nowrap}
-.sb-root .sb-allpill i{display:grid;place-items:center;flex:none;width:38px;height:38px;border-radius:50%;background:#3D6890;color:#FFF;font:800 24px/1 Nunito,sans-serif;font-style:normal;padding-bottom:3px;box-sizing:border-box}
+.sb-root .sb-switch{display:grid;grid-template-columns:1fr 1fr;width:100%;max-width:272px;padding:4px;border-radius:999px;background:#EBD3A8;box-shadow:inset 0 2px 4px rgba(90,50,10,.18)}
+.sb-root .sb-switch>*{display:flex;align-items:center;justify-content:center;min-height:44px;margin:0;padding:0;border:0;border-radius:999px;background:none;color:#6B4426;font:800 15px 'Nunito',sans-serif;text-decoration:none;cursor:pointer;-webkit-appearance:none;appearance:none;-webkit-tap-highlight-color:transparent}
+.sb-root .sb-switch>[aria-current]{background:#FFF8E8;color:#4A2312;box-shadow:0 2px 7px rgba(90,50,10,.22)}
+.sb-root .sb-switch>a:active{background:#F6E6C4}
+.sb-root .sb-switch>:focus-visible{outline:3px solid #3D6890;outline-offset:1px}
 .sb-root .sb-room .sb-phoneshop~.sb-wrap{padding-top:14px}
 }
 @media (max-width:991px){.sb-root .sb-room .sb-wrap{padding-top:64px}.sb-root .sb-room .sb-skip{justify-content:center;padding:18px 16px 0}}
