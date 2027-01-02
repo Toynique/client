@@ -9,7 +9,8 @@ const Refund = () => (
     <ul>
       <li>You can cancel from My orders within 24 hours of placing the order, whether you paid online or chose cash on delivery, even if it has been dispatched. After 24 hours the order cannot be cancelled.</li>
       <li>If you paid online, you choose where the refund goes as you cancel: your original payment method or Toynique Credits. A delivered order cannot be cancelled.</li>
-      <li>If we cannot fulfil your order, or accept a return, you choose in My orders. If you paid online and do not choose within 48 hours, we refund your original payment method.</li>
+      <li>If we cannot fulfil your order and you paid online, we refund your original payment method automatically.</li>
+      <li>If we accept a return, you choose in My orders where the refund goes. If you paid online and do not choose within 48 hours, we refund your original payment method.</li>
       <li>If a cancelled parcel still reaches you, please refuse it.</li>
       <li>If you ordered without an account, email {CARE} with your order number within the same time limits.</li>
       <li>We do not charge a cancellation fee.</li>
@@ -41,7 +42,7 @@ const Refund = () => (
     <h2>Refunds</h2>
     <ul>
       <li>We refund the amount you actually paid, after any discounts.</li>
-      <li><strong>Paid online:</strong> your choice of your original payment method (within 5–7 business days) or Toynique Credits (instantly).</li>
+      <li><strong>Paid online:</strong> when you cancel or return, your choice of your original payment method (within 5–7 business days) or Toynique Credits (instantly). When we cannot fulfil an order, your original payment method.</li>
       <li><strong>Cash on delivery:</strong> your choice of a bank transfer to your UPI ID or Toynique Credits.</li>
       <li>A coupon code that has been used is not reissued after a cancellation or return.</li>
     </ul>
