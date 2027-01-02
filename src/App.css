@@ -585,7 +585,7 @@ input[type="radio"]:checked {
 /* } */
 .categorywise-banner-text-box{
   display: inline-block; 
-  backdrop-filter: blur(4px);
+  -webkit-backdrop-filter: blur(4px);backdrop-filter: blur(4px);
   padding: 10px;
   border-radius: 10px;
 }
