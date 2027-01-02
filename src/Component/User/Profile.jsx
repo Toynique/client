@@ -69,20 +69,21 @@ const Profile = () => {
   const cancelCash = cancelling?.paymentType === 'prepaid' && cancelling?.paymentStatus === 'success'
     ? Math.round((cancelling.totalproductPrice - (cancelling.offerDiscount || 0) + (cancelling.diliveryCharge || 0)) * 100 - (cancelling.creditPaise || 0)) / 100 : 0
 
-  const downloadInvoice = async (orderId) => {
+  const downloadInvoice = (orderId) => downloadPdf(`/api/invoice/my/${orderId}`, `Toynique invoice ${orderId}.pdf`, 'invoice')
+  const downloadPdf = async (path, filename, what) => {
     setLoading(true)
     try {
-      const response = await fetch(`${Url}/api/invoice/my/${orderId}`, {
+      const response = await fetch(`${Url}${path}`, {
         headers: { Authorization: `Bearer ${localStorage.getItem('usertoken') || ''}` }
       });
       if (!response.ok) {
         const reason = await response.json().catch(() => ({}));
-        throw new Error(reason.message || 'Unable to download the invoice right now.');
+        throw new Error(reason.message || `Unable to download the ${what} right now.`);
       }
       const url = window.URL.createObjectURL(await response.blob());
       const link = document.createElement('a');
       link.href = url;
-      link.setAttribute('download', `Toynique invoice ${orderId}.pdf`);
+      link.setAttribute('download', filename);
       document.body.appendChild(link);
       link.click();
       link.remove();
@@ -500,6 +501,11 @@ const Profile = () => {
                   </div>}
                   {orderValue.refund?.status === 'awaiting_choice' && <PendingRefund order={orderValue} onDone={() => { orderListFunc(); setCreditsVersion(version => version + 1) }} />}
                   {orderValue.creditPaise > 0 && <p className="tn-cancel-note">Toynique Credits used: {rupees(orderValue.creditPaise / 100)}</p>}
+                  {orderValue.creditNotes?.length > 0 && <div className="tn-row">
+                    {orderValue.creditNotes.map((note, index) => <button type="button" key={note.number} className="tn-link" disabled={loading}
+                      onClick={() => downloadPdf(`/api/invoice/my/${orderValue._id}/credit-note/${index}`, `Toynique credit note ${orderValue._id}-${index + 1}.pdf`, 'credit note')}>
+                      Download credit note ({rupees(note.amountPaise / 100)})</button>)}
+                  </div>}
                   {!cancelled && <div className="tn-row">
                     {canReport && <a className="tn-link" href={`mailto:care@toyniquetoys.com?subject=${encodeURIComponent(`Problem with order ${orderValue._id}`)}`}>{age < 48 * 60 * 60 * 1000 ? 'Report a problem' : 'Warranty claim'}</a>}
                     {orderValue.currentOrderStatus === 'delivered' && <button type="button" className="btn btn-primary" disabled={loading} onClick={() => downloadInvoice(orderValue._id)}>{loading ? 'Preparing…' : 'Download invoice'}</button>}
