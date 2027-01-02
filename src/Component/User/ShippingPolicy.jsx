@@ -11,8 +11,9 @@ const ShipingPolicy = () => (
     <p>Delivery is free on all orders.</p>
     <h2>Timing</h2>
     <ul>
-      <li>We process and dispatch orders within 1–2 business days, excluding weekends and holidays.</li>
-      <li>Standard delivery takes 5–7 business days.</li>
+      <li>Orders are dispatched within 24–48 hours of ordering, excluding Sundays and public holidays.</li>
+      <li>You can cancel during the first 24 hours, so we dispatch only after that time has passed.</li>
+      <li>Standard delivery takes 5–7 business days after dispatch.</li>
     </ul>
     <p>These are estimates. Your location, the courier or events beyond our control can affect them. If we expect a delay, we will contact you.</p>
     <h2>Tracking your order</h2>
