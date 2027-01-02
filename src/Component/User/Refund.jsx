@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import React from 'react'
 import PolicyPage, { CARE } from '../Legal/PolicyPage'
 
@@ -12,11 +13,19 @@ const Refund = () => (
       <li>We do not charge a cancellation fee.</li>
     </ul>
     <h2>Returns</h2>
-    <p><strong>We do not accept returns for a change of mind.</strong> Once your order is delivered, we take a toy back only if it has a manufacturing defect, was damaged by the courier, or is wrong, missing or not as described.</p>
+    <p><strong>We do not accept returns for a change of mind.</strong> Once your order is delivered, we take a toy back only if it has a manufacturing defect (see the warranty below), was damaged by the courier, or is wrong, missing or not as described.</p>
     <ul>
       <li>If the outer package looks damaged or tampered with, please refuse the delivery and tell us.</li>
-      <li>Email {CARE} within 48 hours of delivery with your order number and, if you can, photos.</li>
+      <li>For a toy that arrives damaged, defective or wrong, email {CARE} within 48 hours of delivery with your order number and, if you can, photos.</li>
       <li>Once we have checked your request, we will send a replacement, or refund you in full if we cannot. You pay no shipping for these returns.</li>
+    </ul>
+    <h2>6-month warranty</h2>
+    <p>Every toy has a warranty against manufacturing defects for 6 months from delivery.</p>
+    <ul>
+      <li>Email {CARE} with your order number, photos and a short description of the fault.</li>
+      <li>If we confirm a manufacturing defect, we will repair or replace the toy. If we can do neither, we will refund its price. A defect reported within 48 hours of delivery is handled as a return, described above.</li>
+      <li>The warranty does not cover any alteration to the toy, damage caused by the customer, whether intentional or accidental, normal wear and tear, or care that does not follow the instructions on its label.</li>
+      <li>The warranty is subject to our <Link to="/term">Terms &amp; Conditions</Link>.</li>
     </ul>
     <h2>Refusing a delivery</h2>
     <ul>

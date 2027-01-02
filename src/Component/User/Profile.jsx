@@ -410,9 +410,10 @@ const Profile = () => {
               const status = orderValue.currentOrderStatus || '';
               const cancelled = status.toLowerCase() === 'cancelled';
               const returned = orderValue.returned?.at ? orderValue.returned : null;
-              // Faults are reported within 48 hours of delivery.
+              // Arrival problems: 48 hours. Manufacturing defects: 6 months of warranty.
               const deliveredAt = status === 'delivered' && orderValue.orderStatus.find(entry => entry.status === 'delivered')?.time;
-              const canReport = !returned && deliveredAt && Date.now() - new Date(deliveredAt).getTime() < 48 * 60 * 60 * 1000;
+              const age = deliveredAt ? Date.now() - new Date(deliveredAt).getTime() : null;
+              const canReport = !returned && age !== null && age < 183 * 24 * 60 * 60 * 1000;
               return (
                 <article className="tn-panel tn-order" key={orderValue._id}>
                   <header>
@@ -464,7 +465,7 @@ const Profile = () => {
                         : 'There is no payment to refund.'}
                   </p>}
                   {!cancelled && <div className="tn-row">
-                    {canReport && <a className="tn-link" href={`mailto:care@toyniquetoys.com?subject=${encodeURIComponent(`Problem with order ${orderValue._id}`)}`}>Report a problem</a>}
+                    {canReport && <a className="tn-link" href={`mailto:care@toyniquetoys.com?subject=${encodeURIComponent(`Problem with order ${orderValue._id}`)}`}>{age < 48 * 60 * 60 * 1000 ? 'Report a problem' : 'Warranty claim'}</a>}
                     {orderValue.currentOrderStatus === 'delivered' && <button type="button" className="btn btn-primary" disabled={loading} onClick={() => downloadInvoice(orderValue._id)}>{loading ? 'Preparing…' : 'Download invoice'}</button>}
                     {!unpaid(orderValue) && !returned && <button type="button" className="btn btn-primary" onClick={() => setReviewItems(orderValue?.product)}>Rate your toys</button>}
                     {!isShipped && <button type="button" className="tn-link tn-danger" disabled={cancelWindowClosed(orderValue)} onClick={() => openCancelModule(orderValue._id)}>Cancel order</button>}

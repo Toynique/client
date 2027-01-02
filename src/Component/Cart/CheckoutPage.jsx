@@ -85,7 +85,7 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEd
                 </label>
               ))}
             </div>
-            <p className="co-terms">No returns for a change of mind.{payment === 'prepaid' && ' If you refuse a parcel that has no fault, shipping both ways is deducted from your refund.'} <a href="/refund-cancellation" target="_blank" rel="noreferrer">Returns policy</a></p>
+            <p className="co-terms">6-month warranty against manufacturing defects. No returns for a change of mind.{payment === 'prepaid' && ' If you refuse a parcel that has no fault, shipping both ways is deducted from your refund.'} <a href="/refund-cancellation" target="_blank" rel="noreferrer">Returns policy</a></p>
           </section>
 
           <section className="co-panel" aria-labelledby="co-items-title">
