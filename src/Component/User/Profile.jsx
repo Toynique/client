@@ -433,23 +433,27 @@ const Profile = () => {
                       )
                     })}
                   </ul>
-                  <dl className="tn-facts">
-                    <div>
-                      <dt>Delivering to</dt>
-                      <dd>{orderValue?.address?.receiver}, {orderValue?.address?.address}, {orderValue?.address?.city}, {orderValue?.address?.state}, {orderValue?.address?.pincode}{orderValue?.address?.nearBy ? ` (near ${orderValue.address.nearBy})` : ''}</dd>
-                      <dd>{orderValue?.address?.country?.code} {[orderValue?.address?.primaryNumber, orderValue?.address?.secondaryNumber].filter(Boolean).join(', ')}</dd>
-                    </div>
-                    <div>
-                      <dt>Payment</dt>
-                      <dd>{orderValue?.paymentType === 'cod' ? 'Cash on delivery' : <span className="text-capitalize">{orderValue?.paymentStatus}</span>}</dd>
-                    </div>
-                    <div>
-                      <dt>Toys</dt>
-                      <dd>{rupees(Math.round((orderValue?.totalproductPrice - (orderValue?.offerDiscount || 0)) * 100) / 100)}<TaxNote /></dd>
-                      <dt>Delivery</dt>
-                      <dd>{orderValue?.diliveryCharge ? <>&#8377;{orderValue.diliveryCharge}</> : 'Free'}</dd>
-                    </div>
-                  </dl>
+                  <div className="tn-facts">
+                    <section className="tn-ship">
+                      <h4>Delivering to</h4>
+                      <address>
+                        <strong>{orderValue?.address?.receiver}</strong>
+                        <span>{orderValue?.address?.address}</span>
+                        <span>{[orderValue?.address?.city, orderValue?.address?.state].filter(Boolean).join(', ')} <span className="tn-nowrap">{orderValue?.address?.pincode}</span></span>
+                        {orderValue?.address?.nearBy && <span>Near {orderValue.address.nearBy}</span>}
+                      </address>
+                      <p className="tn-phones">
+                        {[orderValue?.address?.primaryNumber, orderValue?.address?.secondaryNumber].filter(Boolean).map(number => (
+                          <a key={number} href={`tel:${orderValue?.address?.country?.code || ''}${number}`}>{orderValue?.address?.country?.code} {number}</a>
+                        ))}
+                      </p>
+                    </section>
+                    <dl>
+                      <div><dt>Payment</dt><dd>{orderValue?.paymentType === 'cod' ? 'Cash on delivery' : <span className="text-capitalize">{orderValue?.paymentStatus}</span>}</dd></div>
+                      <div><dt>Toys</dt><dd>{rupees(Math.round((orderValue?.totalproductPrice - (orderValue?.offerDiscount || 0)) * 100) / 100)}<TaxNote /></dd></div>
+                      <div><dt>Delivery</dt><dd>{orderValue?.diliveryCharge ? <>&#8377;{orderValue.diliveryCharge}</> : 'Free'}</dd></div>
+                    </dl>
+                  </div>
                   {!cancelled && <div className="tn-row">
                     {orderValue.currentOrderStatus === 'delivered' && <button type="button" className="btn btn-primary" disabled={loading} onClick={() => downloadInvoice(orderValue._id)}>{loading ? 'Preparing…' : 'Download invoice'}</button>}
                     {!unpaid(orderValue) && <button type="button" className="btn btn-primary" onClick={() => setReviewItems(orderValue?.product)}>Rate your toys</button>}
