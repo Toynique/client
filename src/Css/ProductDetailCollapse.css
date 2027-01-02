@@ -6,3 +6,10 @@
     padding: 5px 12px;
     cursor: pointer;
 }
+
+/* Key features: one left edge, a heading for each feature, bullets in line with the text */
+.tn-features{text-align:left;padding-top:6px}
+.tn-features p{margin:0 0 16px;line-height:1.6}
+.tn-features strong{display:block;margin-bottom:2px}
+.tn-features ul{margin:-8px 0 8px;padding-left:1.15em;-webkit-columns:150px 2;columns:150px 2;-webkit-column-gap:24px;column-gap:24px}
+.tn-features li{padding:2px 0;line-height:1.5;-webkit-column-break-inside:avoid;break-inside:avoid}

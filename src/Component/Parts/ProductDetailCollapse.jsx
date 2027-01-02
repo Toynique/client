@@ -2,6 +2,13 @@ import React, { useState } from 'react'
 import parse from 'html-react-parser';
 import '../../Css/ProductDetailCollapse.css'
 
+// "Label: text" paragraphs get the label as a heading of their own.
+const featureParagraph = node => {
+    if (node.name !== 'p' || node.children.length !== 1 || node.children[0].type !== 'text') return undefined
+    const match = node.children[0].data.match(/^([^:]{3,60}):\s*([\s\S]+)$/)
+    return match ? <p><strong>{match[1].trim()}</strong>{match[2]}</p> : undefined
+}
+
 const ProductDetailCollapse = (props) => {
     const { product } = props
     const [feature, setFeature] = useState(false)
@@ -19,7 +26,7 @@ const ProductDetailCollapse = (props) => {
                                 <span>{!feature ? <><h3 className='fw-bold mb-0'>+</h3></> : <><h3 className='fw-bold mb-0'>-</h3></>}</span>
                             </div>
                             <div id="collapseTwo" className="accordion-collapse collapse" data-bs-parent="#accordionExample">
-                                <p>{parse(product && product.keyFeature)}</p>
+                                <div className="tn-features">{parse(product.keyFeature, { replace: featureParagraph })}</div>
                             </div>
                         </div>}
                     {product.specification !== '<p><br></p>' && product.specification !== null && product.specification &&
