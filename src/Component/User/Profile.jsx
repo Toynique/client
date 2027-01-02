@@ -468,7 +468,7 @@ const Profile = () => {
                     {orderValue.currentOrderStatus === 'delivered' && <button type="button" className="btn btn-primary" disabled={loading} onClick={() => downloadInvoice(orderValue._id)}>{loading ? 'Preparing…' : 'Download invoice'}</button>}
                     {!unpaid(orderValue) && !returned && <button type="button" className="btn btn-primary" onClick={() => setReviewItems(orderValue?.product)}>Rate your toys</button>}
                     {canShowCancel(orderValue) && <button type="button" className="tn-link tn-danger" disabled={cancelWindowClosed(orderValue)} onClick={() => openCancelModule(orderValue._id)}>Cancel order</button>}
-                    {canShowCancel(orderValue) && cancelWindowClosed(orderValue) && <span className="tn-cancel-note">Online payments can be cancelled within 24 hours of ordering.</span>}
+                    {canShowCancel(orderValue) && cancelWindowClosed(orderValue) && <span className="tn-cancel-note">Orders can be cancelled within 24 hours of ordering.</span>}
                   </div>}
                 </article>
               );

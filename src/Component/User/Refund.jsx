@@ -7,8 +7,9 @@ const Refund = () => (
     intro={<>We want every Toynique<sup className="tn-tm">™</sup> friend to arrive safely and be loved. If something is not right, here is how we put it right.</>}>
     <h2>Cancelling an order</h2>
     <ul>
-      <li><strong>Cash on delivery or not yet paid:</strong> cancel from My orders at any time before your order is dispatched.</li>
-      <li><strong>Paid online:</strong> cancel from My orders within 24 hours of placing the order, even if it has been dispatched, and we will refund you. If a cancelled parcel still reaches you, please refuse it. A delivered order cannot be cancelled. After 24 hours the Cancel button is greyed out and the order cannot be cancelled.</li>
+      <li>You can cancel from My orders within 24 hours of placing the order, whether you paid online or chose cash on delivery, even if it has been dispatched. After 24 hours the order cannot be cancelled.</li>
+      <li>If you paid online, we refund you automatically to your original payment method. A delivered order cannot be cancelled.</li>
+      <li>If a cancelled parcel still reaches you, please refuse it.</li>
       <li>If you ordered without an account, email {CARE} with your order number within the same time limits.</li>
       <li>We do not charge a cancellation fee.</li>
     </ul>
