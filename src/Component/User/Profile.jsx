@@ -1,4 +1,5 @@
 import TaxNote from '../Parts/TaxNote'
+import { CreditsPanel, PendingRefund, RefundChoice, choiceReady, emptyChoice } from '../Credits/Credits'
 import { passwordError } from '../../utils/customerPassword';
 import PasswordChecks from './PasswordChecks';
 import { cancelOrderNotice } from '../../utils/cancelOrderNotice';
@@ -60,6 +61,12 @@ const Profile = () => {
   const [cancelOrderModal, setCancelOrderModal] = useState(false)
   const [cancelOrderId, setCancelOrderId] = useState('')
   const [noCancellError, setNoCancellError] = useState('')
+  const [refundChoice, setRefundChoice] = useState(emptyChoice)
+  const [creditsVersion, setCreditsVersion] = useState(0)
+  // Money actually paid online for the order being cancelled; credits used go back by themselves.
+  const cancelling = orderList.find(order => order._id === cancelOrderId)
+  const cancelCash = cancelling?.paymentType === 'prepaid' && cancelling?.paymentStatus === 'success'
+    ? Math.round((cancelling.totalproductPrice - (cancelling.offerDiscount || 0) + (cancelling.diliveryCharge || 0)) * 100 - (cancelling.creditPaise || 0)) / 100 : 0
 
   const downloadInvoice = async (orderId) => {
     setLoading(true)
@@ -126,6 +133,7 @@ const Profile = () => {
   const openCancelModule = (orderId) => {
     setNoCancellError('')
     setCancelOrderId(orderId)
+    setRefundChoice(emptyChoice)
     setCancelOrderModal(true)
   }
 
@@ -280,16 +288,19 @@ const Profile = () => {
 
   const cancelOrder = async (e) => {
     e.preventDefault()
+    if (cancelCash > 0 && !choiceReady(refundChoice)) return
     setCancelLoading(true)
     try {
-      const response = await axios.put(`${Url}/api/order/cancel`, { orderId: cancelOrderId, status: 'cancelled', reason: reasonCancel })
+      const response = await axios.put(`${Url}/api/order/cancel`, { orderId: cancelOrderId, status: 'cancelled', reason: reasonCancel, ...(cancelCash > 0 && { refundTo: refundChoice.choice }) })
+      setCreditsVersion(version => version + 1)
 
       Swal.fire({
         position: 'top-end',
         icon: 'success',
         title: 'Order has been cancelled',
         text: response.data?.refund === 'started' ? 'Your refund to your original payment method has been started. It usually arrives within 5-7 business days.'
-          : response.data?.refund === 'manual' ? 'We will refund your original payment method within 5-7 business days.' : undefined,
+          : response.data?.refund === 'manual' ? 'We will refund your original payment method within 5-7 business days.'
+          : cancelCash > 0 && refundChoice.choice === 'credits' ? 'Your refund has been added to your Toynique Credits.' : undefined,
         showConfirmButton: Boolean(response.data?.refund),
         timer: response.data?.refund ? undefined : 1500
       })
@@ -397,6 +408,7 @@ const Profile = () => {
             <div className="tn-row">
               <button type="button" className="tn-link" onClick={handleShowAddressModel}>Add new</button>
             </div>
+            <CreditsPanel refreshKey={creditsVersion} />
           </aside>
 
           <section className="tn-orders" aria-label="Your orders">
@@ -463,6 +475,8 @@ const Profile = () => {
                       : returned.refundPaise ? <>Refund: {rupees(Math.round(returned.refundPaise / 100))}{returned.deductionPaise ? ` (after ${rupees(Math.round(returned.deductionPaise / 100))} shipping, both ways)` : ''}.</>
                         : 'There is no payment to refund.'}
                   </p>}
+                  {orderValue.refund?.status === 'awaiting_choice' && <PendingRefund order={orderValue} onDone={() => { orderListFunc(); setCreditsVersion(version => version + 1) }} />}
+                  {orderValue.creditPaise > 0 && <p className="tn-cancel-note">Toynique Credits used: {rupees(orderValue.creditPaise / 100)}</p>}
                   {!cancelled && <div className="tn-row">
                     {canReport && <a className="tn-link" href={`mailto:care@toyniquetoys.com?subject=${encodeURIComponent(`Problem with order ${orderValue._id}`)}`}>{age < 48 * 60 * 60 * 1000 ? 'Report a problem' : 'Warranty claim'}</a>}
                     {orderValue.currentOrderStatus === 'delivered' && <button type="button" className="btn btn-primary" disabled={loading} onClick={() => downloadInvoice(orderValue._id)}>{loading ? 'Preparing…' : 'Download invoice'}</button>}
@@ -510,8 +524,9 @@ const Profile = () => {
                     <span className="border-0 px-3 bg-lightgray pointer py-2 text-center" style={{ width: "100px" }} onClick={() => setShowConfirmPassword(!showConfirmPassword)} > {showConfirmPassword ? "Hide" : "Show"}</span>
                   </div>
                 </div>
+                {cancelCash > 0 && <RefundChoice amount={cancelCash} online value={refundChoice} onChange={setRefundChoice} />}
                 <div className="text-end">
-                  <Button variant="primary" type="submit">
+                  <Button disabled={cancelLoading || (cancelCash > 0 && !choiceReady(refundChoice))} variant="primary" type="submit">
                     Create
                   </Button>
                 </div>
@@ -594,7 +609,7 @@ const Profile = () => {
                 </div>
                 <div className="text-end">
                   <Button variant="primary" type="submit" className="d-flex align-items-center gap-1 btn-outline-primary">
-                    Cancel your Order
+                    {cancelCash > 0 ? 'Confirm cancellation' : 'Cancel your Order'}
                     <ClipLoader  size={16} loading={cancelLoading} />
                   </Button>
                 </div>

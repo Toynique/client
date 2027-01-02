@@ -3,6 +3,7 @@ import { useSelector } from 'react-redux'
 import { rupees } from '../Storybook/useAddToCart'
 import { Art, Steps, Summary, EarlierNote } from './Bag'
 import CouponBox from './CouponBox'
+import { useCredits } from '../Credits/Credits'
 import { withCoupon } from '../../utils/coupon'
 import './checkout.css'
 
@@ -21,7 +22,12 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEd
   const [busy, setBusy] = useState(false)
   const [coupon, setCoupon] = useState(null)
   const [couponNotice, setCouponNotice] = useState('')
-  const shown = withCoupon(totals, coupon)
+  const [useMine, setUseMine] = useState(false)
+  const balance = useCredits().balancePaise / 100
+  const priced = withCoupon(totals, coupon)
+  // The server works out the real figure the same way, leaving at least one rupee if anything is left to pay.
+  const credit = !useMine ? 0 : balance >= priced.total ? priced.total : priced.total - balance < 1 ? Math.max(0, priced.total - 1) : balance
+  const shown = credit ? { ...priced, credit, total: Math.round((priced.total - credit) * 100) / 100 } : priced
   const address = list.find(item => item._id === (chosen || user?.address))
 
   const place = async () => {
@@ -38,7 +44,7 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEd
     setError('')
     setBusy(true)
     try {
-      const result = await onPlace(address, payment, coupon?.code)
+      const result = await onPlace(address, payment, coupon?.code, useMine && balance > 0)
       // The server turned the code down (used, or expired since it was applied).
       if (result?.couponError) { setCoupon(null); setCouponNotice(result.couponError) }
     } finally { setBusy(false) }
@@ -75,6 +81,13 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEd
           <CouponBox applied={coupon} saving={shown.coupon} notice={couponNotice}
             onApply={value => { setCouponNotice(''); setCoupon(value) }} onRemove={() => setCoupon(null)} />
 
+          {balance > 0 && <section className="co-panel" aria-label="Toynique Credits">
+            <label className="cr-use">
+              <input type="checkbox" checked={useMine} onChange={e => setUseMine(e.target.checked)} />
+              <span><b>Use my Toynique Credits</b><br />You have {rupees(balance)}.</span>
+            </label>
+          </section>}
+
           <section className="co-panel" aria-labelledby="co-pay-title">
             <h2 id="co-pay-title">Payment</h2>
             <div className="co-options" role="radiogroup" aria-labelledby="co-pay-title">
@@ -107,7 +120,7 @@ export default function CheckoutPage({ lines, totals, onBack, onAddAddress, onEd
         </div>
         <Summary totals={shown} count={lines.reduce((sum, line) => sum + line.quantity, 0)}>
           <button type="button" className="co-btn" onClick={place} disabled={busy || !lines.length}>
-            {busy ? 'Please wait…' : payment === 'prepaid' ? `Pay ${rupees(shown.total)}` : 'Place order'}
+            {busy ? 'Please wait…' : payment === 'prepaid' && shown.total > 0 ? `Pay ${rupees(shown.total)}` : 'Place order'}
           </button>
         </Summary>
       </div>

@@ -86,7 +86,7 @@ export default function Cart() {
   const atCheckout = params.get('step') === 'checkout' && lines.length > 0
   const goTo = step => { setParams(step ? { step } : {}); window.scrollTo(0, 0) }
 
-  const checkoutHandle = async (address, paymentType, couponCode) => {
+  const checkoutHandle = async (address, paymentType, couponCode, useCredits) => {
     if (!address || !paymentType) {
       return
     }
@@ -97,7 +97,7 @@ export default function Cart() {
           navigate('/login?returnTo=%2Fcart', { replace: true })
           return false
         }
-        const checkoutPayload = { ...checkoutProductList, address, paymentType, source: 'cart', ...(couponCode && { couponCode }) };
+        const checkoutPayload = { ...checkoutProductList, address, paymentType, source: 'cart', ...(couponCode && { couponCode }), ...(useCredits && { useCredits }) };
         const idempotencyKey = getCheckoutIdempotencyKey(checkoutPayload, 'cart');
         const res = await axios.post(`${Url}/api/order`, { ...checkoutPayload, currency: 'INR' }, {
           headers: { Authorization: `Bearer ${token}`, 'Idempotency-Key': idempotencyKey }
@@ -132,7 +132,7 @@ export default function Cart() {
         return true;
       } catch (error) {
         if (error?.response?.data?.code === 'checkout_attempt_failed') {
-          clearCheckoutIdempotencyKey(getCheckoutIdempotencyKey({ ...checkoutProductList, address, paymentType, couponCode }, 'cart'), 'cart');
+          clearCheckoutIdempotencyKey(getCheckoutIdempotencyKey({ ...checkoutProductList, address, paymentType, couponCode, useCredits }, 'cart'), 'cart');
         }
         if (error?.response?.data?.code === 'coupon_invalid') {
           return { couponError: error.response.data.message };

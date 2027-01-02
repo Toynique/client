@@ -34,7 +34,7 @@ export default function Quickbuy() {
   const lines = product ? [{ id: product._id, product, quantity }] : []
   const totals = cartTotals(lines)
 
-  const place = async (address, paymentType, couponCode) => {
+  const place = async (address, paymentType, couponCode, useCredits) => {
     const token = localStorage.getItem('usertoken')
     const userId = JSON.parse(localStorage.getItem('userdata') || '{}')._id
     if (!token || !userId) {
@@ -45,7 +45,7 @@ export default function Quickbuy() {
       product: [{ productName: product.productName, productId: product._id, productQuantity: quantity, price: priceOf(product) }],
       totalproductPrice: totals.sale, totalDiscount: totals.mrp - totals.sale, offerDiscount: totals.offer,
       diliveryCharge: totals.delivery, currency: 'INR', paymentType, source: 'quick', userId,
-      address: { ...address, userId }, ...(couponCode && { couponCode })
+      address: { ...address, userId }, ...(couponCode && { couponCode }), ...(useCredits && { useCredits })
     }
     const auth = { Authorization: `Bearer ${token}` }
     const key = getCheckoutIdempotencyKey(payload, 'quickbuy')

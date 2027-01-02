@@ -78,9 +78,10 @@ const ConfirmOrder = () => {
 
     const good = order.currentOrderStatus !== 'cancelled' && (order.paymentType === 'cod' || order.paymentStatus === 'success');
     const items = Array.isArray(order.product) ? order.product : [];
-    const total = money(order.totalproductPrice - Number(order.offerDiscount || 0));
+    const byCredits = Number(order.creditPaise || 0) / 100;
+    const total = money(order.totalproductPrice - Number(order.offerDiscount || 0) - byCredits);
     const address = order.address || {};
-    const payment = order.paymentType === 'cod' ? 'Cash on Delivery' : order.paymentStatus === 'success' ? 'Paid online' : 'Online payment';
+    const payment = order.paymentType === 'cod' ? 'Cash on Delivery' : order.paymentStatus === 'success' ? (total ? 'Paid online' : 'Toynique Credits') : 'Online payment';
 
     return shell(
         <main className="co">
@@ -118,6 +119,7 @@ const ConfirmOrder = () => {
                         })}
                     </ul>
                     <dl className="co-totals">
+                        {byCredits > 0 && <div><dt>Toynique Credits</dt><dd>−{rupees(byCredits)}</dd></div>}
                         <div><dt>Delivery</dt><dd>Free</dd></div>
                         <div className="co-grand"><dt>Total <small>including all taxes</small></dt><dd>{rupees(total)}</dd></div>
                     </dl>

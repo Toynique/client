@@ -8,7 +8,8 @@ const Refund = () => (
     <h2>Cancelling an order</h2>
     <ul>
       <li>You can cancel from My orders within 24 hours of placing the order, whether you paid online or chose cash on delivery, even if it has been dispatched. After 24 hours the order cannot be cancelled.</li>
-      <li>If you paid online, we refund you automatically to your original payment method. A delivered order cannot be cancelled.</li>
+      <li>If you paid online, you choose where the refund goes as you cancel: your original payment method or Toynique Credits. A delivered order cannot be cancelled.</li>
+      <li>If we cannot fulfil your order, or accept a return, you choose in My orders. If you paid online and do not choose within 48 hours, we refund your original payment method.</li>
       <li>If a cancelled parcel still reaches you, please refuse it.</li>
       <li>If you ordered without an account, email {CARE} with your order number within the same time limits.</li>
       <li>We do not charge a cancellation fee.</li>
@@ -40,9 +41,15 @@ const Refund = () => (
     <h2>Refunds</h2>
     <ul>
       <li>We refund the amount you actually paid, after any discounts.</li>
-      <li><strong>Paid online:</strong> refunded to the original payment method within 5–7 business days of the cancellation or accepted return.</li>
-      <li><strong>Cash on delivery:</strong> refunded to a bank account you give us.</li>
+      <li><strong>Paid online:</strong> your choice of your original payment method (within 5–7 business days) or Toynique Credits (instantly).</li>
+      <li><strong>Cash on delivery:</strong> your choice of a bank transfer to your UPI ID or Toynique Credits.</li>
       <li>A coupon code that has been used is not reissued after a cancellation or return.</li>
+    </ul>
+    <h2>Toynique Credits</h2>
+    <ul>
+      <li>1 credit is worth ₹1. Credits never expire and can be used only to shop on Toynique.</li>
+      <li>Choosing credits is optional and final. Credits cannot be withdrawn as cash or moved to a bank account, card or UPI.</li>
+      <li>If an order paid for with credits is cancelled or returned, that part comes back as credits.</li>
     </ul>
   </PolicyPage>
 )

@@ -19,6 +19,7 @@ function fingerprintCheckout(payload) {
             }))
             .sort((a, b) => a.productId.localeCompare(b.productId)),
         couponCode: payload.couponCode,
+        useCredits: payload.useCredits,
         address: stableValue(payload.address || {})
     };
     return JSON.stringify(stableValue(canonical));
