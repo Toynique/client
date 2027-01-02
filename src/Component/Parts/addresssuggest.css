@@ -8,7 +8,8 @@
 .tn-address .tn-address-form .tn-suggest{margin-top:-12px}
 .tn-address .tn-address-form .tn-address-phone{grid-template-columns:132px minmax(0,1fr)}
 /* country code and number side by side */
-.tn-address .tn-address-form .tn-address-phone--any{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}
+.tn-address .tn-address-form .tn-address-phone--any{grid-template-columns:96px minmax(0,1fr)}
+.tn-address .tn-address-form .tn-dial{background:#FFFFFF}
 
 /* a box that keeps its label with it */
 .tn-address .tn-address-form .tn-field{flex:none}
@@ -26,7 +27,6 @@
   .tn-address .tn-address-form .tn-street textarea{height:72px;resize:none}
   .tn-address .tn-address-form .tn-other{grid-column:span 4}
   .tn-address .tn-address-form .tn-half .tn-address-phone{grid-template-columns:84px minmax(0,1fr)}
-  .tn-address .tn-address-form .tn-address-phone--any{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}
   .tn-address .modal-header{padding:18px 24px}
   .tn-address .modal-footer{padding:12px 24px 16px}
 }

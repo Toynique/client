@@ -4,8 +4,10 @@ import { Art, Steps, Summary } from './Bag'
 import './checkout.css'
 import GoogleButton from '../User/GoogleButton'
 import { DIAL } from '../../utils/countryDial'
+import DialSelect from '../Parts/DialSelect'
 
 // The first checkout step for someone who is not signed in: prove the email address, then carry on.
+
 export default function GuestSignIn({ buyNow, onGoogle, lines, totals, values, codeSent, code, busy, error, onChange, onCountry, onCode, onSend, onVerify, onChangeEmail }) {
   const toy = buyNow ? lines[0]?.product : null
   const back = toy ? { to: `/productview/${toy.slug}/${toy._id}`, label: '← Back to toy' } : { to: '/my-cart', label: '← Back to cart' }
@@ -44,9 +46,7 @@ export default function GuestSignIn({ buyNow, onGoogle, lines, totals, values, c
                 </label>
                 <label htmlFor="co-phone">Phone number</label>
                 <div className="co-phone">
-                  <select aria-label="Country code" value={values.country.value} onChange={e => onCountry(e.target.value)}>
-                    {DIAL.map(([code, , number, name]) => <option key={code} value={code}>+{number} {name}</option>)}
-                  </select>
+                  <DialSelect list={DIAL} value={values.country.value} onChange={onCountry} label="Country code" />
                   <input id="co-phone" name="phone" type="tel" inputMode="numeric" autoComplete="tel-national" minLength={values.country.value === 'IN' ? 10 : 4} maxLength={values.country.value === 'IN' ? 10 : 12} value={values.phone || ''} onChange={onChange} required />
                 </div>
                 <button type="submit" className="co-btn" disabled={busy}>{busy ? 'Please wait…' : 'Email me a code'}</button>

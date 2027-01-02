@@ -11,6 +11,7 @@ import AddressSuggest from "./AddressSuggest";
 import { placeFromPin } from "../../utils/pinLookup";
 import { joinStreet } from "../../utils/placeAddress";
 import { fullNumber, splitNumber } from "../../utils/dialCodes";
+import DialSelect from "./DialSelect";
 import { DIAL } from "../../utils/countryDial";
 
 const defaultValueObj = {"country": { value: 'IN', label: 'India', code: '+91' }, nearBy : "", receiver : "", address : "",  state : "", city : "", pincode : "",  primaryNumber : "", secondaryNumber : "" 
@@ -199,9 +200,7 @@ const AddAddressModel = ({ show, handleClose, editing }) => {
           <div className="tn-field tn-full tn-other">
             <label htmlFor="tn-other"><span>Alternate contact <small>(optional)</small></span></label>
             <div className="tn-address-phone tn-address-phone--any">
-              <select aria-label="Country code for the alternate contact" value={otherCountry} onChange={e => setOtherCountry(e.target.value)}>
-                {DIAL.map(([code, , number, name]) => <option key={code} value={code}>+{number} {name}</option>)}
-              </select>
+              <DialSelect list={DIAL} value={otherCountry} onChange={setOtherCountry} label="Country code for the alternate contact" />
               <input id="tn-other" type="tel" inputMode="numeric" minLength={otherCountry === 'IN' ? 10 : 4} maxLength={otherCountry === 'IN' ? 10 : 12} value={otherNumber} onChange={e => setOtherNumber(e.target.value)} />
             </div>
           </div>

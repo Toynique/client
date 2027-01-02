@@ -24,6 +24,7 @@ import './Forgot.css';
 import './passwordChecks.css';
 import PasswordChecks from './PasswordChecks';
 import { fullNumber } from '../../utils/dialCodes';
+import DialSelect from '../Parts/DialSelect';
 import { DIAL } from '../../utils/countryDial';
 import logoImg from '/assets/img/logo-dark.png'
 
@@ -176,20 +177,13 @@ const SignUp = ()=>{
                             autoComplete="email"
                           />
                         </Grid>
-                        <Grid item xs={5} sm={4}>
-                          <TextField
-                            select fullWidth id="dial" label="Code" value={dial}
-                            SelectProps={{ native: true }} inputProps={{ 'aria-label': 'Country code' }}
-                            onChange={event => {
-                              const country = event.target.value
-                              setDial(country)
-                              setEntered(value => ({ ...value, phone: fullNumber(DIAL, country, mobile) }))
-                            }}
-                          >
-                            {DIAL.map(([country, , code, name]) => <option key={country} value={country}>+{code} {name}</option>)}
-                          </TextField>
+                        <Grid item xs={4} sm={3} sx={{ display: 'flex' }}>
+                          <DialSelect list={DIAL} value={dial} label="Country code" onChange={country => {
+                            setDial(country)
+                            setEntered(value => ({ ...value, phone: fullNumber(DIAL, country, mobile) }))
+                          }} />
                         </Grid>
-                        <Grid item xs={7} sm={8}>
+                        <Grid item xs={8} sm={9}>
                           <TextField
                             value={mobile}
                             onChange={event => {
