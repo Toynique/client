@@ -20,7 +20,7 @@ const Refund = () => (
     <ul>
       <li>If the outer package looks damaged or tampered with, please refuse the delivery and tell us.</li>
       <li>For a toy that arrives damaged, defective or wrong, email {CARE} within 48 hours of delivery with your order number and, if you can, photos.</li>
-      <li>Once we have checked your request, we will send a replacement, or refund you in full if we cannot. If you paid online, the refund goes to your original payment method after we receive the toy back. You pay no shipping for these returns.</li>
+      <li>Once we have checked your request, we will send a replacement, or refund you in full if we cannot. If you paid online, we refund your original payment method after we receive the toy back, or give Toynique Credits if you ask us for that. You pay no shipping for these returns.</li>
     </ul>
     <h2>6-month brand warranty</h2>
     <p>Every toy has a Toynique brand warranty against manufacturing defects for 6 months from delivery.</p>
@@ -32,7 +32,7 @@ const Refund = () => (
     </ul>
     <h2>Refusing a delivery</h2>
     <ul>
-      <li><strong>Paid online:</strong> if you refuse a parcel that is not damaged, defective, wrong or late, we deduct the actual shipping cost we paid, both ways, and refund the rest to your original payment method after the parcel reaches us.</li>
+      <li><strong>Paid online:</strong> if you refuse a parcel that is not damaged, defective, wrong or late, we deduct the actual shipping cost we paid, both ways, and refund the rest after the parcel reaches us, to your original payment method, or as Toynique Credits if you ask us for that.</li>
       <li><strong>Cash on delivery:</strong> there is nothing to refund. We may ask you to pay online for later orders.</li>
     </ul>
     <p>Orders placed before 2 January 2027 keep the return terms shown when they were placed.</p>
@@ -42,7 +42,7 @@ const Refund = () => (
     <ul>
       <li>We refund the amount you actually paid, after any discounts.</li>
       <li>We email you when your refund has been sent to your payment method or bank, or added to your Toynique Credits.</li>
-      <li><strong>Paid online:</strong> when you cancel, your choice of your original payment method or Toynique Credits (instantly). For returned or refused parcels, and orders we cannot fulfil, your original payment method. Refunds to it take 5–7 business days.</li>
+      <li><strong>Paid online:</strong> when you cancel, your choice of your original payment method or Toynique Credits (instantly). For returned or refused parcels, your original payment method, or Toynique Credits only if you ask. For orders we cannot fulfil, your original payment method. Refunds to it take 5–7 business days.</li>
       <li><strong>Cash on delivery:</strong> for an accepted return, you choose in My orders: a bank transfer to your UPI ID or Toynique Credits.</li>
       <li>A coupon code that has been used is not reissued after a cancellation or return.</li>
     </ul>

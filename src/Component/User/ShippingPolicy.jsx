@@ -20,7 +20,7 @@ const ShipingPolicy = () => (
     <h2>Your address</h2>
     <p>Please check your address and phone number at checkout. We cannot be responsible for a delivery that goes astray because they were wrong or incomplete.</p>
     <h2>If you refuse a parcel</h2>
-    <p>If you paid online and refuse a parcel that has no fault and is not late, the actual shipping cost both ways is deducted and the rest is refunded to your original payment method after the parcel reaches us.</p>
+    <p>If you paid online and refuse a parcel that has no fault and is not late, the actual shipping cost both ways is deducted and the rest is refunded after the parcel reaches us, to your original payment method, or as Toynique Credits if you ask us for that.</p>
     <h2>Missing or damaged items</h2>
     <p>Please email {CARE} within 48 hours of delivery with your order number and, if you can, photos. Our <Link to="/refund-cancellation">Cancellation & Refund Policy</Link> explains what happens next.</p>
   </PolicyPage>

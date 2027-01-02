@@ -20,7 +20,7 @@ const Term = () => (
     <h2>Our toys</h2>
     <p>Each product page gives the age guidance, materials and certification. Please follow the age guidance and supervise young children at play. Colours can look slightly different on your screen.</p>
     <h2>Delivery, returns and cancellation</h2>
-    <p>We do not accept returns for a change of mind. If you paid online, refunds for damaged, defective, wrong or refused parcels go to your original payment method after we receive the parcel back. If you refuse a parcel that has no fault and is not late, the shipping cost both ways is deducted and the rest is refunded.</p>
+    <p>We do not accept returns for a change of mind. If you paid online, refunds for damaged, defective, wrong or refused parcels go to your original payment method after we receive the parcel back, or are given as Toynique Credits if you ask us for that. If you refuse a parcel that has no fault and is not late, the shipping cost both ways is deducted and the rest is refunded.</p>
     <p>See our <Link to="/shipping-policy">Shipping Policy</Link> and our <Link to="/refund-cancellation">Cancellation & Refund Policy</Link>. We currently deliver within India only.</p>
     <h2>Warranty and use</h2>
     <p>Our toys carry a 6-month brand warranty against manufacturing defects, from the date of delivery. Use and clean them as their labels say. Alterations, damage caused by the customer, whether intentional or accidental, and normal wear and tear are not covered. Our <Link to="/refund-cancellation">Cancellation &amp; Refund Policy</Link> explains how to claim.</p>
