@@ -502,9 +502,8 @@ const Profile = () => {
                   {orderValue.refund?.status === 'awaiting_choice' && <PendingRefund order={orderValue} onDone={() => { orderListFunc(); setCreditsVersion(version => version + 1) }} />}
                   {orderValue.creditPaise > 0 && <p className="tn-cancel-note">Toynique Credits used: {rupees(orderValue.creditPaise / 100)}</p>}
                   {orderValue.creditNotes?.length > 0 && <div className="tn-row">
-                    {orderValue.creditNotes.map((note, index) => <button type="button" key={note.number} className="tn-link" disabled={loading}
-                      onClick={() => downloadPdf(`/api/invoice/my/${orderValue._id}/credit-note/${index}`, `Toynique credit note ${orderValue._id}-${index + 1}.pdf`, 'credit note')}>
-                      Download credit note{orderValue.creditNotes.length > 1 ? ` ${index + 1}` : ''}</button>)}
+                    <button type="button" className="tn-link" disabled={loading}
+                      onClick={() => downloadPdf(`/api/invoice/my/${orderValue._id}/credit-notes`, `Toynique credit note ${orderValue._id}.pdf`, 'credit note')}>Download credit note</button>
                   </div>}
                   {!cancelled && <div className="tn-row">
                     {canReport && <a className="tn-link" href={`mailto:care@toyniquetoys.com?subject=${encodeURIComponent(`Problem with order ${orderValue._id}`)}`}>{age < 48 * 60 * 60 * 1000 ? 'Report a problem' : 'Warranty claim'}</a>}
