@@ -68,12 +68,12 @@ export const emptyChoice = { choice: '', agreed: false, upi: '' }
 export const choiceReady = value => value.choice === 'original' || (value.choice === 'credits' && value.agreed) ||
   (value.choice === 'bank' && /^[a-z0-9._-]{2,64}@[a-z][a-z0-9.-]{1,32}$/i.test(value.upi))
 
-// A refund the customer has not yet placed: after the shop rejects an order or accepts a return.
+// A returned cash on delivery parcel: there is no online payment to send the money back to.
 export function PendingRefund({ order, onDone }) {
   const [value, setValue] = useState(emptyChoice)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
-  const online = order.paymentType === 'prepaid' && order.paymentStatus === 'success'
+  const online = Boolean(order.razorpayPaymentId)
   const save = async () => {
     setBusy(true)
     setError('')
@@ -88,7 +88,6 @@ export function PendingRefund({ order, onDone }) {
   return (
     <div className="cr-pending">
       <RefundChoice amount={order.refund.amountPaise / 100} online={online} value={value} onChange={setValue} />
-      {online && order.refund.chooseBy && <p className="cr-note">If you do not choose by {new Date(order.refund.chooseBy).toLocaleString('en-IN', { day: 'numeric', month: 'short', hour: 'numeric', minute: '2-digit' })}, it goes to your original payment method.</p>}
       {error && <p className="cr-error" role="alert">{error}</p>}
       <button type="button" className="btn btn-primary" disabled={busy || !choiceReady(value)} onClick={save}>{busy ? 'Saving…' : 'Confirm'}</button>
     </div>

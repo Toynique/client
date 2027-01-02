@@ -9,7 +9,7 @@ const Term = () => (
     <ul>
       <li>Anyone aged 12 or above can order. If you are under 18, you need your parent’s or guardian’s permission, and they must agree to these terms and take part in the order and payment.</li>
       <li>You can order with an account or as a guest. Please give us accurate contact and delivery details, and keep your password and sign-in codes to yourself.</li>
-      <li>An order is a request to buy. We may decline or cancel one if a toy is out of stock, a price or description was shown wrongly, payment cannot be confirmed, or we suspect misuse. If you have already paid, we refund you in full.</li>
+      <li>An order is a request to buy. We may decline or cancel one if a toy is out of stock, a price or description was shown wrongly, payment cannot be confirmed, or we suspect misuse. If you have already paid online, we refund you in full to your original payment method.</li>
     </ul>
     <h2>Prices and payment</h2>
     <ul>
@@ -20,7 +20,7 @@ const Term = () => (
     <h2>Our toys</h2>
     <p>Each product page gives the age guidance, materials and certification. Please follow the age guidance and supervise young children at play. Colours can look slightly different on your screen.</p>
     <h2>Delivery, returns and cancellation</h2>
-    <p>We do not accept returns for a change of mind. If you paid online and refuse a parcel that has no fault, the shipping cost both ways is deducted from your refund.</p>
+    <p>We do not accept returns for a change of mind. If you paid online, refunds for damaged, defective, wrong or refused parcels go to your original payment method after we receive the parcel back. If you refuse a parcel that has no fault and is not late, the shipping cost both ways is deducted and the rest is refunded.</p>
     <p>See our <Link to="/shipping-policy">Shipping Policy</Link> and our <Link to="/refund-cancellation">Cancellation & Refund Policy</Link>. We currently deliver within India only.</p>
     <h2>Warranty and use</h2>
     <p>Our toys carry a 6-month brand warranty against manufacturing defects, from the date of delivery. Use and clean them as their labels say. Alterations, damage caused by the customer, whether intentional or accidental, and normal wear and tear are not covered. Our <Link to="/refund-cancellation">Cancellation &amp; Refund Policy</Link> explains how to claim.</p>

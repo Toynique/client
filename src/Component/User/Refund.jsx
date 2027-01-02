@@ -10,8 +10,7 @@ const Refund = () => (
       <li>You can cancel from My orders within 24 hours of placing the order, whether you paid online or chose cash on delivery, even if it has been dispatched. After 24 hours the order cannot be cancelled.</li>
       <li>If you paid online, you choose where the refund goes as you cancel: your original payment method or Toynique Credits. A delivered order cannot be cancelled.</li>
       <li>If we cannot fulfil your order and you paid online, we refund your original payment method automatically.</li>
-      <li>If we accept a return, you choose in My orders where the refund goes. If you paid online and do not choose within 48 hours, we refund your original payment method.</li>
-      <li>If a cancelled parcel still reaches you, please refuse it.</li>
+            <li>If a cancelled parcel still reaches you, please refuse it.</li>
       <li>If you ordered without an account, email {CARE} with your order number within the same time limits.</li>
       <li>We do not charge a cancellation fee.</li>
     </ul>
@@ -21,7 +20,7 @@ const Refund = () => (
     <ul>
       <li>If the outer package looks damaged or tampered with, please refuse the delivery and tell us.</li>
       <li>For a toy that arrives damaged, defective or wrong, email {CARE} within 48 hours of delivery with your order number and, if you can, photos.</li>
-      <li>Once we have checked your request, we will send a replacement, or refund you in full if we cannot. You pay no shipping for these returns.</li>
+      <li>Once we have checked your request, we will send a replacement, or refund you in full if we cannot. If you paid online, the refund goes to your original payment method after we receive the toy back. You pay no shipping for these returns.</li>
     </ul>
     <h2>6-month brand warranty</h2>
     <p>Every toy has a Toynique brand warranty against manufacturing defects for 6 months from delivery.</p>
@@ -33,7 +32,7 @@ const Refund = () => (
     </ul>
     <h2>Refusing a delivery</h2>
     <ul>
-      <li><strong>Paid online:</strong> if you refuse a parcel that is not damaged, defective, wrong or late, we refund what you paid less the actual shipping cost we paid, both ways.</li>
+      <li><strong>Paid online:</strong> if you refuse a parcel that is not damaged, defective, wrong or late, we deduct the actual shipping cost we paid, both ways, and refund the rest to your original payment method after the parcel reaches us.</li>
       <li><strong>Cash on delivery:</strong> there is nothing to refund. We may ask you to pay online for later orders.</li>
     </ul>
     <p>Orders placed before 2 January 2027 keep the return terms shown when they were placed.</p>
@@ -42,15 +41,15 @@ const Refund = () => (
     <h2>Refunds</h2>
     <ul>
       <li>We refund the amount you actually paid, after any discounts.</li>
-      <li><strong>Paid online:</strong> when you cancel or return, your choice of your original payment method (within 5–7 business days) or Toynique Credits (instantly). When we cannot fulfil an order, your original payment method.</li>
-      <li><strong>Cash on delivery:</strong> your choice of a bank transfer to your UPI ID or Toynique Credits.</li>
+      <li><strong>Paid online:</strong> when you cancel, your choice of your original payment method or Toynique Credits (instantly). For returned or refused parcels, and orders we cannot fulfil, your original payment method. Refunds to it take 5–7 business days.</li>
+      <li><strong>Cash on delivery:</strong> for an accepted return, you choose in My orders: a bank transfer to your UPI ID or Toynique Credits.</li>
       <li>A coupon code that has been used is not reissued after a cancellation or return.</li>
     </ul>
     <h2>Toynique Credits</h2>
     <ul>
       <li>1 credit is worth ₹1. Credits never expire and can be used only to shop on Toynique.</li>
       <li>Choosing credits is optional and final. Credits cannot be withdrawn as cash or moved to a bank account, card or UPI.</li>
-      <li>If an order paid for with credits is cancelled or returned, that part comes back as credits.</li>
+      <li>If an order paid for with credits is cancelled or returned, that part comes back as credits, less any shipping deduction.</li>
     </ul>
   </PolicyPage>
 )
